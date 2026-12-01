@@ -149,6 +149,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     m_scene->setSceneRect(0, 0, 1024, 576);
     m_scene->setBackgroundBrush(QColor(90, 140, 70));
     setScene(m_scene);
+    setFrameShape(QFrame::NoFrame);   // geen dunne rand rond het speelveld
     setRenderHint(QPainter::Antialiasing);
     setRenderHint(QPainter::SmoothPixmapTransform);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -1021,6 +1022,8 @@ void GameView::updateFlagGhost(const QPointF& scenePos)
     m_flagHint->setVisible(!valid);
     m_flagHint->setPos(scenePos.x() + 16.0, scenePos.y() - kFlagPoleHeight - 18.0);
     viewport()->setCursor(valid ? Qt::CrossCursor : Qt::ForbiddenCursor);
+    m_scene->setBackgroundBrush(QColor(90, 140, 70));   // wordt:
+    m_scene->setBackgroundBrush(Qt::black);
 }
 
 void GameView::placeFlagAt(const QPointF& scenePos)
