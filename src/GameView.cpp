@@ -40,11 +40,16 @@ const QColor kPlacedFlagColor(40, 110, 235);  // blauw: de kleur van jouw kant (
 const QColor kValidFlagColor(60, 200, 80);    // groen: hier mag de vlag staan
 const QColor kInvalidFlagColor(230, 40, 40);  // rood: hier niet
 constexpr int kSpriteSupersample = 2;   // sprite wordt 2x zo groot voorgeschaald voor een scherper beeld
-
-// ---- De twee groene boogschutters (stippen) op de Archer Tower ----
-// Waar de stippen staan (en dus waar de pijlen vandaan komen) staat in include/ktd/LaunchPoints.h.
+constexpr double kHudMargin = 10.0;     // afstand tot de rand van de kaart
+constexpr double kHudPadding = 8.0;     // ruimte tussen de rand van het paneel en de inhoud
+constexpr double kHudRowHeight = 22.0;
+constexpr double kHudRowGap = 6.0;
+constexpr double kHudWidth = 160.0;
+constexpr double kHudIconSize = 16.0;
+const QColor kHudBackground(0, 0, 0, 165);      // donker en half doorzichtig
+const QColor kHudBorder(255, 255, 255, 50);
+const QColor kHudGoldColor(255, 225, 90);       // dezelfde gele kleur als de Start Wave-knop
 constexpr double kArcherDotRadius = 3.8;   // in sceneruimte
-// ---- Het paarse magiërtje (stip) op de Mage Tower ----
 constexpr double kMageDotRadius = 3.8;   // in sceneruimte, net als de boogschutters
 
 // Midden van de bovenkant per level, als fractie van de originele sprite (x/breedte, y/hoogte).
@@ -156,6 +161,8 @@ GameView::GameView(Game game, int level, QWidget* parent)
     createWaveButton();
     createPlacementRange();
     createFlagGhost();
+    createHud();
+    updateHud();
     setMouseTracking(true);              // de vlag moet meebewegen zonder dat er een knop ingedrukt is
     viewport()->setMouseTracking(true);
 
@@ -839,7 +846,75 @@ void GameView::showEndText(const QString& text)
     item->setPos(300, 230);
     item->setZValue(20);
 }
+// Een compact paneel linksboven: op de eerste rij een hartje met de levens en een munt met het goud, daaronder
+// de wave. Alles zijn kinderen van het paneel, dus één setPos() zet de hele HUD neer. Het is een item in de scene
+// (geen widget), zodat hij samen met de kaart schaalt. Alleen vormen en tekst, geen sprites.
+void GameView::createHud()
+{
+    const double height = 2 * kHudPadding + 2 * kHudRowHeight + kHudRowGap;
 
+    QPainterPath panel;
+    panel.addRoundedRect(0, 0, kHudWidth, height, 8, 8);
+    m_hud = m_scene->addPath(panel, QPen(kHudBorder, 1), QBrush(kHudBackground));
+    m_hud->setPos(kHudMargin, kHudMargin);
+    m_hud->setZValue(30);   // boven alles, ook boven de pauzetekst en de eindtekst
+
+    const QFont rowFont("Arial", 13, QFont::Bold);
+    const QFont waveFont("Arial", 12, QFont::Bold);
+    const double row1 = kHudPadding;
+    const double row2 = kHudPadding + kHudRowHeight + kHudRowGap;
+    const double iconY = (kHudRowHeight - kHudIconSize) / 2.0;
+
+    // Hartje: een pad in een vak van 16 x 16.
+    QPainterPath heart;
+    heart.moveTo(8, 15);
+    heart.cubicTo(-2, 8, 2, -2, 8, 4);
+    heart.cubicTo(14, -2, 18, 8, 8, 15);
+    auto* heartItem = new QGraphicsPathItem(heart, m_hud);
+    heartItem->setBrush(QColor(225, 45, 45));
+    heartItem->setPen(QPen(QColor(110, 15, 15), 1.2));
+    heartItem->setPos(kHudPadding, row1 + iconY);
+
+    m_hudLives = new QGraphicsSimpleTextItem(m_hud);
+    m_hudLives->setFont(rowFont);
+    m_hudLives->setBrush(Qt::white);
+
+    // Munt: een gele cirkel met een donkere rand en een kleinere cirkel erin.
+    const double coinX = kHudPadding + 72.0;
+    auto* coin = new QGraphicsEllipseItem(0, 0, kHudIconSize, kHudIconSize, m_hud);
+    coin->setBrush(QColor(240, 190, 40));
+    coin->setPen(QPen(QColor(120, 80, 10), 1.2));
+    coin->setPos(coinX, row1 + iconY);
+    auto* coinInner = new QGraphicsEllipseItem(4, 4, kHudIconSize - 8, kHudIconSize - 8, coin);
+    coinInner->setBrush(QColor(255, 225, 90));
+    coinInner->setPen(QPen(QColor(150, 105, 15), 1));
+
+    m_hudGold = new QGraphicsSimpleTextItem(m_hud);
+    m_hudGold->setFont(rowFont);
+    m_hudGold->setBrush(Qt::white);
+
+    m_hudWave = new QGraphicsSimpleTextItem(m_hud);
+    m_hudWave->setFont(waveFont);
+    m_hudWave->setBrush(kHudGoldColor);
+
+    // De tekst staat verticaal in het midden van zijn rij; de hoogte hangt alleen van het lettertype af.
+    const double rowTextY = row1 + (kHudRowHeight - m_hudLives->boundingRect().height()) / 2.0;
+    m_hudLives->setPos(kHudPadding + kHudIconSize + 6.0, rowTextY);
+    m_hudGold->setPos(coinX + kHudIconSize + 6.0, rowTextY);
+    m_hudWave->setPos(kHudPadding, row2 + (kHudRowHeight - m_hudWave->boundingRect().height()) / 2.0);
+}
+
+// Wordt elke tick aangeroepen en haalt alles uit Game: levens, goud en de wave. setText() doet niets als de tekst
+// niet veranderd is, dus dit kost niets extra.
+void GameView::updateHud()
+{
+    if (m_hud == nullptr) {
+        return;
+    }
+    m_hudLives->setText(QString::number(int(m_game.player().lives())));
+    m_hudGold->setText(QString::number(m_game.player().gold()));
+    m_hudWave->setText(QString("WAVE %1/%2").arg(static_cast<int>(m_game.waves().currentWave())).arg(totalWaves()));
+}
 GameView::FlagView GameView::makeFlagView(const QColor& color)
 {
     FlagView view;
@@ -937,13 +1012,14 @@ void GameView::endFlagPlacement()
 
 void GameView::updateFlagGhost(const QPointF& scenePos)
 {
-    // Game beslist of de plek geldig is (weg, binnen de kaart, niet op een bouwplek); de view toont alleen het antwoord.
-    const bool valid = m_game.canPlaceFlag(*m_flagSlot, {scenePos.x(), scenePos.y()});    m_ghostFlag.root->setPos(scenePos);
+    // Game beslist of de plek geldig is (weg, binnen de kaart, niet op een bouwplek, binnen het bereik van de
+    // Barracks); de view toont alleen het antwoord.
+    const bool valid = m_game.canPlaceFlag(*m_flagSlot, {scenePos.x(), scenePos.y()});
+    m_ghostFlag.root->setPos(scenePos);
     setFlagColor(m_ghostFlag, valid ? kValidFlagColor : kInvalidFlagColor);
     m_ghostFlag.cross->setVisible(!valid);
     m_flagHint->setVisible(!valid);
     m_flagHint->setPos(scenePos.x() + 16.0, scenePos.y() - kFlagPoleHeight - 18.0);
-    m_flagHintText = new QGraphicsSimpleTextItem("Alleen op de weg, binnen bereik!", m_flagHint);
     viewport()->setCursor(valid ? Qt::CrossCursor : Qt::ForbiddenCursor);
 }
 
@@ -982,6 +1058,7 @@ void GameView::tick()
     updateUnits();
     syncProjectiles();
     updateWaveButton();
+    updateHud();
 
     const std::size_t wave = m_game.waves().currentWave();
     if (wave != m_shownWave) {

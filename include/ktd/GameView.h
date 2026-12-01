@@ -102,6 +102,8 @@ private:
     void updateWaveButton();
     void startNextWave();
     void showBonusText(int bonus);
+    void createHud();
+    void updateHud();
 
     // --- Bereikzones: standaard verborgen, alleen bij een geselecteerde toren of een bouwvoorbeeld ---
     void createPlacementRange();
@@ -156,6 +158,11 @@ private:
     QElapsedTimer m_clock;
     std::size_t m_shownWave = 0;
     QGraphicsSimpleTextItem* m_pauseText = nullptr;   // "PAUZE", alleen zichtbaar tijdens de pauze
+
+    QGraphicsPathItem* m_hud = nullptr;                // donker paneel linksboven in de scene
+    QGraphicsSimpleTextItem* m_hudLives = nullptr;
+    QGraphicsSimpleTextItem* m_hudGold = nullptr;
+    QGraphicsSimpleTextItem* m_hudWave = nullptr;
 };
 
 }

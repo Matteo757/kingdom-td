@@ -68,18 +68,10 @@ void MainWindow::showGame(Game game, int level)
 {
     auto* central = new QWidget(this);
     auto* layout = new QVBoxLayout(central);
-    auto* hud = new Hud(central);
+    layout->setContentsMargins(0, 0, 0, 0);   // het speelveld vult het hele venster
     auto* view = new GameView(std::move(game), level, central);
-    layout->addWidget(hud);
     layout->addWidget(view);
     setCentralWidget(central);   // vervangt (en verwijdert) het label "Level laden..."
-
-    connect(view, &GameView::goldChanged, hud, &Hud::setGold);
-    connect(view, &GameView::livesChanged, hud, &Hud::setLives);
-    connect(view, &GameView::waveChanged, hud, &Hud::setWave);
-    hud->setGold(view->player().gold());
-    hud->setLives(view->player().lives());
-    hud->setWave(0, view->totalWaves());
 }
 
 }

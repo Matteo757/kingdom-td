@@ -13,7 +13,8 @@ using namespace ktd;
 // Vereiste 53: 53. test-driven development (= written test plan or unit tests)
 // Testplan voor de vlag van de Barracks:
 //  (1) plaatsing: alleen op de weg; geweigerd op gras, net naast de weg, buiten de kaart en op een bouwplek;
-//  (2) de vlag verplaatsen kan altijd; een ongeldige plek laat de oude vlag staan; elke Barracks heeft een eigen vlag;
+//  (2) de vlag verplaatsen kan altijd binnen het bereik van de Barracks; een ongeldige plek of een plek buiten
+//      het bereik laat de oude vlag staan; elke Barracks heeft een eigen vlag;
 //  (3) soldaten lopen met een vaste snelheid naar de vlag en draaien om als de vlag opnieuw verplaatst wordt;
 //  (4) soldaten blijven op elk moment op de weg en volgen de bochten, ook met meerdere soldaten tegelijk;
 //  (5) vijanden bij de nieuwe vlag worden geblokkeerd, vechtende soldaten laten los als de vlag verplaatst;
@@ -173,6 +174,19 @@ private slots:
         QVERIFY(!game.placeFlag(0, {-20.0, 100.0}));          // buiten de kaart
         QVERIFY(!game.placeFlag(0, {800.0, 100.0}));          // bouwplek
         QVERIFY(near(game.flagPosition(0)->x, 560.0) && near(game.flagPosition(0)->y, 100.0));
+    }
+
+    void flagIsRejectedOutsideTheRangeOfTheBarracks() {
+        Game game = makeStraightGame();
+        QVERIFY(game.buildTower(0, TowerType::Barracks));
+        const double range = game.buildSlots()[0].tower->range();
+        const double reach = std::sqrt(range * range - 50.0 * 50.0);   // de toren ligt 50 px naast de weg
+        QVERIFY(game.canPlaceFlag(0, {500.0 + reach - 1.0, 100.0}));
+        QVERIFY(!game.canPlaceFlag(0, {500.0 + reach + 1.0, 100.0}));
+        QVERIFY(!game.canPlaceFlag(0, {500.0 - reach - 1.0, 100.0}));
+        QVERIFY(game.placeFlag(0, {500.0 + reach - 1.0, 100.0}));
+        QVERIFY(!game.placeFlag(0, {700.0, 100.0}));          // te ver weg: de oude vlag blijft staan
+        QVERIFY(near(game.flagPosition(0)->x, 500.0 + reach - 1.0));
     }
 
     void barracksItselfRefusesAFlagOnTheGrass() {
@@ -354,7 +368,7 @@ private slots:
         QVERIFY(game.buildTower(0, TowerType::Barracks));
         QVERIFY(game.placeFlag(0, {560.0, 100.0}));
         for (int i = 0; i < 100; ++i) {
-            game.update(0.05);
+            game.update(0.05);                                // vijf seconden
         }
         for (const Soldier& soldier : barracksAt(game, 0)->soldiers()) {
             QVERIFY(std::abs(soldier.distance() - 560.0) <= 16.0 + 1e-9);
@@ -451,18 +465,6 @@ private slots:
         for (const Soldier& soldier : tower.soldiers()) {
             QVERIFY(std::abs(soldier.distance() - 900.0) <= 16.0 + 1e-9);
         }
-    }
-    void flagIsRejectedOutsideTheRangeOfTheBarracks() {
-        Game game = makeStraightGame();
-        QVERIFY(game.buildTower(0, TowerType::Barracks));
-        const double range = game.buildSlots()[0].tower->range();
-        const double reach = std::sqrt(range * range - 50.0 * 50.0);   // de toren ligt 50 px naast de weg
-        QVERIFY(game.canPlaceFlag(0, {500.0 + reach - 1.0, 100.0}));
-        QVERIFY(!game.canPlaceFlag(0, {500.0 + reach + 1.0, 100.0}));
-        QVERIFY(!game.canPlaceFlag(0, {500.0 - reach - 1.0, 100.0}));
-        QVERIFY(game.placeFlag(0, {500.0 + reach - 1.0, 100.0}));
-        QVERIFY(!game.placeFlag(0, {700.0, 100.0}));          // te ver weg: de oude vlag blijft staan
-        QVERIFY(near(game.flagPosition(0)->x, 500.0 + reach - 1.0));
     }
 };
 
