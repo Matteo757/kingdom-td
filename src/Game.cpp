@@ -219,7 +219,7 @@ FrameEvents Game::update(double dt)
     // update() en attack() roepen per object de juiste versie van Skeleton, Goblin, Orc, DarkMage en alle
     // torentypes aan, zonder dat deze lus de soorten hoeft te kennen.
     for (const auto& enemy : m_enemies) {
-        enemy->update(dt);
+        enemy->update(dt * kEnemySpeedFactor);
     }
 
     // Een toren schiet een kogel af; de schade volgt pas als die kogel zijn doel bereikt.
@@ -256,6 +256,7 @@ void Game::removeFinishedEnemies(FrameEvents& events)
         if (dead) {
             m_player.addGold(enemy->reward());
             events.goldEarned += enemy->reward();
+            events.killed.push_back(enemy);
         } else {
             m_player.loseLife();
             ++events.livesLost;

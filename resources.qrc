@@ -29,5 +29,34 @@
         <file>assets/projectiles/Rocket1.png</file>
         <file>assets/projectiles/Rocket2.png</file>
         <file>assets/projectiles/Rocket3.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkRight01.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkRight02.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkRight03.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkRight04.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkRight05.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkRight06.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkDown01.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkDown02.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkDown03.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkDown04.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkDown05.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkDown06.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkUp01.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkUp02.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkUp03.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkUp04.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkUp05.png</file>
+        <file>assets/enemys/skeleton/Skeleton-WalkUp06.png</file>
+        <file>assets/enemys/skeleton/Skeleton-AttackRight01.png</file>
+        <file>assets/enemys/skeleton/Skeleton-AttackRight02.png</file>
+        <file>assets/enemys/skeleton/Skeleton-AttackRight03.png</file>
+        <file>assets/enemys/skeleton/Skeleton-AttackRight04.png</file>
+        <file>assets/enemys/skeleton/Skeleton-AttackRight05.png</file>
+        <file>assets/enemys/skeleton/Skeleton-DeathRight01.png</file>
+        <file>assets/enemys/skeleton/Skeleton-DeathRight02.png</file>
+        <file>assets/enemys/skeleton/Skeleton-DeathRight03.png</file>
+        <file>assets/enemys/skeleton/Skeleton-DeathRight04.png</file>
+        <file>assets/enemys/skeleton/Skeleton-DeathRight05.png</file>
+        <file>assets/enemys/skeleton/Skeleton-DeathRight06.png</file>
     </qresource>
 </RCC>

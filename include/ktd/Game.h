@@ -32,6 +32,8 @@ constexpr double kMapHeight = 576.0;
 constexpr double kPadClearance = 30.0;
 // Een vlag staat minstens zo ver (px) van de rand van de kaart, zodat hij altijd helemaal zichtbaar is.
 constexpr double kMapMargin = 6.0;
+// Alle vijanden lopen zo veel keer hun eigen snelheid: 1.0 = normaal, 0.8 = 20% langzamer.
+constexpr double kEnemySpeedFactor = 0.75;
 
 struct SpawnEvent {
     const Enemy* enemy;
@@ -41,6 +43,7 @@ struct SpawnEvent {
 struct FrameEvents {
     std::vector<SpawnEvent> spawned;
     std::vector<const Enemy*> removed;
+    std::vector<const Enemy*> killed;   // deel van removed: vijanden die gesneuveld zijn (niet die het einde haalden)
     int goldEarned = 0;
     int livesLost = 0;
 };
