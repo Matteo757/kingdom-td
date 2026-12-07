@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <vector>
+#include <random>
 #include "ktd/Damage.h"
 #include "ktd/Enemy.h"
 #include "ktd/EnemyFactory.h"
@@ -66,6 +67,7 @@ public:
     static Game fromLevel(const LevelData& data);   // bouwt een spel uit gegevens van een levelbestand
 
     void addTower(std::unique_ptr<Tower> tower);
+    void addEnemy(std::unique_ptr<Enemy> enemy);   // voor tests: zet een vijand direct in het spel
     bool canBuild(std::size_t slot, TowerType type) const;
     bool buildTower(std::size_t slot, TowerType type);
     bool canUpgrade(std::size_t slot) const;
@@ -113,6 +115,8 @@ public:
     const std::vector<std::unique_ptr<Enemy>>& enemies() const;
     // Kogels die nu door de lucht vliegen. Hun schade valt pas bij de inslag (zie Projectile).
     const std::vector<Projectile>& projectiles() const;
+    // Waar de vijand op het scherm staat: het punt op de route plus zijn zijwaartse afstand, binnen de muren van de weg.
+    Vec2 enemyPosition(const Enemy& enemy) const;
 
     bool isGameOver() const;
     bool isWon() const;
@@ -131,6 +135,7 @@ private:
     std::uint64_t m_nextProjectileId = 1;
     std::unique_ptr<Spell> m_fireball = std::make_unique<Fireball>();
     bool m_paused = false;
+    std::mt19937 m_rng{std::random_device{}()};   // bepaalt waar een nieuwe vijand op de breedte van de weg loopt
 };
 
 }

@@ -32,7 +32,7 @@ constexpr double kSpriteDrop = 18.0;    // hoeveel px de onderkant van de toren 
 constexpr double kWaveButtonWidth = 132.0;
 constexpr double kWaveButtonHeight = 50.0;
 constexpr double kWaveButtonPathOffset = 70.0;   // px langs het pad vanaf het begin
-constexpr double kWaveButtonLift = 55.0;         // px boven het pad, zodat de eerste vijanden zichtbaar blijven
+constexpr double kWaveButtonLift = 55.0;         // px boven heft pad, zodat de eerste vijanden zichtbaar blijven
 constexpr double kFlagPoleHeight = 30.0;      // hoogte van de vlagpaal in sceneruimte
 constexpr double kFlagBannerWidth = 20.0;
 constexpr double kFlagGrabWidth = 22.0;       // zo dicht bij een vlag klikken pakt hem op om te verplaatsen
@@ -59,8 +59,8 @@ constexpr double kDeathLinger = 0.4;       // seconden dat het laatste beeld van
 double enemyScale(EnemyType type)
 {
     switch (type) {
-    case EnemyType::Skeleton: return 0.30;
-    default:                  return 0.30;
+    case EnemyType::Skeleton: return 0.25;
+    default:                  return 0.25;
     }
 }
 
@@ -716,7 +716,8 @@ void GameView::updateEnemyItems(double dt)
     const bool paused = m_game.isPaused();
     for (const auto& enemy : m_game.enemies()) {
         const double distance = enemy->distance();
-        const Vec2 p = m_game.path().pointAt(distance);
+        const Vec2 base = m_game.path().pointAt(distance);
+        const Vec2 p = m_game.enemyPosition(*enemy);
         QGraphicsItem* item = m_items.at(enemy.get());
         item->setPos(p.x, p.y);
 
@@ -731,8 +732,8 @@ void GameView::updateEnemyItems(double dt)
         item->setZValue(4.0 + p.y / 1000.0);   // lager op het scherm staat voor wie erboven staat
 
         const Vec2 ahead = m_game.path().pointAt(distance + kEnemyLookAhead);
-        const double dx = ahead.x - p.x;
-        const double dy = ahead.y - p.y;
+        const double dx = ahead.x - base.x;
+        const double dy = ahead.y - base.y;
         if (std::abs(dx) > 0.2) {
             anim.facingLeft = dx < 0.0;
         }

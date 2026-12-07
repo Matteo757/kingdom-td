@@ -12,6 +12,11 @@
 namespace ktd {
 namespace {
 
+// ---- Zijwaartse spreiding van vijanden ----
+// Een nieuwe vijand loopt op een willekeurige afstand van het midden van de weg, zodat ze niet allemaal op één lijn
+// staan. Ze botsen niet met elkaar: ze mogen door elkaar heen lopen, zoals in de meeste tower defense-spellen.
+constexpr double kEnemyEdgeMargin = 6.0;   // een vijand loopt nooit dichter dan dit bij de rand van de weg
+
 // Alle coordinaten staan in sceneruimte (1024x576): de kaartafbeelding wordt op diezelfde grootte getekend.
 
 // Level 1: vijanden komen vanaf de linkerrand en lopen naar het blauwe kasteel rechts (jouw basis).
@@ -19,15 +24,15 @@ namespace {
 Game makeLevelOne()
 {
     std::vector<Vec2> route = {
-        {0, 224},   {91, 228},  {170, 247}, {207, 250}, {255, 244}, {350, 215}, {389, 211},
-        {416, 214}, {451, 227}, {476, 250}, {484, 271}, {487, 316}, {502, 337}, {535, 357},
-        {579, 365}, {633, 363}, {681, 347}, {705, 328}, {731, 292}, {753, 272}, {782, 259},
-        {824, 257}, {846, 265}, {871, 281}, {887, 299}, {909, 341}, {930, 360}, {962, 370},
-        {1024, 371}
+        {0, 225},   {91, 226},  {188, 248}, {224, 250}, {265, 244}, {365, 213}, {402, 211},
+        {431, 214}, {474, 234}, {495, 254}, {503, 271}, {509, 318}, {522, 336}, {550, 354},
+        {592, 364}, {635, 361}, {679, 351}, {707, 331}, {737, 292}, {756, 274}, {788, 261},
+        {831, 259}, {861, 266}, {885, 281}, {901, 299}, {921, 340}, {943, 358}, {982, 372},
+        {1024, 373}
     };
     // Eén bouwplek per bordje op de kaart (midden van de zandcirkel).
     std::vector<Vec2> slots = {
-        {277, 179}, {342, 293}, {484, 407}, {491, 179}, {727, 210}, {809, 335}, {874, 428}
+        {277, 173}, {348, 296}, {492, 411}, {495, 173}, {726, 204}, {809, 341}, {874, 426}
     };
     return Game(Path(std::move(route)), Player(1000, 20), WaveManager(buildWaves(10), 3.0, kWaveDelay, StartMode::Manual), std::move(slots));
 }
@@ -211,6 +216,8 @@ FrameEvents Game::update(double dt)
 
     for (EnemyType type : m_waves.update(dt)) {
         m_enemies.push_back(makeEnemy(type));
+        const double limit = std::max(0.0, kRoadHalfWidth - kEnemyEdgeMargin);
+        m_enemies.back()->setLateral(std::uniform_real_distribution<double>(-limit, limit)(m_rng));
         events.spawned.push_back({m_enemies.back().get(), type});
     }
 
@@ -269,8 +276,29 @@ void Game::removeFinishedEnemies(FrameEvents& events)
     }
 }
 
-// --- Vlag van een Barracks ---
+void Game::addEnemy(std::unique_ptr<Enemy> enemy)
+{
+    m_enemies.push_back(std::move(enemy));
+}
 
+Vec2 Game::enemyPosition(const Enemy& enemy) const
+{
+    const double distance = enemy.distance();
+    const Vec2 center = m_path.pointAt(distance);
+    const Vec2 ahead = m_path.pointAt(distance + 1.0);
+    const Vec2 behind = m_path.pointAt(distance - 1.0);
+    const double dx = ahead.x - behind.x;
+    const double dy = ahead.y - behind.y;
+    const double length = std::hypot(dx, dy);
+    if (length == 0.0) {
+        return center;
+    }
+    // Loodrecht op de looprichting, zoals bij de soldaten van de Barracks.
+    const Vec2 shifted{center.x - dy / length * enemy.lateral(), center.y + dx / length * enemy.lateral()};
+    return m_bounds.clamp(shifted);
+}
+
+// --- Vlag van een Barracks ---
 bool Game::canPlaceFlag(const Vec2& point) const
 {
     return m_bounds.contains(point);

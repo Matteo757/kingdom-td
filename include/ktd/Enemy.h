@@ -25,9 +25,14 @@ public:
     
     void update(double dt);
     void takeDamage(const Damage& damage);
+    
     void setBlocked(bool blocked);
     bool isBlocked() const;
 
+    // Beweging met botsing: Game bepaalt hoever een vijand vooruit en zijwaarts gaat (zie Game::moveEnemies).
+    void advance(double distance);   // loopt zo ver langs de route (niet als hij dood is of tegengehouden wordt)
+    double lateral() const;          // zijwaartse afstand tot het midden van de weg in px (zie Game::enemyPosition)
+    void setLateral(double offset);
     double health() const;
     double distance() const;
     bool isDead() const;
@@ -38,6 +43,7 @@ private:
     std::uint8_t m_magicResist;
     double m_distance = 0.0;
     bool m_blocked = false;
+    double m_lateral = 0.0;
 };
 
 }
