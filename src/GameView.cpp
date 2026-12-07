@@ -60,6 +60,7 @@ double enemyScale(EnemyType type)
 {
     switch (type) {
     case EnemyType::Skeleton: return 0.25;
+    case EnemyType::Goblin:   return 0.085;   // de goblin-frames zijn ca. 320 px hoog (de skeleton-frames ca. 110 px)
     default:                  return 0.25;
     }
 }
@@ -696,16 +697,29 @@ void GameView::addEnemyItem(const SpawnEvent& event)
 
 void GameView::loadEnemySprites()
 {
-    const double scale = enemyScale(EnemyType::Skeleton);
-    const QString base = ":/assets/enemys/skeleton/Skeleton-";
-    EnemyFrames frames;
-    frames.walkRight = loadFrames(base + "WalkRight", scale);
-    frames.walkDown = loadFrames(base + "WalkDown", scale);
-    frames.walkUp = loadFrames(base + "WalkUp", scale);
-    frames.attack = loadFrames(base + "AttackRight", scale);
-    frames.death = loadFrames(base + "DeathRight", scale);
-    if (!frames.walkRight.empty()) {
-        m_enemyFrames[EnemyType::Skeleton] = std::move(frames);
+    // Per vijandtype de map en het voorvoegsel van de beeldbestanden (assets/enemys/<map>/<Voorvoegsel>-WalkRight01.png, ...).
+    // Een nieuw type met sprites toevoegen = hier een regel erbij, de frames in resources.qrc zetten en een schaal in enemyScale().
+    struct SpriteSet {
+        EnemyType type;
+        const char* path;
+    };
+    const SpriteSet sets[] = {
+        {EnemyType::Skeleton, "skeleton/Skeleton"},
+        {EnemyType::Goblin,   "goblin/Goblin"},
+    };
+
+    for (const SpriteSet& set : sets) {
+        const double scale = enemyScale(set.type);
+        const QString base = QString(":/assets/enemys/%1-").arg(set.path);
+        EnemyFrames frames;
+        frames.walkRight = loadFrames(base + "WalkRight", scale);
+        frames.walkDown = loadFrames(base + "WalkDown", scale);
+        frames.walkUp = loadFrames(base + "WalkUp", scale);
+        frames.attack = loadFrames(base + "AttackRight", scale);
+        frames.death = loadFrames(base + "DeathRight", scale);
+        if (!frames.walkRight.empty()) {
+            m_enemyFrames[set.type] = std::move(frames);
+        }
     }
 }
 

@@ -58,5 +58,34 @@
         <file>assets/enemys/skeleton/Skeleton-DeathRight04.png</file>
         <file>assets/enemys/skeleton/Skeleton-DeathRight05.png</file>
         <file>assets/enemys/skeleton/Skeleton-DeathRight06.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkRight01.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkRight02.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkRight03.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkRight04.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkRight05.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkRight06.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkDown01.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkDown02.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkDown03.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkDown04.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkDown05.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkDown06.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkUp01.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkUp02.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkUp03.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkUp04.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkUp05.png</file>
+        <file>assets/enemys/goblin/Goblin-WalkUp06.png</file>
+        <file>assets/enemys/goblin/Goblin-AttackRight01.png</file>
+        <file>assets/enemys/goblin/Goblin-AttackRight02.png</file>
+        <file>assets/enemys/goblin/Goblin-AttackRight03.png</file>
+        <file>assets/enemys/goblin/Goblin-AttackRight04.png</file>
+        <file>assets/enemys/goblin/Goblin-AttackRight05.png</file>
+        <file>assets/enemys/goblin/Goblin-DeathRight01.png</file>
+        <file>assets/enemys/goblin/Goblin-DeathRight02.png</file>
+        <file>assets/enemys/goblin/Goblin-DeathRight03.png</file>
+        <file>assets/enemys/goblin/Goblin-DeathRight04.png</file>
+        <file>assets/enemys/goblin/Goblin-DeathRight05.png</file>
+        <file>assets/enemys/goblin/Goblin-DeathRight06.png</file>
     </qresource>
 </RCC>
