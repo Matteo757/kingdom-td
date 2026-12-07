@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <QScreen>
 #include "ktd/GameView.h"
 #include "ktd/Hud.h"
 
@@ -72,6 +73,16 @@ void MainWindow::showGame(Game game, int level)
     auto* view = new GameView(std::move(game), level, central);
     layout->addWidget(view);
     setCentralWidget(central);   // vervangt (en verwijdert) het label "Level laden..."
+
+    // Het venster krijgt de verhouding van de kaart (16:9) en vult ongeveer 85% van het scherm, zonder balken.
+    const QRect available = screen()->availableGeometry();
+    int width = static_cast<int>(available.width() * 0.85);
+    int height = width * 9 / 16;
+    if (height > available.height() * 0.85) {
+        height = static_cast<int>(available.height() * 0.85);
+        width = height * 16 / 9;
+    }
+    resize(width, height);
 }
 
 }

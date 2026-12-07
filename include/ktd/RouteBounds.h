@@ -8,7 +8,7 @@ namespace ktd {
 
 // Halve breedte van de begaanbare weg in sceneruimte (de weg op de kaarten is ongeveer 58 px breed;
 // we blijven bewust iets smaller zodat een soldaat altijd netjes op het zand staat).
-constexpr double kRoadHalfWidth = 24.0;
+constexpr double kRoadHalfWidth = 32.0;
 
 // Vereiste 2: useful and correct abstraction (explain why)
 // De rest van het spel hoeft niet te weten hoe de "onzichtbare muren" berekend worden: het vraagt alleen
