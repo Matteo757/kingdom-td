@@ -62,6 +62,7 @@ double enemyScale(EnemyType type)
     case EnemyType::Orc:      return 0.12;   // aanpassen na de eerste test
     case EnemyType::Skeleton: return 0.25;
     case EnemyType::Goblin:   return 0.085;   // de goblin-frames zijn ca. 320 px hoog (de skeleton-frames ca. 110 px)
+    case EnemyType::DarkMage: return 0.10;   // de darkmage-frames zijn ca. 110 px hoog
     default:                  return 0.25;
     }
 }
@@ -708,6 +709,7 @@ void GameView::loadEnemySprites()
         {EnemyType::Skeleton, "skeleton/Skeleton"},
         {EnemyType::Goblin,   "goblin/Goblin"},
         {EnemyType::Orc,      "orc/Orc"},
+        {EnemyType::DarkMage, "darkmage/DarkMage"},
     };
 
     for (const SpriteSet& set : sets) {

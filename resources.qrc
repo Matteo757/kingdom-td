@@ -116,5 +116,34 @@
         <file>assets/enemys/orc/Orc-DeathRight04.png</file>
         <file>assets/enemys/orc/Orc-DeathRight05.png</file>
         <file>assets/enemys/orc/Orc-DeathRight06.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkRight01.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkRight02.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkRight03.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkRight04.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkRight05.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkRight06.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkDown01.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkDown02.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkDown03.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkDown04.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkDown05.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkDown06.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkUp01.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkUp02.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkUp03.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkUp04.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkUp05.png</file>
+        <file>assets/enemys/darkmage/DarkMage-WalkUp06.png</file>
+        <file>assets/enemys/darkmage/DarkMage-AttackRight01.png</file>
+        <file>assets/enemys/darkmage/DarkMage-AttackRight02.png</file>
+        <file>assets/enemys/darkmage/DarkMage-AttackRight03.png</file>
+        <file>assets/enemys/darkmage/DarkMage-AttackRight04.png</file>
+        <file>assets/enemys/darkmage/DarkMage-AttackRight05.png</file>
+        <file>assets/enemys/darkmage/DarkMage-DeathRight01.png</file>
+        <file>assets/enemys/darkmage/DarkMage-DeathRight02.png</file>
+        <file>assets/enemys/darkmage/DarkMage-DeathRight03.png</file>
+        <file>assets/enemys/darkmage/DarkMage-DeathRight04.png</file>
+        <file>assets/enemys/darkmage/DarkMage-DeathRight05.png</file>
+        <file>assets/enemys/darkmage/DarkMage-DeathRight06.png</file>
     </qresource>
 </RCC>
