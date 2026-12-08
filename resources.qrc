@@ -87,5 +87,34 @@
         <file>assets/enemys/goblin/Goblin-DeathRight04.png</file>
         <file>assets/enemys/goblin/Goblin-DeathRight05.png</file>
         <file>assets/enemys/goblin/Goblin-DeathRight06.png</file>
+        <file>assets/enemys/orc/Orc-WalkRight01.png</file>
+        <file>assets/enemys/orc/Orc-WalkRight02.png</file>
+        <file>assets/enemys/orc/Orc-WalkRight03.png</file>
+        <file>assets/enemys/orc/Orc-WalkRight04.png</file>
+        <file>assets/enemys/orc/Orc-WalkRight05.png</file>
+        <file>assets/enemys/orc/Orc-WalkRight06.png</file>
+        <file>assets/enemys/orc/Orc-WalkDown01.png</file>
+        <file>assets/enemys/orc/Orc-WalkDown02.png</file>
+        <file>assets/enemys/orc/Orc-WalkDown03.png</file>
+        <file>assets/enemys/orc/Orc-WalkDown04.png</file>
+        <file>assets/enemys/orc/Orc-WalkDown05.png</file>
+        <file>assets/enemys/orc/Orc-WalkDown06.png</file>
+        <file>assets/enemys/orc/Orc-WalkUp01.png</file>
+        <file>assets/enemys/orc/Orc-WalkUp02.png</file>
+        <file>assets/enemys/orc/Orc-WalkUp03.png</file>
+        <file>assets/enemys/orc/Orc-WalkUp04.png</file>
+        <file>assets/enemys/orc/Orc-WalkUp05.png</file>
+        <file>assets/enemys/orc/Orc-WalkUp06.png</file>
+        <file>assets/enemys/orc/Orc-AttackRight01.png</file>
+        <file>assets/enemys/orc/Orc-AttackRight02.png</file>
+        <file>assets/enemys/orc/Orc-AttackRight03.png</file>
+        <file>assets/enemys/orc/Orc-AttackRight04.png</file>
+        <file>assets/enemys/orc/Orc-AttackRight05.png</file>
+        <file>assets/enemys/orc/Orc-DeathRight01.png</file>
+        <file>assets/enemys/orc/Orc-DeathRight02.png</file>
+        <file>assets/enemys/orc/Orc-DeathRight03.png</file>
+        <file>assets/enemys/orc/Orc-DeathRight04.png</file>
+        <file>assets/enemys/orc/Orc-DeathRight05.png</file>
+        <file>assets/enemys/orc/Orc-DeathRight06.png</file>
     </qresource>
 </RCC>

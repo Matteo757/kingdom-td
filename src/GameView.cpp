@@ -59,6 +59,7 @@ constexpr double kDeathLinger = 0.4;       // seconden dat het laatste beeld van
 double enemyScale(EnemyType type)
 {
     switch (type) {
+    case EnemyType::Orc:      return 0.12;   // aanpassen na de eerste test
     case EnemyType::Skeleton: return 0.25;
     case EnemyType::Goblin:   return 0.085;   // de goblin-frames zijn ca. 320 px hoog (de skeleton-frames ca. 110 px)
     default:                  return 0.25;
@@ -706,6 +707,7 @@ void GameView::loadEnemySprites()
     const SpriteSet sets[] = {
         {EnemyType::Skeleton, "skeleton/Skeleton"},
         {EnemyType::Goblin,   "goblin/Goblin"},
+        {EnemyType::Orc,      "orc/Orc"},
     };
 
     for (const SpriteSet& set : sets) {
