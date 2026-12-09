@@ -10,8 +10,11 @@
 
 namespace ktd {
 
-// Vereiste 6: useful and correct object composition (explain why)
-// BarracksTower bevat zijn Soldiers (has-a): ze bestaan alleen zolang de toren bestaat, worden door de toren aangestuurd en hebben buiten de toren geen eigen levensduur nodig.
+// Vereiste 6: 6. useful and correct object composition (explain why)
+// BarracksTower bevat een vector<Soldier> en een eigen RouteBounds als lid (has-a). De soldaten worden in de
+// constructor aangemaakt (kSoldierCount = 3), door de toren aangestuurd in update() en verdwijnen met de toren.
+// De eigen RouteBounds bepaalt in setFlag() of een vlag op de weg ligt. Dit is composition en geen inheritance:
+// een barracks is geen soldaat, maar heeft soldaten.
 class BarracksTower : public Tower {
 public:
     static constexpr std::size_t kSoldierCount = 3;

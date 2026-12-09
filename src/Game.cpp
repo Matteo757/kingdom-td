@@ -220,11 +220,14 @@ FrameEvents Game::update(double dt)
         m_enemies.back()->setLateral(std::uniform_real_distribution<double>(-limit, limit)(m_rng));
         events.spawned.push_back({m_enemies.back().get(), type});
     }
-
-    // Vereiste 5: useful and correct polymorphism (explain why)
-    // Alle vijanden zitten als Enemy-pointer in één vector en alle torens als Tower-pointer;
-    // update() en attack() roepen per object de juiste versie van Skeleton, Goblin, Orc, DarkMage en alle
-    // torentypes aan, zonder dat deze lus de soorten hoeft te kennen.
+    
+    // Vereiste 5: 5. useful and correct polymorphism (explain why)
+    // m_towers is een vector van Tower-pointers en m_enemies een vector van Enemy-pointers. Bij tower->update()
+    // wordt voor elke toren de juiste versie uitgevoerd: BarracksTower overschrijft update() (soldaten aansturen,
+    // geen kogel), de andere torens gebruiken Tower::update(), dat via de virtuele attack() de eigen aanval van
+    // ArcherTower, MageTower, CannonTower of ArtilleryTower doet. enemy->update() gebruikt de virtuele speed(), dus
+    // elk vijandtype loopt met zijn eigen snelheid, en removeFinishedEnemies() krijgt per type de juiste reward().
+    // Deze code kent geen enkel concreet type; een nieuw type toevoegen vraagt geen aanpassing van Game.
     for (const auto& enemy : m_enemies) {
         enemy->update(dt * kEnemySpeedFactor);
     }
