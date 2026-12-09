@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <memory>
 #include "ktd/DarkMage.h"
 #include "ktd/EnemyFactory.h"
 #include "ktd/Goblin.h"
@@ -36,6 +37,32 @@ private slots:
         Goblin goblin;
         Orc orc;
         QVERIFY(goblin.speed() > orc.speed());
+    }
+
+    void everyEnemyGetsItsOwnId() {
+        Skeleton a;
+        Skeleton b;
+        Goblin c;
+        QVERIFY(a.id() != 0);
+        QVERIFY(a.id() != b.id());
+        QVERIFY(b.id() != c.id());
+        const std::uint64_t oldId = a.id();
+        {
+            auto temp = std::make_unique<Orc>();
+            QVERIFY(temp->id() != oldId);
+        }
+        QVERIFY(Orc().id() > c.id());   // ids lopen alleen op, ook nadat een vijand verdwenen is
+    }
+
+    void attackPowerIsPerEnemyTypeThroughABasePointer() {
+        const std::unique_ptr<Enemy> skeleton = std::make_unique<Skeleton>();
+        const std::unique_ptr<Enemy> goblin = std::make_unique<Goblin>();
+        const std::unique_ptr<Enemy> orc = std::make_unique<Orc>();
+        const std::unique_ptr<Enemy> mage = std::make_unique<DarkMage>();
+        QCOMPARE(skeleton->attackPower(), 5.0);   // de standaard uit Enemy
+        QCOMPARE(goblin->attackPower(), 5.0);
+        QVERIFY(orc->attackPower() > skeleton->attackPower());
+        QVERIFY(mage->attackPower() < skeleton->attackPower());
     }
 
     void factoryCreatesCorrectTypes() {

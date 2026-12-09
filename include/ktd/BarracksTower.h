@@ -10,11 +10,8 @@
 
 namespace ktd {
 
-// Vereiste 6: 6. useful and correct object composition (explain why)
-// BarracksTower bevat een vector<Soldier> en een eigen RouteBounds als lid (has-a). De soldaten worden in de
-// constructor aangemaakt (kSoldierCount = 3), door de toren aangestuurd in update() en verdwijnen met de toren.
-// De eigen RouteBounds bepaalt in setFlag() of een vlag op de weg ligt. Dit is composition en geen inheritance:
-// een barracks is geen soldaat, maar heeft soldaten.
+// Vereiste 6: useful and correct object composition (explain why)
+// BarracksTower bevat zijn Soldiers (has-a): ze bestaan alleen zolang de toren bestaat, worden door de toren aangestuurd en hebben buiten de toren geen eigen levensduur nodig.
 class BarracksTower : public Tower {
 public:
     static constexpr std::size_t kSoldierCount = 3;
@@ -22,6 +19,10 @@ public:
 
     BarracksTower(const Vec2& position, const Path& path);
 
+    // De barracks schiet niet: attack() laat een soldaat een vijand overnemen en geeft daarom altijd nullopt (geen kogel).
+    // update() vervangt bewust de standaard-update van Tower: die werkt met een cooldown tussen schoten (m_cooldown),
+    // terwijl de barracks elke tick soldaten moet laten lopen, vechten en herboren worden. Tower::m_cooldown blijft hier
+    // dus ongebruikt; elke Soldier heeft zijn eigen cooldown voor zijn slagen.
     std::optional<Projectile> attack(Enemy& target, const Path& path) override;
     void upgrade() override;
     std::optional<Projectile> update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies, const Path& path) override;
@@ -42,6 +43,7 @@ public:
 
 private:
     bool hasFreeSoldier() const;
+    static bool stillExists(const Soldier& soldier, const std::vector<std::unique_ptr<Enemy>>& enemies);
     double formationOffset(std::size_t index) const;     // afstand langs de weg ten opzichte van de vlag
     Vec2 positionOf(const Soldier& soldier, std::size_t index) const;
 

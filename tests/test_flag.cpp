@@ -430,6 +430,27 @@ private slots:
         QVERIFY(std::abs(fighter->distance() - enemies[0]->distance()) <= 20.0);
     }
 
+    // Een soldaat bewaart een Enemy*. Verdwijnt die vijand en komt er een nieuwe (mogelijk op hetzelfde geheugenadres),
+    // dan mag de soldaat die nieuwe vijand niet voor zijn oude doel aanzien.
+    void soldierDoesNotMistakeANewEnemyForItsRemovedTarget() {
+        const Path path({{0.0, 100.0}, {1000.0, 100.0}});
+        BarracksTower tower({500.0, 50.0}, path);
+        std::vector<std::unique_ptr<Enemy>> enemies;
+        auto first = std::make_unique<Skeleton>();
+        first->update(8.0);                                   // afstand 480, in reach van de vlag
+        enemies.push_back(std::move(first));
+        tower.update(0.0, enemies, path);
+        QVERIFY(enemies[0]->isBlocked());
+
+        enemies.clear();                                      // de vijand verdwijnt...
+        enemies.push_back(std::make_unique<Skeleton>());      // ...en een nieuwe komt (ver weg, aan het begin van de weg)
+        tower.update(0.016, enemies, path);
+        for (const Soldier& soldier : tower.soldiers()) {
+            QVERIFY(soldier.target() == nullptr);
+        }
+        QVERIFY(!enemies[0]->isBlocked());
+    }
+
     // ---- (6) een nieuwe soldaat verschijnt bij de barracks ----
 
     void respawnedSoldierAppearsAtTheBarracksAndWalksToTheFlag() {

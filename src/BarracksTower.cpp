@@ -27,6 +27,15 @@ BarracksTower::BarracksTower(const Vec2& position, const Path& path)
     }
 }
 
+// Staat het doel van deze soldaat nog in de lijst? Dat gaat op Enemy::id() en niet op het adres: een nieuwe vijand kan
+// precies op het geheugenadres van een net verwijderde vijand terechtkomen, maar krijgt nooit hetzelfde id.
+// Er wordt dus nooit een Enemy* aangeraakt die al weg is; alleen de ids in de lijst worden gelezen.
+bool BarracksTower::stillExists(const Soldier& soldier, const std::vector<std::unique_ptr<Enemy>>& enemies)
+{
+    return soldier.targetId() != 0 && std::any_of(enemies.begin(), enemies.end(),
+        [id = soldier.targetId()](const std::unique_ptr<Enemy>& e) { return e->id() == id; });
+}
+
 double BarracksTower::formationOffset(std::size_t index) const
 {
     return (static_cast<double>(index) - (static_cast<double>(kSoldierCount) - 1.0) / 2.0) * kFormationSpacing;
@@ -78,11 +87,8 @@ std::optional<Projectile> BarracksTower::attack(Enemy& target, const Path&)
 void BarracksTower::onSold(const std::vector<std::unique_ptr<Enemy>>& enemies)
 {
     for (Soldier& soldier : m_soldiers) {
-        Enemy* target = soldier.target();
-        const bool present = target != nullptr && std::any_of(enemies.begin(), enemies.end(),
-            [target](const std::unique_ptr<Enemy>& e) { return e.get() == target; });
-        if (present) {
-            target->setBlocked(false);
+        if (stillExists(soldier, enemies)) {
+            soldier.target()->setBlocked(false);
         }
         soldier.release();
     }
@@ -102,10 +108,6 @@ void BarracksTower::upgrade()
 
 std::optional<Projectile> BarracksTower::update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies, const Path& path)
 {
-    const auto present = [&](const Enemy* enemy) {
-        return std::any_of(enemies.begin(), enemies.end(),
-            [enemy](const std::unique_ptr<Enemy>& e) { return e.get() == enemy; });
-    };
     const auto inReach = [&](const Enemy& enemy) {
         return std::abs(enemy.distance() - m_flagDistance) <= kReach;
     };
@@ -114,7 +116,7 @@ std::optional<Projectile> BarracksTower::update(double dt, const std::vector<std
     // vlag. Dit gebeurt hier en niet in setFlag(), omdat pas hier zeker is dat de vijand nog bestaat.
     if (m_releaseFighters) {
         for (Soldier& soldier : m_soldiers) {
-            if (soldier.target() != nullptr && present(soldier.target())) {
+            if (stillExists(soldier, enemies)) {
                 soldier.target()->setBlocked(false);
             }
             soldier.release();
@@ -123,7 +125,7 @@ std::optional<Projectile> BarracksTower::update(double dt, const std::vector<std
     }
 
     for (Soldier& soldier : m_soldiers) {
-        if (soldier.target() != nullptr && !present(soldier.target())) {
+        if (soldier.target() != nullptr && !stillExists(soldier, enemies)) {
             soldier.release();
         }
     }

@@ -31,7 +31,7 @@ void Soldier::update(double dt)
         m_cooldown.reset();
     }
     if (m_target->isDead()) {
-        m_target = nullptr;
+        release();
         return;
     }
     takeDamage(m_target->attackPower() * dt);
@@ -44,7 +44,7 @@ void Soldier::takeDamage(double amount)
     }
     m_health = std::max(0.0, m_health - amount);
     if (!alive()) {
-        m_target = nullptr;
+        release();
         m_respawn = m_respawnTime;
     }
 }
@@ -52,11 +52,13 @@ void Soldier::takeDamage(double amount)
 void Soldier::engage(Enemy* enemy)
 {
     m_target = enemy;
+    m_targetId = enemy != nullptr ? enemy->id() : 0;
 }
 
 void Soldier::release()
 {
     m_target = nullptr;
+    m_targetId = 0;
 }
 
 void Soldier::upgrade()
@@ -100,6 +102,11 @@ double Soldier::health() const
 Enemy* Soldier::target() const
 {
     return m_target;
+}
+
+std::uint64_t Soldier::targetId() const
+{
+    return m_targetId;
 }
 
 }

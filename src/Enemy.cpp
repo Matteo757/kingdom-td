@@ -1,15 +1,33 @@
 #include "ktd/Enemy.h"
 
 #include <algorithm>
+#include <atomic>
 
 namespace ktd {
+
+namespace {
+
+std::uint64_t nextEnemyId()
+{
+    static std::atomic<std::uint64_t> counter{1};   // 0 betekent "geen vijand"
+    return counter++;
+}
+
+}
 
 Enemy::Enemy(double health, std::uint8_t armor, std::uint8_t magicResist)
     : m_health(health)
     , m_armor(std::min<std::uint8_t>(armor, 100))
     , m_magicResist(std::min<std::uint8_t>(magicResist, 100))
+    , m_id(nextEnemyId())
 {
 }
+
+std::uint64_t Enemy::id() const
+{
+    return m_id;
+}
+
 void Enemy::update(double dt)
 {
     advance(speed() * dt);

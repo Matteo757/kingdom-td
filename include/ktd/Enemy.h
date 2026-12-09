@@ -7,32 +7,32 @@
 
 namespace ktd {
 
-// Vereiste 3: 3. useful and correct encapsulation (explain why)
-// m_health, m_armor, m_magicResist en m_distance zijn private. Schade kan alleen via takeDamage(), dat de
-// reductie door armor of magic resist toepast en de health nooit onder 0 laat komen; er is geen setHealth().
-// De constructor begrenst armor en magic resist op 100, zodat (100 - resist) nooit negatieve schade (genezing)
-// geeft. Game, Tower en Projectile kunnen de schadeformule dus niet omzeilen of een vijand in een ongeldige
-// toestand brengen; ze lezen alleen via health(), distance() en isDead().
-
-// Vereiste 7: 7. useful and correct base class
-// Enemy is de basisklasse van Goblin, Skeleton, Orc en DarkMage. Wat elk vijandtype gemeen heeft staat hier één
-// keer: de private toestand (m_health, m_armor, m_magicResist, m_distance, m_blocked, m_lateral) en het gedrag
-// dat voor iedereen gelijk is (takeDamage(), advance(), update(), isDead()). Tower, Soldier, Projectile, Fireball en
-// Game werken alleen met Enemy en kennen geen enkel concreet vijandtype.
+// Vereiste 8: useful and correct abstract base class
+// Enemy heeft pure virtual functies (speed, name) en kan dus nooit zelf aangemaakt worden; het bundelt wat elke vijand gemeen heeft (health, armor, positie op het pad).
+// Vereiste 3: useful and correct encapsulation (explain why)
+// health, armor en magic resist zijn private; de enige manier om schade toe te brengen is takeDamage(), zodat de schadeformule nergens omzeild kan worden.
 class Enemy {
 public:
     Enemy(double health, std::uint8_t armor, std::uint8_t magicResist);
     virtual ~Enemy() = default;
 
-    // Vereiste 9: 9. useful and correct virtual function
-    // speed(), name() en reward() zijn pure virtual omdat ze per vijandtype verschillen (Goblin: snelheid 110 en 15
-    // goud, Orc: snelheid 40 en 25 goud). Enemy::update() roept speed() aan en Game::removeFinishedEnemies() roept
-    // reward() aan via een Enemy-pointer, dus er wordt altijd de waarde van het echte type gebruikt.
+    // Niet kopieerbaar: zie Tower. Bovendien is het id hieronder daardoor echt uniek per vijand.
+    Enemy(const Enemy&) = delete;
+    Enemy& operator=(const Enemy&) = delete;
+
+
+    // Vereiste 9: useful and correct virtual function
+    // speed(), name(), reward() en attackPower() zijn per vijandtype anders; via een Enemy-pointer wordt automatisch de juiste versie van Skeleton, Goblin, Orc of DarkMage opgeroepen.
+// attackPower() heeft een standaardwaarde (Skeleton en Goblin gebruiken die), Orc en DarkMage overschrijven hem: virtual met een zinnige default.
     virtual double speed() const = 0;
     virtual std::string name() const = 0;
     virtual int reward() const = 0;
+    // Schade per seconde die deze vijand een soldaat toebrengt die hem tegenhoudt.
     virtual double attackPower() const { return 5.0; }
-    
+
+    // Uniek nummer, nooit hergebruikt tijdens een programma-run. Wie een Enemy* bewaart (Soldier) onthoudt ook het id,
+    // zodat hij kan controleren of die vijand nog bestaat zonder dat een nieuw object op hetzelfde adres hem kan misleiden.
+    std::uint64_t id() const;
     void update(double dt);
     void takeDamage(const Damage& damage);
     
@@ -54,6 +54,7 @@ private:
     double m_distance = 0.0;
     bool m_blocked = false;
     double m_lateral = 0.0;
+    std::uint64_t m_id;
 };
 
 }

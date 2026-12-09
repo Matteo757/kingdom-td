@@ -13,6 +13,7 @@ public:
     double speed() const override { return 40.0; }
     std::string name() const override { return "Orc"; }
     int reward() const override { return 25; }
+    double attackPower() const override { return 8.0; }   // slaat harder dan de standaard: een soldaat houdt hem minder lang tegen
 };
 
 }

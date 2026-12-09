@@ -15,6 +15,10 @@ public:
     explicit Spell(double cooldown) : m_cooldown(cooldown) {}
     virtual ~Spell() = default;
 
+    // Niet kopieerbaar (polymorfe basisklasse, zie Tower).
+    Spell(const Spell&) = delete;
+    Spell& operator=(const Spell&) = delete;
+
     virtual void cast(const std::vector<std::unique_ptr<Enemy>>& enemies, const Path& path, const Vec2& target) = 0;
 
     void update(double dt) { m_cooldown.update(dt); }
