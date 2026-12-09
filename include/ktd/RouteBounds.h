@@ -10,16 +10,12 @@ namespace ktd {
 // we blijven bewust iets smaller zodat een soldaat altijd netjes op het zand staat).
 constexpr double kRoadHalfWidth = 32.0;
 
-// Vereiste 2: useful and correct abstraction (explain why)
-// De rest van het spel hoeft niet te weten hoe de "onzichtbare muren" berekend worden: het vraagt alleen
-// contains(), clamp() of moveWithin(). Zo kan de berekening later vervangen worden (bijvoorbeeld door
-// een echt navigatiemesh) zonder dat soldaten, Barracks of de GUI aangepast hoeven te worden.
-//
-// De muren zijn geen losse lijnstukken maar de offsetcurve van de route zelf: alles wat hoogstens
-// halfWidth van de route af ligt, is weg. Dat is de vereniging van afgeronde stukken (capsules) langs elk
-// wegsegment. Daardoor volgen de muren bochten en hoeken automatisch, en kunnen er per constructie geen
-// gaten of overlappingen op de hoeken ontstaan. Er worden geen tekenobjecten of botsingsitems aangemaakt,
-// dus de muren zijn onzichtbaar en hebben geen invloed op vijanden, torens of kogels.
+// Vereiste 2: 2. useful and correct abstraction (explain why)
+// RouteBounds verbergt hoe "binnen de weg blijven" berekend wordt (afstand tot de route, afgeronde stukken
+// per wegsegment). Buiten de klasse bestaan alleen contains(), clamp() en moveWithin(). BarracksTower gebruikt
+// contains() in setFlag() om een vlag naast de weg te weigeren, en Game::canPlaceFlag() gebruikt dezelfde
+// regel. Omdat niemand de geometrie kent, kan de berekening vervangen worden (bijvoorbeeld door een
+// navigatiemesh) zonder dat Barracks, Game of de GUI aangepast hoeven te worden.
 class RouteBounds {
 public:
     explicit RouteBounds(const Path& path, double halfWidth = kRoadHalfWidth);

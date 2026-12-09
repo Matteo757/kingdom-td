@@ -54,10 +54,12 @@ struct BuildSlot {
     Tower* tower = nullptr;
 };
 
-// Vereiste 6: useful and correct object composition (explain why)
-// Game bevat zelf een Path, Player, WaveManager, de bouwplekken en de torens en vijanden (has-a): die delen
-// zijn nergens anders nodig en leven precies zo lang als het spel. Hierdoor bevat de GUI geen
-// spelregels meer en kan de volledige spelloop zonder Qt getest worden.
+// Vereiste 6: 6. useful and correct object composition (explain why)
+// Game bezit al zijn onderdelen zelf (has-a): Path, RouteBounds, Player, WaveManager en de BuildSlots als gewone
+// leden, en de torens, vijanden en de vuurbal via unique_ptr. Niemand anders is eigenaar: Game maakt ze aan
+// (buildTower, spawnen van vijanden) en ruimt ze op (sellTower, removeFinishedEnemies, destructor), zodat er niets
+// lekt of blijft hangen. Elk onderdeel heeft één taak (Player = goud en levens, WaveManager = timing) en Game
+// coördineert ze. Daardoor bevat de GUI geen spelregels en kan de hele spelloop zonder Qt getest worden.
 class Game {
 public:
     Game(Path path, Player player, WaveManager waves, std::vector<Vec2> slotPositions = {});
