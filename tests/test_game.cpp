@@ -1,23 +1,24 @@
 #include <QtTest>
 #include "ktd/Game.h"
 #include "ktd/MageTower.h"
+#include "ktd/Skeleton.h"
 
 using namespace ktd;
 
 namespace {
 
-Wave oneSkeleton()
-{
-    Wave wave;
-    wave.enemies = {EnemyType::Skeleton};
-    return wave;
-}
+    Wave oneSkeleton()
+    {
+        Wave wave;
+        wave.enemies = {EnemyType::Skeleton};
+        return wave;
+    }
 
-Game makeGame(double pathLength, std::uint8_t lives)
-{
-    return Game(Path({{0, 0}, {pathLength, 0}}), Player(0, lives),
-                WaveManager(std::vector<Wave>{oneSkeleton()}, 0.0));
-}
+    Game makeGame(double pathLength, std::uint8_t lives)
+    {
+        return Game(Path({{0, 0}, {pathLength, 0}}), Player(0, lives),
+                    WaveManager(std::vector<Wave>{oneSkeleton()}, 0.0));
+    }
 
 }
 
@@ -66,6 +67,28 @@ private slots:
         QCOMPARE(events.spawned.size(), std::size_t(1));
         QCOMPARE(game.enemies().size(), std::size_t(1));
         QCOMPARE(events.spawned[0].enemy, game.enemies()[0].get());
+    }
+        void spawnedEnemiesAreSpreadAcrossTheRoadAndStayOnIt() {
+        Wave wave;
+        wave.enemies.assign(30, EnemyType::Skeleton);
+        wave.spawnInterval = 0.1;
+        Game game(Path({{0.0, 100.0}, {2000.0, 100.0}}), Player(0, 20),
+                  WaveManager(std::vector<Wave>{wave}, 0.0));
+
+        for (int i = 0; i < 60; ++i) {                 // 6 seconden: alle 30 zijn gespawnd
+            game.update(0.1);
+        }
+        QCOMPARE(game.enemies().size(), std::size_t(30));
+
+        double lowest = 1e9;
+        double highest = -1e9;
+        for (const auto& enemy : game.enemies()) {
+            QVERIFY(std::abs(enemy->lateral()) <= kRoadHalfWidth);                    // binnen de weg
+            QVERIFY(game.routeBounds().contains(game.enemyPosition(*enemy)));
+            lowest = std::min(lowest, enemy->lateral());
+            highest = std::max(highest, enemy->lateral());
+        }
+        QVERIFY(highest - lowest > 10.0);              // ze staan niet allemaal op één lijn
     }
 };
 

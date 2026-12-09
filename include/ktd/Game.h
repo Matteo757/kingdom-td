@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <vector>
+#include <random>
 #include "ktd/Damage.h"
 #include "ktd/Enemy.h"
 #include "ktd/EnemyFactory.h"
@@ -32,6 +33,8 @@ constexpr double kMapHeight = 576.0;
 constexpr double kPadClearance = 30.0;
 // Een vlag staat minstens zo ver (px) van de rand van de kaart, zodat hij altijd helemaal zichtbaar is.
 constexpr double kMapMargin = 6.0;
+// Alle vijanden lopen zo veel keer hun eigen snelheid: 1.0 = normaal, 0.8 = 20% langzamer.
+constexpr double kEnemySpeedFactor = 0.75;
 
 struct SpawnEvent {
     const Enemy* enemy;
@@ -41,6 +44,7 @@ struct SpawnEvent {
 struct FrameEvents {
     std::vector<SpawnEvent> spawned;
     std::vector<const Enemy*> removed;
+    std::vector<const Enemy*> killed;   // deel van removed: vijanden die gesneuveld zijn (niet die het einde haalden)
     int goldEarned = 0;
     int livesLost = 0;
 };
@@ -63,6 +67,7 @@ public:
     static Game fromLevel(const LevelData& data);   // bouwt een spel uit gegevens van een levelbestand
 
     void addTower(std::unique_ptr<Tower> tower);
+    void addEnemy(std::unique_ptr<Enemy> enemy);   // voor tests: zet een vijand direct in het spel
     bool canBuild(std::size_t slot, TowerType type) const;
     bool buildTower(std::size_t slot, TowerType type);
     bool canUpgrade(std::size_t slot) const;
@@ -110,6 +115,8 @@ public:
     const std::vector<std::unique_ptr<Enemy>>& enemies() const;
     // Kogels die nu door de lucht vliegen. Hun schade valt pas bij de inslag (zie Projectile).
     const std::vector<Projectile>& projectiles() const;
+    // Waar de vijand op het scherm staat: het punt op de route plus zijn zijwaartse afstand, binnen de muren van de weg.
+    Vec2 enemyPosition(const Enemy& enemy) const;
 
     bool isGameOver() const;
     bool isWon() const;
@@ -128,6 +135,7 @@ private:
     std::uint64_t m_nextProjectileId = 1;
     std::unique_ptr<Spell> m_fireball = std::make_unique<Fireball>();
     bool m_paused = false;
+    std::mt19937 m_rng{std::random_device{}()};   // bepaalt waar een nieuwe vijand op de breedte van de weg loopt
 };
 
 }

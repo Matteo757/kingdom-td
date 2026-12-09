@@ -23,6 +23,7 @@
 #include <optional>
 #include <QPixmap>
 #include <QPointF>
+#include <QTransform>
 #include <unordered_map>
 #include <vector>
 #include "ktd/Game.h"
@@ -77,6 +78,25 @@ private:
         QGraphicsSimpleTextItem* label = nullptr;
     };
 
+    struct EnemyFrames {
+        std::vector<QPixmap> walkRight, walkDown, walkUp, attack, death;
+    };
+
+    struct EnemyAnim {
+        QGraphicsPixmapItem* sprite = nullptr;
+        const EnemyFrames* frames = nullptr;
+        double time = 0.0;
+        bool facingLeft = false;
+    };
+
+    struct DyingEnemy {
+        QGraphicsPixmapItem* sprite = nullptr;
+        const EnemyFrames* frames = nullptr;
+        double time = 0.0;
+        bool facingLeft = false;
+    };
+
+
     void drawMap(int level);
     void drawPath();
     void drawSlots();
@@ -104,10 +124,12 @@ private:
     void showBonusText(int bonus);
     void createHud();
     void updateHud();
-
-    // --- Bereikzones: standaard verborgen, alleen bij een geselecteerde toren of een bouwvoorbeeld ---
+    void loadEnemySprites();
+    void updateEnemyItems(double dt);
+    void updateDyingEnemies(double dt);
     void createPlacementRange();
-    void applyRangeDisplay();                                  // toont precies de ene zone die RangeSelection aanwijst
+    void applyRangeDisplay();                                  
+    
     std::optional<std::size_t> slotAt(const QPointF& scenePos) const;   // bouwplek of toren onder de muis
 
     // --- Vlag van een Barracks ---
@@ -124,9 +146,12 @@ private:
     Game m_game;
     QGraphicsScene* m_scene;
     QGraphicsPathItem* m_pathItem = nullptr;
-    QGraphicsPathItem* m_roadHighlight = nullptr;   // toont de weg waarop een vlag mag staan, alleen tijdens het plaatsen
-    QGraphicsPathItem* m_boundsItem = nullptr;   // onzichtbare muren langs de weg, alleen zichtbaar met P
-    std::unordered_map<const Enemy*, QGraphicsEllipseItem*> m_items;
+    QGraphicsPathItem* m_roadHighlight = nullptr;   // ...
+    QGraphicsPathItem* m_boundsItem = nullptr;   // ...
+    std::unordered_map<const Enemy*, QGraphicsItem*> m_items;   // was QGraphicsEllipseItem*
+    std::unordered_map<EnemyType, EnemyFrames> m_enemyFrames;
+    std::unordered_map<const Enemy*, EnemyAnim> m_enemyAnims;
+    std::vector<DyingEnemy> m_dying;
     std::vector<SlotView> m_slotViews;
     std::vector<QGraphicsEllipseItem*> m_unitItems;
 
