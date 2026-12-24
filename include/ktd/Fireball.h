@@ -11,6 +11,8 @@ public:
     static constexpr double kRadius = 70.0;
     static constexpr double kDamage = 80.0;
 
+    // Vereiste 21: 21. at least 2 default constructors
+    // Een Fireball heeft altijd dezelfde schade, dus er zijn geen parameters nodig.
     Fireball() : Spell(25.0) {}
 
     void cast(const std::vector<std::unique_ptr<Enemy>>& enemies, const Path& path, const Vec2& target) override

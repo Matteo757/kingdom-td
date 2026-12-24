@@ -29,23 +29,30 @@
 #include "ktd/Game.h"
 #include "ktd/RangeSelection.h"
 #include "ktd/RouteBounds.h"
+#include "ktd/Soldier.h"
+#include "ktd/SpriteFrames.h"
 
 namespace ktd {
 
+// Vereiste 51: 51. useful Qt class (self made)
+// GameView is een eigen widget, afgeleid van QGraphicsView, en is het speelveld zelf. Ze overschrijft mousePressEvent() (toren
+// kiezen, vlag plaatsen, vuurbal), mouseMoveEvent(), keyPressEvent() (pauze, route tonen) en resizeEvent() (de kaart schaalt
+// mee met het venster). Een QTimer roept tick() op: die laat Game een stap zetten en tekent het resultaat. De spelregels zelf
+// zitten in Game, dus GameView vertaalt alleen tussen de speler en het spel.
 class GameView : public QGraphicsView {
     Q_OBJECT
 
 public:
     GameView(Game game, int level, QWidget* parent = nullptr);
 
-    const Player& player() const;
     int totalWaves() const;                       // <-- 1. nieuw
+
+public slots:
+    void togglePause();   // pauzeknop, spatiebalk en "Hervatten" in het pauzemenu
 
 signals:
     void goldChanged(int gold);
-    void livesChanged(int lives);
-    void waveChanged(int current, int total);     // <-- 2. nieuw
-    void enemyReachedEnd();
+    void pauseChanged(bool paused);   // het pauzemenu moet verschijnen of verdwijnen
     void gameOver();
     void gameWon();
 
@@ -68,30 +75,81 @@ private:
         QGraphicsPathItem* cross = nullptr;
     };
 
-    struct SlotView {
-        FlagView flag;   // alleen bij een Barracks
-        QGraphicsEllipseItem* marker = nullptr;
-        QGraphicsEllipseItem* range = nullptr;
-        QGraphicsPixmapItem* body = nullptr;
-        QGraphicsEllipseItem* archers[2] = {nullptr, nullptr};   // de twee groene boogschutters op een Archer Tower
-        QGraphicsEllipseItem* mage = nullptr;                    // het paarse magiërtje op een Mage Tower
-        QGraphicsSimpleTextItem* label = nullptr;
-    };
-
-    struct EnemyFrames {
-        std::vector<QPixmap> walkRight, walkDown, walkUp, attack, death;
-    };
-
-    struct EnemyAnim {
+    // Een boogschutter op een Archer Tower of de magiër op een Mage Tower: spannen of staf heffen (tot vlak voor het
+    // schot), schieten en daarna weer rusten.
+    struct ShooterView {
+        enum class State { Resting, Drawing, Releasing };
+        enum class Aim { Side, Down, Up };
         QGraphicsPixmapItem* sprite = nullptr;
-        const EnemyFrames* frames = nullptr;
+        State state = State::Resting;
+        Aim aim = Aim::Side;
         double time = 0.0;
         bool facingLeft = false;
     };
 
+    struct ShooterFrames {
+        std::vector<QPixmap> idle, shootSide, shootDown, shootUp;
+        std::size_t drawFrames = 0;    // zoveel beelden komen vóór het schot
+        bool backFacesLeft = false;    // kijkt het achteraanzicht (shootUp) naar links?
+        bool ready = false;            // zijn alle beelden gevonden?
+    };
+
+    struct SlotView {
+        FlagView flag;   // alleen bij een Barracks
+        QGraphicsItem* marker = nullptr;   // de lege bouwplek; verborgen zolang er een toren staat
+        QGraphicsEllipseItem* range = nullptr;
+        QGraphicsPixmapItem* body = nullptr;
+        std::array<ShooterView, 2> shooters;                     // de twee boogschutters of de ene magiër
+        std::size_t shotsSeen = 0;                               // Tower::shotCount() bij de vorige tick
+    };
+
+    // Een vakje van het bouwmenu.
+    struct BuildButton {
+        TowerType type = TowerType::Archer;
+        bool enabled = false;                       // genoeg goud?
+        QPixmap picture;
+        QPixmap greyPicture;                        // te weinig goud
+        QGraphicsRectItem* glow = nullptr;          // licht op als je het vakje aanwijst
+        QGraphicsPixmapItem* icon = nullptr;
+        QGraphicsSimpleTextItem* price = nullptr;
+    };
+
+    struct EnemyAnim {
+        QGraphicsPixmapItem* sprite = nullptr;
+        const UnitFrames* frames = nullptr;
+        double time = 0.0;
+        bool facingLeft = false;
+    };
+
+    struct SoldierAnim {
+        enum class State { Waiting, Walking, Fighting };
+        QGraphicsPixmapItem* sprite = nullptr;
+        State state = State::Waiting;
+        double time = 0.0;
+        double distance = 0.0;     // plaats op de route in de vorige tick; zo weten we of hij loopt en in welke richting
+        bool facingLeft = false;
+        bool dying = false;
+    };
+
+    struct ProjectileView {
+        QGraphicsItem* item = nullptr;
+        TowerType source = TowerType::Archer;   // bepaalt welke inslag we tonen
+        QPointF offset;                         // magiebol: van het lanceerpunt naar het kristal van de magiër
+    };
+
+    // Een explosie die groeit, haar beelden afspeelt en vervaagt.
+    struct Effect {
+        QGraphicsPixmapItem* sprite = nullptr;
+        const std::vector<QPixmap>* frames = nullptr;
+        double time = 0.0;
+        double duration = 0.0;
+        double scale = 1.0;
+        double opacity = 1.0;
+    };
+
     struct DyingEnemy {
         QGraphicsPixmapItem* sprite = nullptr;
-        const EnemyFrames* frames = nullptr;
+        const UnitFrames* frames = nullptr;
         double time = 0.0;
         bool facingLeft = false;
     };
@@ -99,13 +157,27 @@ private:
 
     void drawMap(int level);
     void drawPath();
-    void drawSlots();
+    void drawSlots(int level);
     void showTower(std::size_t index);
-    void refreshLabel(std::size_t index);
     void refreshSprite(std::size_t index);
-    void updateArchers(std::size_t index);
-    void updateMage(std::size_t index);   
-    void openMenu(std::size_t index, const QPoint& globalPos);
+    void loadShooterSprites();
+    const ShooterFrames* shooterFrames(TowerType type) const;
+    void placeShooters(std::size_t index);
+    void updateShooters(double dt);
+    void aimShooter(ShooterView& figure, const Tower& tower, const Enemy& target);
+    void showShooter(ShooterView& figure, const ShooterFrames& f);
+    QPointF crystalOffset(const Projectile& bolt) const;
+    void openMenu(std::size_t index, const QPoint& globalPos);   // menu van een toren die er al staat
+
+    // --- Bouwmenu rond een lege bouwplek ---
+    void createBuildMenu();
+    void openBuildMenu(std::size_t index);
+    void closeBuildMenu();
+    void refreshBuildMenu();
+    std::optional<std::size_t> buildButtonAt(const QPointF& scenePos) const;
+    void hoverBuildMenu(const QPointF& scenePos);
+    bool clickBuildMenu(const QPointF& scenePos, Qt::MouseButton mouseButton);
+
     void build(std::size_t index, TowerType type);
     void upgrade(std::size_t index);
     void sell(std::size_t index);
@@ -114,11 +186,19 @@ private:
     void syncProjectiles();
     void loadProjectileSprites();
     void applyEvents(const FrameEvents& events);
-    void updateUnits();
-    void showEndText(const QString& text);
-    void togglePause();
+    void loadSoldierSprites();
+    void updateSoldiers(double dt);
+    void removeSoldSoldiers();
+    void showLivingSoldier(SoldierAnim& anim, const Soldier& soldier, const Vec2& position, double dt);
+    void showDyingSoldier(SoldierAnim& anim, double dt);
+    void loadEffectSprites();
+    void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
     void showFireball(const QPointF& center);
+    void addEffect(TowerType look, const QPointF& center, double width, double duration, double opacity);
+    void updateEffects(double dt);
+    void drawEffect(const Effect& effect);
     void createWaveButton();
+    void createPauseButton();
     void updateWaveButton();
     void startNextWave();
     void showBonusText(int bonus);
@@ -149,15 +229,25 @@ private:
     QGraphicsPathItem* m_roadHighlight = nullptr;   // ...
     QGraphicsPathItem* m_boundsItem = nullptr;   // ...
     std::unordered_map<const Enemy*, QGraphicsItem*> m_items;   // was QGraphicsEllipseItem*
-    std::unordered_map<EnemyType, EnemyFrames> m_enemyFrames;
+    std::unordered_map<EnemyType, UnitFrames> m_enemyFrames;
     std::unordered_map<const Enemy*, EnemyAnim> m_enemyAnims;
     std::vector<DyingEnemy> m_dying;
     std::vector<SlotView> m_slotViews;
-    std::vector<QGraphicsEllipseItem*> m_unitItems;
+    std::unordered_map<TowerType, std::vector<QPixmap>> m_hitFrames;
+    std::vector<Effect> m_effects;
+    ShooterFrames m_archerFrames;
+    ShooterFrames m_mageFrames;
+    UnitFrames m_soldierFrames;
+    bool m_soldierFramesReady = false;
+    std::unordered_map<const Soldier*, SoldierAnim> m_soldierAnims;   // van alle barracks samen
 
     // De kogels zelf (positie, richting, schade bij inslag) leven in Game::projectiles(); de view tekent alleen
     // een sprite per kogel, gevonden via het id van de kogel.
-    std::unordered_map<std::uint64_t, QGraphicsItem*> m_projectileItems;
+    // Vereiste 45: 45. useful container class
+    // Een unordered_map koppelt het id van een kogel aan zijn sprite. syncProjectiles() zoekt elke tick voor elke kogel de
+    // juiste sprite op; dat gaat hier rechtstreeks via het id, terwijl je in een vector telkens alles moet doorlopen. Kogels
+    // landen in willekeurige volgorde, dus een index in een lijst zou bovendien steeds verschuiven.
+    std::unordered_map<std::uint64_t, ProjectileView> m_projectileItems;
     std::array<std::array<QPixmap, 3>, 4> m_projectileSprites;   // [soort][stage - 1]
 
     // Start Wave / Next Wave-knop bij het begin van het pad (een item in de scene, geen widget, zodat hij mee schaalt).
@@ -165,7 +255,13 @@ private:
     QGraphicsSimpleTextItem* m_waveTitle = nullptr;
     QGraphicsSimpleTextItem* m_waveSub = nullptr;
     QGraphicsRectItem* m_waveBar = nullptr;       // toont hoeveel van de bonustijd nog over is
-    // Het menu dat nu openstaat (als er een is). De regels worden bij elke goudwijziging opnieuw uit Game afgeleid.
+    // Het bouwmenu is een item in de scene, zodat het mee schaalt met de kaart. m_buildSlot is leeg als het dicht is.
+    QGraphicsRectItem* m_buildMenu = nullptr;
+    std::array<BuildButton, 4> m_buildButtons;
+    std::optional<std::size_t> m_buildSlot;
+    std::optional<std::size_t> m_buildHover;
+
+    // Het menu van een toren dat nu openstaat (als er een is). De regels worden bij elke goudwijziging opnieuw uit Game afgeleid.
     QPointer<QMenu> m_openMenu;
     std::size_t m_openMenuSlot = 0;
     std::vector<QAction*> m_openMenuActions;
@@ -181,8 +277,7 @@ private:
 
     QTimer m_timer;
     QElapsedTimer m_clock;
-    std::size_t m_shownWave = 0;
-    QGraphicsSimpleTextItem* m_pauseText = nullptr;   // "PAUZE", alleen zichtbaar tijdens de pauze
+    QGraphicsPathItem* m_pauseButton = nullptr;   // rechtsboven in de scene, schaalt mee met de kaart
 
     QGraphicsPathItem* m_hud = nullptr;                // donker paneel linksboven in de scene
     QGraphicsSimpleTextItem* m_hudLives = nullptr;

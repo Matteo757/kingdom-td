@@ -4,10 +4,12 @@
 #include <cstdint>
 
 namespace ktd {
-
+ 
 class Player {
 public:
     Player(int gold, std::uint8_t lives);
+    Player(const Player& other);
+    Player& operator=(const Player&) = default;
 
     int gold() const;
     std::uint8_t lives() const;

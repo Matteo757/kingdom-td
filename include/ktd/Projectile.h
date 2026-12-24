@@ -36,6 +36,10 @@ FlightProfile flightProfile(TowerType type);
 // behalve een splash-kogel, die gewoon ontploft. Zo hangt er nooit een pointer naar een verwijderde vijand.
 class Projectile {
 public:
+    // Vereiste 39: 39. at least 4 useful const references for functions
+    // De constructor krijgt from, path en damage als const reference en update() krijgt enemies en path zo. Een Path bevat de
+    // hele route en update() loopt voor elke kogel in elke tick, dus kopiëren zou veel onnodig werk zijn. De kogel leest ze
+    // alleen; const laat de compiler dat controleren.
     Projectile(TowerType source, std::uint8_t level, const Vec2& from, Enemy& target, const Path& path,
                const Damage& damage, double splashRadius = 0.0);
 
@@ -51,6 +55,7 @@ public:
     const Enemy* target() const;
     bool hasTarget() const;
     double splashRadius() const;
+    const Vec2& start() const;           // waar de kogel vertrok
     const Vec2& position() const;
     double angleDegrees() const;         // 0 = naar rechts, 90 = naar beneden (schermcoordinaten)
     double duration() const;             // vliegtijd in seconden

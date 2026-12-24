@@ -77,3 +77,7 @@ add_test(NAME test_autostart COMMAND test_autostart)
 add_executable(test_rangeselection test_rangeselection.cpp)
 target_link_libraries(test_rangeselection PRIVATE ktd_core Qt6::Test)
 add_test(NAME test_rangeselection COMMAND test_rangeselection)
+
+add_executable(test_objmodel test_objmodel.cpp)
+target_link_libraries(test_objmodel PRIVATE ktd_core Qt6::Test)
+add_test(NAME test_objmodel COMMAND test_objmodel)

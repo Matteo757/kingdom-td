@@ -31,9 +31,14 @@ void Soldier::update(double dt)
         m_cooldown.reset();
     }
     if (m_target->isDead()) {
-        m_target = nullptr;
+        release();
         return;
     }
+    // Vereiste 27: 27. useful proven (dynamic) polymorphism
+    // m_target is een Enemy*, dus pas tijdens het spelen is bekend welk type vijand de soldaat tegenhoudt. De virtuele
+    // attackPower() kiest dan de juiste versie: een Orc doet 8 schade per seconde, een DarkMage 3, en Goblin en Skeleton de
+    // standaard 5. Soldier hoeft geen enkel vijandtype te kennen. Het bewijs staat in tests/test_enemies.cpp:
+    // attackPowerIsPerEnemyTypeThroughABasePointer().
     takeDamage(m_target->attackPower() * dt);
 }
 
@@ -44,7 +49,7 @@ void Soldier::takeDamage(double amount)
     }
     m_health = std::max(0.0, m_health - amount);
     if (!alive()) {
-        m_target = nullptr;
+        release();
         m_respawn = m_respawnTime;
     }
 }
@@ -52,11 +57,13 @@ void Soldier::takeDamage(double amount)
 void Soldier::engage(Enemy* enemy)
 {
     m_target = enemy;
+    m_targetId = enemy != nullptr ? enemy->id() : 0;
 }
 
 void Soldier::release()
 {
     m_target = nullptr;
+    m_targetId = 0;
 }
 
 void Soldier::upgrade()
@@ -100,6 +107,11 @@ double Soldier::health() const
 Enemy* Soldier::target() const
 {
     return m_target;
+}
+
+std::uint64_t Soldier::targetId() const
+{
+    return m_targetId;
 }
 
 }

@@ -1,12 +1,15 @@
 #include "ktd/SlotMenu.h"
 
 #include "ktd/Prices.h"
-#include "ktd/TowerFactory.h"
 
 namespace ktd {
 
 std::vector<MenuEntry> slotMenuEntries(const Game& game, std::size_t slot)
 {
+    // Vereiste 44: 44. useful string class usage (c++ functionality)
+    // De teksten van het torenmenu worden hieronder opgebouwd met std::string: + plakt stukken aan elkaar en std::to_string() zet de prijs
+    // om, bv. "Upgrade naar level 2 (90 goud)". De string regelt zelf zijn geheugen en lengte; met char-arrays moest dat met de hand.
+    // Omdat het geen QString is, blijft deze logica los van Qt en kan test_slotmenu ze zonder GUI testen.
     std::vector<MenuEntry> entries;
     if (slot >= game.buildSlots().size()) {
         return entries;
@@ -16,8 +19,7 @@ std::vector<MenuEntry> slotMenuEntries(const Game& game, std::size_t slot)
     if (tower == nullptr) {
         for (const TowerType type : kBuildableTowers) {
             const int price = buildCost(type);
-            entries.push_back({MenuAction::Build, type, price, game.canBuild(slot, type),
-                               towerName(type) + " (" + std::to_string(price) + " goud)"});
+            entries.push_back({MenuAction::Build, type, price, game.canBuild(slot, type), ""});
         }
         return entries;
     }

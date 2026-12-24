@@ -11,8 +11,10 @@
 namespace ktd {
 
 // De torens die op een lege bouwplek gebouwd kunnen worden, in de volgorde van het menu.
-constexpr std::array<TowerType, 5> kBuildableTowers = {
-    TowerType::Archer, TowerType::Cannon, TowerType::Mage, TowerType::Barracks, TowerType::Artillery
+// De Cannon Tower is tijdelijk uit het spel: zet TowerType::Cannon hier terug (en 4 weer op 5) om hem opnieuw te kunnen bouwen.
+// Het bouwmenu heeft vier vakjes (kPlaces in GameViewBuildMenu.cpp), dus een vijfde toren heeft daar ook een plek nodig.
+constexpr std::array<TowerType, 4> kBuildableTowers = {
+    TowerType::Archer, TowerType::Mage, TowerType::Barracks, TowerType::Artillery
 };
 
 enum class MenuAction : std::uint8_t { Build, Upgrade, MaxLevel, Sell };
@@ -23,7 +25,7 @@ struct MenuEntry {
     TowerType type;      // bij Build: de toren die gebouwd wordt
     int price;           // 0 bij MaxLevel; bij Sell het bedrag dat de verkoop oplevert
     bool enabled;        // true zolang de speler genoeg goud heeft
-    std::string text;
+    std::string text;    // leeg bij Build: het bouwmenu toont een icoon en de prijs
 };
 
 // Zuivere logica (geen Qt): bepaalt de regels van het menu van één bouwplek aan de hand van de toestand van Game.

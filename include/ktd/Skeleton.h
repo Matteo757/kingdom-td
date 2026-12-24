@@ -13,6 +13,8 @@ namespace ktd {
 // Dezelfde opbouw geldt voor Tower met ArcherTower, MageTower, CannonTower, ArtilleryTower en BarracksTower.
 class Skeleton : public Enemy {
 public:
+    // Vereiste 21: 21. at least 2 default constructors
+    // Default constructor zonder parameters: vult de basisklasse met de vaste stats van een skeleton.
     Skeleton() : Enemy(100.0, 10, 0) {}
 
     double speed() const override { return 60.0; }

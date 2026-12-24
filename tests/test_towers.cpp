@@ -1,6 +1,7 @@
 #include <QtTest>
 #include <memory>
 #include <vector>
+#include "ktd/ArcherTower.h"
 #include "ktd/ArtilleryTower.h"
 #include "ktd/BarracksTower.h"
 #include "ktd/CannonTower.h"
@@ -132,6 +133,21 @@ private slots:
         tower.update(0.0, enemies, path);
         tower.update(10.0, enemies, path);
         QVERIFY(!enemies[0]->isBlocked());
+    }
+
+    void towerAnnouncesItsNextShotForTheArcherAnimation() {
+        Path path({{0, 0}, {1000, 0}});
+        ArcherTower tower({40, 50});
+        std::vector<std::unique_ptr<Enemy>> enemies;
+        enemies.push_back(skeletonAfter(1));
+        QCOMPARE(tower.timeUntilShot(), 0.0);
+        QCOMPARE(tower.shotCount(), std::size_t(0));
+        QVERIFY(tower.update(0.1, enemies, path).has_value());
+        QCOMPARE(tower.shotCount(), std::size_t(1));      // de tweede schutter is aan de beurt
+        QCOMPARE(tower.timeUntilShot(), 1.0);
+        QVERIFY(!tower.update(0.75, enemies, path).has_value());
+        QCOMPARE(tower.timeUntilShot(), 0.25);
+        QCOMPARE(tower.shotCount(), std::size_t(1));
     }
 
     void soldierRespawnsAfterDelay() {

@@ -19,21 +19,27 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 
 | Actie | Besturing |
 |---|---|
-| Toren bouwen of upgraden | Linkermuisknop op een bouwplek (het bordje) opent het menu |
+| Level kiezen | Klik op het startscherm op **Level 1** of **Level 3**. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
+| Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
+| Toren upgraden of verkopen | Linkermuisknop op een toren opent zijn menu |
 | Vuurbal gooien | Rechtermuisknop op het pad (heeft een cooldown) |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Kies "Vlag plaatsen / verplaatsen" in het menu van de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
 | Route tonen of verbergen | Toets `P` (handig om de waypoints te controleren) |
-| Pauzeren of hervatten | Toets `Spatie` (de wavetimer staat dan ook stil) |
+| Pauzeren of hervatten | Klik op de pauzeknop rechtsboven of druk op `Spatie`. Alles staat stil, ook de wavetimer, en een menu toont **Hervatten**, **Opnieuw beginnen** (zelfde level vanaf het begin) en **Verlaten** (terug naar het startscherm). `Esc` hervat ook |
 
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op **Start Wave** klikt, zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave. Klik je op **Next Wave** voordat hij afloopt, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
-- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over.
-- **Levels:** level 1 en level 3 zitten erin. Het spel start in level 1.
+- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
+- **Levels:** level 1 en level 3 zitten erin. Je kiest er een op het startscherm.
 
 ## Build-handleiding
+
+**Vereiste 20: 20. working build manual as readme on GitHub (project must be possible to build from scratch on a clean PC)**
+
+Hieronder staat per systeem (Windows, Ubuntu/Debian, macOS) wat je installeert en met welke stappen je het project vanaf een verse clone bouwt en start.
 
 Het project is te bouwen op een schone pc met alleen de onderstaande programma's. Alle andere bibliotheken (nlohmann/json) zitten al in de repository onder `third_party/`.
 
@@ -43,16 +49,16 @@ Het project is te bouwen op een schone pc met alleen de onderstaande programma's
 |---|---|
 | C++-compiler met C++20 (GCC 11+, Clang 14+ of MinGW/MSVC met C++20) | |
 | CMake | 3.21 of nieuwer |
-| Qt | 6.x, met de modules **Widgets** en **Test** |
+| Qt | 6.x, met de modules **Widgets**, **OpenGLWidgets** (voor het 3D-zwaard, zit in de basisinstallatie), **Multimedia** (voor de muziek) en **Test** |
 | Git | om te klonen |
 
 Qt installeer je op elk systeem op een eigen manier:
 
-- **Windows:** download de *Qt Online Installer* van <https://www.qt.io/download-qt-installer>. Kies bij "Qt 6.x" de kit **MinGW 64-bit** en onder "Developer and Designer Tools" ook **CMake** en **MinGW**. Dit is ook de omgeving waarin het project ontwikkeld is (Qt 6.12 met MinGW 64-bit).
+- **Windows:** download de *Qt Online Installer* van <https://www.qt.io/download-qt-installer>. Kies bij "Qt 6.x" de kit **MinGW 64-bit**, onder "Additional Libraries" ook **Qt Multimedia**, en onder "Developer and Designer Tools" ook **CMake** en **MinGW**. Dit is ook de omgeving waarin het project ontwikkeld is (Qt 6.12 met MinGW 64-bit).
 - **Ubuntu/Debian:**
   ```bash
   sudo apt update
-  sudo apt install build-essential cmake git qt6-base-dev libgl1-mesa-dev
+  sudo apt install build-essential cmake git qt6-base-dev qt6-multimedia-dev libgl1-mesa-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good
   ```
 - **macOS:**
   ```bash
@@ -102,11 +108,16 @@ Op Linux of macOS is dat bijvoorbeeld `-DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.0/gcc_6
 | Melding | Oplossing |
 |---|---|
 | `Could not find a package configuration file provided by "Qt6"` | Geef `-DCMAKE_PREFIX_PATH=<pad naar Qt>` mee (zie hierboven). |
+| `Qt6Multimedia` niet gevonden | Windows: open de *Qt Maintenance Tool* en voeg onder "Additional Libraries" **Qt Multimedia** toe. Linux: installeer `qt6-multimedia-dev`. |
 | `Qt6Test` niet gevonden (Linux) | Installeer `qt6-base-dev` (bevat Qt Test) in plaats van alleen losse runtime-pakketten. |
 | Het programma start maar toont niets / geen levels | Start vanuit de build-map, of kopieer `assets/levels` naar `levels/` naast het programma. |
 | Aanpassing aan een afbeelding of `resources.qrc` verschijnt niet | *Build → Clean All* en daarna opnieuw bouwen. |
 
 ## UML-diagram
+
+**Vereiste 1: 1. UML diagram of the entire planned project**
+
+De twee klassendiagrammen hieronder tonen samen het hele project: eerst de spelregels (torens, vijanden, waves, spreuken), daarna het laden van levels en de GUI. Een open driehoek betekent overerving (een `Goblin` is een `Enemy`), een gevulde ruit betekent dat een object het andere bezit (`Game` bezit zijn torens) en een stippellijn betekent dat een klasse de andere alleen gebruikt. Kleine hulptypes zoals `Vec2`, `FrameEvents` en de enums zijn weggelaten om het leesbaar te houden.
 
 De diagrammen zijn in [Mermaid](https://mermaid.js.org/) geschreven en worden op GitHub automatisch getekend. Open dit bestand dus op GitHub om ze te zien.
 
@@ -149,6 +160,12 @@ classDiagram
         +length() double
         +closestDistance(Vec2) double
     }
+    class RouteBounds {
+        -Path m_path
+        -double m_halfWidth
+        +contains(Vec2) bool
+        +clamp(Vec2) Vec2
+    }
     class WaveManager {
         -vector~Wave~ m_waves
         +update(double dt) vector~EnemyType~
@@ -188,10 +205,10 @@ classDiagram
         -double m_damage
         -DamageType m_type
         -uint8_t m_level
-        +attack(Enemy)* void
+        +attack(Enemy, Path)* optional~Projectile~
         +type()* TowerType
         +upgrade()
-        +update(dt, enemies, path) Enemy
+        +update(dt, enemies, path) optional~Projectile~
         +findTarget(enemies, path) Enemy
     }
     class ArcherTower
@@ -205,6 +222,14 @@ classDiagram
         +setFlag(Vec2) bool
         +flag() Vec2
         +soldiers() vector~Soldier~
+    }
+    class Projectile {
+        -Vec2 m_position
+        -Enemy* m_target
+        -Damage m_damage
+        -double m_splash
+        +update(dt, enemies, path) bool
+        +dropTarget(Enemy*)
     }
     class Soldier {
         -double m_health
@@ -265,11 +290,15 @@ classDiagram
 
     Game *-- Path
     Game *-- Player
+    Game *-- RouteBounds
+    BarracksTower *-- RouteBounds
+    RouteBounds *-- Path
     Game *-- WaveManager
     Game *-- BuildSlot
     Game *-- "0..*" Tower : unique_ptr
     Game *-- "0..*" Enemy : unique_ptr
     Game *-- Spell : unique_ptr
+    Game *-- "0..*" Projectile
     BuildSlot --> Tower : wijst naar
     WaveManager o-- Wave
 
@@ -278,6 +307,9 @@ classDiagram
     Spell *-- Cooldown~double~
     Enemy ..> Damage : takeDamage
     Tower ..> Enemy : valt aan
+    Tower ..> Projectile : maakt
+    Projectile --> Enemy : volgt
+    Projectile *-- Damage
     Soldier --> Enemy : houdt tegen
 
     TowerFactory ..> Tower : maakt
@@ -298,8 +330,14 @@ classDiagram
     class MainWindow {
         -AsyncLevelLoader m_loader
         -QTimer m_pollTimer
+        -optional~LevelData~ m_level
+        -MusicPlayer m_music
+        -showStartScreen()
+        -loadLevel(int number)
         -checkLevelLoaded()
-        -showGame(Game, int level)
+        -startGame()
+        -showPauseMenu(GameView view)
+        -showEndScreen(title, message)
     }
     class AsyncLevelLoader {
         -thread m_thread
@@ -326,62 +364,101 @@ classDiagram
         -Game m_game
         -QGraphicsScene* m_scene
         -QTimer m_timer
+        +togglePause()
         +goldChanged(int)
-        +livesChanged(int)
-        +waveChanged(int, int)
+        +pauseChanged(bool)
         +gameOver()
         +gameWon()
         #mousePressEvent()
         #keyPressEvent()
         -tick()
     }
-    class Hud {
-        -QLabel* m_gold
-        -QLabel* m_wave
-        -QLabel* m_lives
-        +setGold(int)
-        +setLives(int)
-        +setWave(int, int)
+    class RangeSelection {
+        -optional~size_t~ m_selected
+        +select(slot)
+        +showPreview(slot, TowerType)
+        +visibleZone(Game) optional~RangeZone~
+    }
+    class MusicPlayer {
+        -QMediaPlayer m_player
+        -QAudioOutput m_output
+        +playFolder(QString folder)
+    }
+    class StartScreen {
+        +levelChosen(int number)
+    }
+    class SwordView {
+        -vector~ModelVertex~ m_vertices
+        -QOpenGLShaderProgram m_program
+        -QOpenGLBuffer m_buffer
+        #initializeGL()
+        #paintGL()
+        -turn()
+    }
+    class ObjModel {
+        +parseObj(objText, mtlText) vector~ModelVertex~
+    }
+    class ModelError {
+        <<exception>>
     }
     class QMainWindow
-    class QGraphicsView
     class QWidget
+    class QOpenGLWidget
+    class QGraphicsView
+    class QObject
     class runtime_error
 
     QMainWindow <|-- MainWindow
     QGraphicsView <|-- GameView
-    QWidget <|-- Hud
+    QObject <|-- MusicPlayer
     runtime_error <|-- LevelError
+    runtime_error <|-- ModelError
+    QWidget <|-- StartScreen
+    QOpenGLWidget <|-- SwordView
 
     MainWindow *-- AsyncLevelLoader
+    MainWindow --> StartScreen : maakt
+    StartScreen ..> MainWindow : signal levelChosen
+    StartScreen *-- SwordView
+    SwordView ..> ObjModel : leest het zwaard
+    ObjModel ..> ModelError : gooit
     MainWindow --> GameView : maakt
-    MainWindow --> Hud : maakt
+    MainWindow *-- MusicPlayer
     AsyncLevelLoader ..> LevelData : leest JSON
     AsyncLevelLoader ..> LevelError : gooit
     MainWindow ..> Game : fromLevel(LevelData)
     GameView *-- Game
-    GameView ..> Hud : signals goldChanged, livesChanged, waveChanged
+    GameView *-- RangeSelection
+    GameView ..> MainWindow : signals pauseChanged, gameOver, gameWon
 ```
 
 **Hoe het samenwerkt:**
-1. `MainWindow` start een `AsyncLevelLoader` die het JSON-bestand in een aparte thread leest. Een `QTimer` controleert of de thread klaar is.
+1. `MainWindow` toont eerst het `StartScreen`. Kiest de speler een level, dan start `MainWindow` een `AsyncLevelLoader` die het JSON-bestand in een aparte thread leest. Een `QTimer` controleert of de thread klaar is.
 2. Bij succes wordt een `Game` gebouwd uit de `LevelData`. Bij een `LevelError` valt het programma terug op het ingebouwde level.
 3. `GameView` laat via een `QTimer` elke tick de `Game` een stap zetten (`update(dt)`) en tekent het resultaat (`FrameEvents`) in een `QGraphicsScene`.
-4. `GameView` stuurt signals (`goldChanged`, `livesChanged`, `waveChanged`) naar de `Hud`.
+4. Pauzeert de speler, dan stuurt `GameView` het signal `pauseChanged` en toont `MainWindow` het pauzemenu.
+5. Is het spel gedaan, dan stuurt `GameView` het signal `gameWon` of `gameOver`. `MainWindow` toont dan het eindscherm; de knop "Opnieuw spelen" start hetzelfde level opnieuw en "Ander level kiezen" gaat terug naar het `StartScreen`.
 
 ## Projectstructuur
 
 ```
 kingdom-td/
 ├── CMakeLists.txt          # bouwt ktd_core (kern), het programma en de tests
-├── resources.qrc           # kaarten en gebouwafbeeldingen (zitten in het programma)
+├── resources.qrc           # afbeeldingen en het 3D-zwaard (zitten in het programma)
 ├── include/ktd/            # headers
 ├── src/                    # implementatie
 ├── tests/                  # unit tests (Qt Test)
 ├── assets/
 │   ├── levels/             # level1.json, level3.json (route, bouwplekken, goud, levens)
 │   ├── maps/               # kaartafbeeldingen
-│   └── buildings/          # gebouwsprites
+│   ├── models/             # 3D-zwaard van het startscherm (sword.obj, kleuren in sword.mtl)
+│   ├── buildings/          # gebouwsprites
+│   ├── soldiers/           # sprites van de soldaten (lopen, aanvallen, sterven)
+│   ├── explosions/         # explosies bij de inslag van kogels en de vuurbal
+│   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
+│   ├── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
+│   ├── menu/               # kader en iconen van het bouwmenu
+│   └── places/             # sprite van een lege bouwplek
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
 
@@ -426,11 +503,10 @@ ctest --test-dir build --output-on-failure
 | `test_progression` | moeilijkheidsopbouw over de waves |
 | `test_levelloader` | JSON inlezen, foutafhandeling en het laden in een aparte thread |
 | `test_slotmenu` | bouw- en upgrademenu: prijzen en beschikbaarheid volgen het goud van de speler |
+| `test_objmodel` | 3D-model (OBJ) inlezen: driehoeken, kleuren, schaal en ongeldige bestanden |
 | `test_autostart` | automatische start van de volgende wave, vroeg starten, klik en timer tegelijk, overlappende waves en pauze |
 
 ## Bug tickets
-
-> **Nog in te vullen door de auteur.** Zet hier de echte links; verzin niets.
 
 **Opgelost ticket (eigen of ander project, met pull request of commit en issue-branch):**
 
@@ -438,14 +514,17 @@ ctest --test-dir build --output-on-failure
 - Branch: `<naam van de issue-branch>`
 - Pull request of commit: `<link>`
 
-**Gemeld ticket op een ander project:**
+**Vereiste 55: 55. report a bug ticket on another project**
 
-- Project: `<naam en link>`
-- Ticket: `<link naar het gemelde issue>`
+- Project: [WaveLab (DriesWillekens/AudioVisual)](https://github.com/DriesWillekens/AudioVisual), een programma dat het geluid van de pc zichtbaar maakt.
+- Ticket: [DriesWillekens/AudioVisual#4](https://github.com/DriesWillekens/AudioVisual/issues/4)
+- Bug: na een klik op **Stop capture** vallen de balken terug naar nul, maar kan de volumemeter gevuld blijven staan.
+- Vermoedelijke oorzaak: `MainWindow::toggleCapture()` zet de meter op 0, terwijl er nog samples van de audiothread in de wachtrij van de GUI-thread zitten. Die worden daarna pas verwerkt door `onSamples()`, dat de meter weer omhoog zet. In het ticket staan ook de stappen om de bug na te doen en een voorstel voor een oplossing: samples negeren zodra de capture gestopt is.
 
 ## Credits en licenties
 
 - Eigen code: MIT-licentie, zie [LICENSE](LICENSE).
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
-- Afbeeldingen (kaarten, gebouwen): `<vul hier de bron of maker in>`
+- 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
+- Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu): `<vul hier de bron of maker in>`

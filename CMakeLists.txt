@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets Multimedia Test)
 
 add_library(ktd_core STATIC
     src/Path.cpp
@@ -26,6 +26,7 @@ add_library(ktd_core STATIC
     src/LevelLoader.cpp
     src/SlotMenu.cpp
     src/RangeSelection.cpp
+    src/ObjModel.cpp
 )
 find_package(Threads REQUIRED)
 
@@ -33,22 +34,34 @@ target_include_directories(ktd_core PUBLIC include)
 target_include_directories(ktd_core PRIVATE third_party)   # nlohmann/json (single header, MIT)
 target_link_libraries(ktd_core PUBLIC Threads::Threads)
 
+file(GLOB GAMEVIEW_SOURCES CONFIGURE_DEPENDS src/GameView*.cpp)
+
 add_executable(kingdom-td
     src/main.cpp
     resources.qrc
     src/MainWindow.cpp
-    src/GameView.cpp
-    src/Hud.cpp
+    src/StartScreen.cpp
+    src/SwordView.cpp
+    ${GAMEVIEW_SOURCES}
+    src/MusicPlayer.cpp
     include/ktd/MainWindow.h
+    include/ktd/StartScreen.h
+    include/ktd/SwordView.h
     include/ktd/GameView.h
-    include/ktd/Hud.h
+    include/ktd/MusicPlayer.h
 )
-target_link_libraries(kingdom-td PRIVATE ktd_core Qt6::Widgets)
+target_link_libraries(kingdom-td PRIVATE ktd_core Qt6::Widgets Qt6::OpenGLWidgets Qt6::Multimedia)
 
 # De levelbestanden (JSON) worden naast het programma gezet; het programma leest ze bij het starten.
 add_custom_command(TARGET kingdom-td POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_SOURCE_DIR}/assets/levels $<TARGET_FILE_DIR:kingdom-td>/levels
+    VERBATIM)
+
+# De muziekmap komt ook naast het programma te staan.
+add_custom_command(TARGET kingdom-td POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets/music $<TARGET_FILE_DIR:kingdom-td>/music
     VERBATIM)
 
 enable_testing()

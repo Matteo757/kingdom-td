@@ -24,6 +24,10 @@
 #include "ktd/Fireball.h"
 #include "ktd/LevelData.h"
 
+// Vereiste 36: 36. everything in one or more self-made useful namespace(s)
+// Alle klassen, functies en constanten van het spel staan in namespace ktd; alleen main() staat erbuiten, want dat moet.
+// Namen als Path, Game en Player zijn zo algemeen dat ze kunnen botsen met die van een andere bibliotheek; ktd::Path niet.
+// Hulpfuncties die maar één .cpp nodig heeft (bv. makeLevelOne() in Game.cpp) staan daarbinnen in een naamloze namespace.
 namespace ktd {
 
 // Afmetingen van de kaart in sceneruimte (de kaartafbeelding wordt op deze grootte getekend).
@@ -51,6 +55,10 @@ struct FrameEvents {
 
 struct BuildSlot {
     Vec2 position;
+    // Vereiste 46: 46. useful usage of nullptr
+    // nullptr betekent hier: deze bouwplek is leeg. canBuild() laat alleen bouwen als tower nullptr is, canUpgrade() en
+    // canSell() weigeren dan juist. sellTower() zet hem terug op nullptr, zodat er geen pointer naar een verwijderde
+    // toren blijft hangen en de plek opnieuw bebouwd kan worden.
     Tower* tower = nullptr;
 };
 
@@ -108,6 +116,10 @@ public:
     // De vlag van de Barracks op deze bouwplek, of niets als daar geen Barracks staat.
     std::optional<Vec2> flagPosition(std::size_t slot) const;
     
+    // Vereiste 39: 39. at least 4 useful const references for functions
+    // Deze acht getters geven een const reference terug: de GUI kan de torens, vijanden en kogels elke tick bekijken zonder
+    // de lijsten te kopiëren, en kan ze door const niet aanpassen. Van towers() en enemies() is een kopie zelfs onmogelijk,
+    // omdat een unique_ptr niet gekopieerd kan worden.
     const Path& path() const;
     const RouteBounds& routeBounds() const;
     const Player& player() const;
@@ -124,6 +136,10 @@ public:
     bool isWon() const;
 
 private:
+    // Vereiste 43: 43. 2 useful (modern) call-by-references
+    // events wordt per reference doorgegeven: de functie vult het FrameEvents-object van update() zelf aan (verwijderde
+    // vijanden, verdiend goud, verloren levens). Bij een kopie zou update() die gegevens niet terugkrijgen en zou de GUI
+    // gesneuvelde vijanden nooit weghalen. De tweede staat in Tower.h: attack(Enemy& target, ...).
     void removeFinishedEnemies(FrameEvents& events);
 
     Path m_path;
@@ -131,6 +147,10 @@ private:
     Player m_player;
     WaveManager m_waves;
     std::vector<BuildSlot> m_slots;
+    // Vereiste 40: 40. 2 useful and correct smart pointers
+    // Game is de enige eigenaar van elke toren en vijand, dus unique_ptr. Wordt een toren verkocht of sneuvelt een vijand,
+    // dan haalt Game hem uit de vector en wordt het geheugen vanzelf vrijgegeven, zonder delete. Een pointer is nodig omdat
+    // de vector verschillende types bevat (ArcherTower, BarracksTower, ...). m_fireball hieronder is de derde.
     std::vector<std::unique_ptr<Tower>> m_towers;
     std::vector<std::unique_ptr<Enemy>> m_enemies;
     std::vector<Projectile> m_projectiles;

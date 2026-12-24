@@ -7,7 +7,7 @@
 
 namespace ktd {
 
-    double Path::closestDistance(const Vec2& point) const
+double Path::closestDistance(const Vec2& point) const
 {
     double bestSquared = std::numeric_limits<double>::max();
     double bestDistance = 0.0;
@@ -26,6 +26,7 @@ namespace ktd {
     }
     return bestDistance;
 }
+
 Path::Path(std::vector<Vec2> waypoints)
     : m_waypoints(std::move(waypoints))
 {
@@ -40,6 +41,14 @@ Path::Path(std::vector<Vec2> waypoints)
     }
 }
 
+// Vereiste 23: 23. at least 2 copy constructors
+// Kopieert de waypoints en afstanden, zodat de kopie los staat van het originele pad.
+Path::Path(const Path& other)
+    : m_waypoints(other.m_waypoints)
+    , m_cumulative(other.m_cumulative)
+    {
+}
+
 double Path::length() const
 {
     return m_cumulative.back();
@@ -50,6 +59,10 @@ const std::vector<Vec2>& Path::waypoints() const
     return m_waypoints;
 }
 
+// Vereiste 29: 29. useful member function
+// Vijanden en soldaten onthouden alleen hoe ver ze langs de weg zijn (één getal). pointAt() rekent die afstand om naar een
+// punt (x, y) op de kaart. De torens gebruiken dat om te zien of een vijand binnen bereik is, kogels om te mikken en de GUI
+// om te tekenen. Het is een memberfunctie omdat ze de private m_waypoints en m_cumulative van dit pad nodig heeft.
 Vec2 Path::pointAt(double distance) const
 {
     const double d = std::clamp(distance, 0.0, length());

@@ -76,7 +76,10 @@ LevelData parseLevel(const std::string& jsonText)
 }
 
 // Vereiste 47: 47. useful usage of (modern) file-I/O
-// std::ifstream en std::filesystem lezen het levelbestand; een ontbrekend bestand wordt een LevelError.
+// Leest het levelbestand (levels/level1.json), zodat route, bouwplekken, goud en levens aan te passen zijn zonder opnieuw te
+// compileren. std::filesystem controleert eerst of het bestand bestaat en std::ifstream leest het in één keer in een string.
+// Ontbreekt het bestand, dan volgt een LevelError en start het spel met het ingebouwde level. ifstream sluit het bestand
+// zelf in zijn destructor, ook als er een exception komt; met de C-functies fopen()/fclose() moest dat met de hand.
 std::string readTextFile(const std::filesystem::path& path)
 {
     if (!std::filesystem::is_regular_file(path)) {
@@ -97,8 +100,8 @@ LevelData loadLevel(const std::filesystem::path& path)
 }
 
 // Vereiste 24: 24. at least 2 destructors
-// De destructor wacht op de werkthread. Zonder join() zou een std::thread die nog loopt het programma
-// beëindigen (std::terminate) en zou de thread data van een al vernietigd object gebruiken.
+// Wacht tot de werkthread klaar is. Zonder join() zou het programma crashen (std::terminate) als het
+// object wordt vernietigd terwijl de thread nog loopt.
 AsyncLevelLoader::~AsyncLevelLoader()
 {
     if (m_thread.joinable()) {
@@ -114,7 +117,9 @@ void AsyncLevelLoader::start(const std::filesystem::path& path)
     m_started = true;
 
     // Vereiste 49: 49. useful usage of a lambda function
-    // De lambda geeft de thread een functie mee die run() op dit object aanroept met een eigen kopie van het pad.
+    // De lambda is de functie die de nieuwe thread uitvoert: ze roept run() op dit object aan. this wordt meegegeven omdat
+    // run() een memberfunctie is, path als kopie. Dat laatste is nodig: start() is meteen klaar terwijl de thread nog
+    // loopt, dus een reference naar path zou naar een pad kunnen wijzen dat al verwijderd is.
     m_thread = std::thread([this, path] { run(path); });
 }
 
