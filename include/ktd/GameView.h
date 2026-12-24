@@ -215,6 +215,8 @@ private:
     void startNextWave();
     void showBonusText(int bonus);
     void createHud();
+    void addHudIcon(const QString& name, double centerX);
+    QGraphicsSimpleTextItem* addHudText(double x, int pixelSize, const QColor& color);
     void updateHud();
     void loadEnemySprites();
     void updateEnemyItems(double dt);
@@ -274,11 +276,9 @@ private:
     std::unordered_map<std::uint64_t, ProjectileView> m_projectileItems;
     std::array<std::array<QPixmap, 3>, 4> m_projectileSprites;   // [soort][stage - 1]
 
-    // Start Wave / Next Wave-knop bij het begin van het pad (een item in de scene, geen widget, zodat hij mee schaalt).
-    QGraphicsPathItem* m_waveButton = nullptr;
-    QGraphicsSimpleTextItem* m_waveTitle = nullptr;
-    QGraphicsSimpleTextItem* m_waveSub = nullptr;
-    QGraphicsRectItem* m_waveBar = nullptr;       // toont hoeveel van de bonustijd nog over is
+    // Knop om de volgende wave te starten, bij het begin van het pad (een item in de scene, geen widget, zodat hij mee schaalt).
+    QGraphicsEllipseItem* m_waveButton = nullptr;
+    QGraphicsPathItem* m_waveRing = nullptr;      // het rode deel van de ring: hoeveel van de wachttijd al voorbij is
     // Het bouwmenu is een item in de scene, zodat het mee schaalt met de kaart. m_buildSlot is leeg als het dicht is.
     QGraphicsRectItem* m_buildMenu = nullptr;
     std::array<BuildButton, 4> m_buildButtons;
@@ -301,9 +301,9 @@ private:
 
     QTimer m_timer;
     QElapsedTimer m_clock;
-    QGraphicsPathItem* m_pauseButton = nullptr;   // rechtsboven in de scene, schaalt mee met de kaart
+    QGraphicsRectItem* m_pauseButton = nullptr;   // rechtsboven in de scene, schaalt mee met de kaart
 
-    QGraphicsPathItem* m_hud = nullptr;                // donker paneel linksboven in de scene
+    QGraphicsRectItem* m_hud = nullptr;                // draagt de statusbalk linksboven in de scene
     QGraphicsSimpleTextItem* m_hudLives = nullptr;
     QGraphicsSimpleTextItem* m_hudGold = nullptr;
     QGraphicsSimpleTextItem* m_hudWave = nullptr;

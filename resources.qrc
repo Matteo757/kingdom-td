@@ -250,6 +250,13 @@
         <file>assets/menu/BuildMenu-Frame.png</file>
         <file>assets/menu/BuildMenu-Mage.png</file>
         <file>assets/places/BuildPlace.png</file>
+        <file>assets/hud/Hud-Arrow.png</file>
+        <file>assets/hud/Hud-Bar.png</file>
+        <file>assets/hud/Hud-Coins.png</file>
+        <file>assets/hud/Hud-Heart.png</file>
+        <file>assets/hud/Hud-Pause.png</file>
+        <file>assets/hud/Hud-Skull.png</file>
+        <file>assets/hud/Hud-Wave.png</file>
         <file>assets/explosions/Explosion-Arrow01.png</file>
         <file>assets/explosions/Explosion-Cannonball01.png</file>
         <file>assets/explosions/Explosion-Mage01.png</file>
