@@ -157,6 +157,10 @@ private:
 
     // De kogels zelf (positie, richting, schade bij inslag) leven in Game::projectiles(); de view tekent alleen
     // een sprite per kogel, gevonden via het id van de kogel.
+    // Vereiste 45: 45. useful container class
+    // Een unordered_map koppelt het id van een kogel aan zijn sprite. syncProjectiles() zoekt elke tick voor elke kogel de
+    // juiste sprite op; dat gaat hier rechtstreeks via het id, terwijl je in een vector telkens alles moet doorlopen. Kogels
+    // landen in willekeurige volgorde, dus een index in een lijst zou bovendien steeds verschuiven.
     std::unordered_map<std::uint64_t, QGraphicsItem*> m_projectileItems;
     std::array<std::array<QPixmap, 3>, 4> m_projectileSprites;   // [soort][stage - 1]
 

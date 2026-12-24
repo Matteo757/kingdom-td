@@ -42,6 +42,13 @@ public:
     void update(double dt);
     void takeDamage(const Damage& damage);
     
+    // Vereiste 32: 32. useful getters and setters for member variables
+    // m_blocked en m_lateral zijn private; andere klassen lezen en wijzigen ze alleen via deze functies.
+    // - setBlocked()/isBlocked(): BarracksTower zet een vijand stil als een soldaat hem aanvalt en laat hem later weer los;
+    //   advance() laat hem dan niet lopen en GameView toont de aanvalsanimatie.
+    // - setLateral()/lateral(): Game kiest bij het verschijnen hoe ver de vijand naast het midden van de weg loopt en
+    //   enemyPosition() gebruikt die afstand om hem op de juiste plek te tekenen.
+    // health en distance hebben bewust alleen een getter: die veranderen enkel via takeDamage() en advance().
     void setBlocked(bool blocked);
     bool isBlocked() const;
 
@@ -55,6 +62,9 @@ public:
 
 private:
     double m_health;
+    // Vereiste 37: 37. 2 useful unsigned chars or other better usage of memory efficient type
+    // Armor en magic resist zijn percentages van 0 tot 100. Dat past in één byte (uint8_t is een unsigned char, 0 tot 255),
+    // terwijl een int er vier gebruikt. Negatieve waarden bestaan hier niet, dus unsigned past ook bij de betekenis.
     std::uint8_t m_armor;
     std::uint8_t m_magicResist;
     double m_distance = 0.0;

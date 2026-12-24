@@ -7,6 +7,10 @@ namespace ktd {
 
 std::vector<MenuEntry> slotMenuEntries(const Game& game, std::size_t slot)
 {
+    // Vereiste 44: 44. useful string class usage (c++ functionality)
+    // De menuteksten worden hieronder opgebouwd met std::string: + plakt stukken aan elkaar en std::to_string() zet de prijs
+    // om, bv. "Archer Tower (70 goud)". De string regelt zelf zijn geheugen en lengte; met char-arrays moest dat met de hand.
+    // Omdat het geen QString is, blijft deze logica los van Qt en kan test_slotmenu ze zonder GUI testen.
     std::vector<MenuEntry> entries;
     if (slot >= game.buildSlots().size()) {
         return entries;

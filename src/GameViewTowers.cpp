@@ -277,6 +277,10 @@ void GameView::clearTowerView(std::size_t index)
         endFlagPlacement();   // de vlag van deze Barracks werd nog geplaatst
     }
 
+    // Vereiste 42: 42. dynamic memory removing (delete or kill children)
+    // Bij het verkopen worden de tekeningen van de toren met delete verwijderd. delete view.body ruimt ook zijn kinderen op
+    // (de boogschutters of de mage) en delete view.flag.root ook de paal, de ring en het kruis. Die kinderen krijgen dus geen
+    // eigen delete, want dat zou dubbel zijn. Daarna gaan de pointers op nullptr, zodat niemand ze nog gebruikt.
     // Een item uit de scene halen = het verwijderen: QGraphicsItem haalt zichzelf en zijn kinderen uit de scene.
     delete view.body;               // de twee boogschutters zijn kinderen van de body
     view.body = nullptr;

@@ -38,6 +38,10 @@ bool RangeSelection::hasPreview() const
 
 std::optional<RangeZone> RangeSelection::visibleZone(const Game& game) const
 {
+    // Vereiste 38: 38. at least 4 useful const references for variables
+    // Deze functie gebruikt er vier: buildSlots, tower, [slot, type] en pad. Ze geven bestaande gegevens een korte naam
+    // zonder kopie, en const garandeert dat het tekenen van een bereik niets aan het spel verandert. Bij tower is een
+    // reference zelfs verplicht: Tower is abstract en niet kopieerbaar.
     const std::vector<BuildSlot>& buildSlots = game.buildSlots();
 
     if (m_selected.has_value()) {

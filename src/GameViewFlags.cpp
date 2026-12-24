@@ -46,6 +46,10 @@ GameView::FlagView GameView::makeFlagView(const QColor& color)
     banner.lineTo(0, -kFlagPoleHeight + 14);
     banner.closeSubpath();
 
+    // Vereiste 41: 41. dynamic memory allocation (new)
+    // De vlag moet blijven bestaan nadat deze functie klaar is, tot de barracks verkocht wordt. Een gewone lokale variabele
+    // zou meteen verdwijnen, daarom new. De paal, de ring en het kruis krijgen view.root als ouder: die ouder is eigenaar en
+    // ruimt ze op. addItem() maakt daarna de scene eigenaar van view.root, dus ook bij het afsluiten lekt er niets.
     view.root = new QGraphicsPathItem(banner);
     view.root->setPen(QPen(Qt::white, 2));
     view.root->setZValue(7);

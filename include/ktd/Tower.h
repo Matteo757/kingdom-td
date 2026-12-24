@@ -37,6 +37,10 @@ public:
     // Vereiste 9: 9. useful and correct virtual function
     // attack() is per toren anders (pijl, kanonskogel, magiebol, raket met splash, soldaat); update() is virtual zodat BarracksTower het schietgedrag van de basis kan vervangen.
     // Een aanval levert een kogel op die pas bij de inslag schade doet; de barracks levert geen kogel (de soldaten vechten zelf).
+    // Vereiste 43: 43. 2 useful (modern) call-by-references
+    // target is een reference en geen kopie: de aanval moet de echte vijand raken. BarracksTower zet hem bijvoorbeeld stil met
+    // target.setBlocked(true). Anders dan een pointer kan een reference niet leeg zijn, dus attack() hoeft niet op nullptr te
+    // controleren; Tower::update() doet dat al. De andere staat in Game.h: removeFinishedEnemies(FrameEvents& events).
     virtual std::optional<Projectile> attack(Enemy& target, const Path& path) = 0;
     virtual TowerType type() const = 0;
     virtual void upgrade();
@@ -58,7 +62,6 @@ public:
     // Totaal goud dat in deze ene toren gestoken is: de bouwprijs plus de werkelijk betaalde prijs van elke
     // upgrade. Game schrijft die bedragen bij; de verkoopprijs wordt hieruit berekend (niet uit het level).
     int invested() const;
-    void addInvestment(int gold);
 
 protected:
     // Maakt de kogel van deze toren met zijn huidige schade en level; splashRadius > 0 geeft schade in een gebied.
@@ -70,6 +73,13 @@ protected:
     Projectile makeProjectile(Enemy& target, const Path& path, double splashRadius = 0.0);
 
 private:
+    // Vereiste 35: 35. useful friend function or class
+    // addInvestment() is private, want wie dit bedrag verhoogt, verhoogt ook de verkoopprijs. Alleen Game mag dat, op het
+    // moment dat de speler echt betaalt (buildTower() en upgradeTower()). Dankzij friend kan Game de functie toch oproepen.
+    // Met een public functie zou ook de GUI goud kunnen bijschrijven dat nooit betaald is.
+    friend class Game;
+    void addInvestment(int gold);
+
     Vec2 m_position;
     double m_range;
     double m_damage;
