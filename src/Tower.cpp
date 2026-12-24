@@ -6,12 +6,23 @@
 
 namespace ktd {
 
+// Vereiste 22: 22. at least 2 parameterized constructors
+// Parameters bepalen positie, bereik, schade, schadetype en aanvalsinterval van de toren.
+
+// Vereiste 25: 25. member initialization in constructors (the stuff behind a colon)
+// m_position, m_range en de andere leden worden in de initialisatielijst gevuld.
 Tower::Tower(const Vec2& position, double range, double damage, DamageType type, double interval)
     : m_position(position)
     , m_range(range)
     , m_damage(damage)
     , m_type(type)
     , m_cooldown(interval)
+{
+}
+
+// Vereiste 24: 24. at least 2 destructors
+// Virtueel, zodat ArcherTower, BarracksTower en de andere torens correct worden opgeruimd.
+Tower::~Tower()
 {
 }
 

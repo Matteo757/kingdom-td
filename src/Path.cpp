@@ -7,7 +7,7 @@
 
 namespace ktd {
 
-    double Path::closestDistance(const Vec2& point) const
+double Path::closestDistance(const Vec2& point) const
 {
     double bestSquared = std::numeric_limits<double>::max();
     double bestDistance = 0.0;
@@ -26,6 +26,7 @@ namespace ktd {
     }
     return bestDistance;
 }
+
 Path::Path(std::vector<Vec2> waypoints)
     : m_waypoints(std::move(waypoints))
 {
@@ -38,6 +39,14 @@ Path::Path(std::vector<Vec2> waypoints)
         const Vec2 d = m_waypoints[i] - m_waypoints[i - 1];
         m_cumulative.push_back(m_cumulative.back() + std::hypot(d.x, d.y));
     }
+}
+
+// Vereiste 23: 23. at least 2 copy constructors
+// Kopieert de waypoints en afstanden, zodat de kopie los staat van het originele pad.
+Path::Path(const Path& other)
+    : m_waypoints(other.m_waypoints)
+    , m_cumulative(other.m_cumulative)
+    {
 }
 
 double Path::length() const

@@ -97,8 +97,8 @@ LevelData loadLevel(const std::filesystem::path& path)
 }
 
 // Vereiste 24: 24. at least 2 destructors
-// De destructor wacht op de werkthread. Zonder join() zou een std::thread die nog loopt het programma
-// beëindigen (std::terminate) en zou de thread data van een al vernietigd object gebruiken.
+// Wacht tot de werkthread klaar is. Zonder join() zou het programma crashen (std::terminate) als het
+// object wordt vernietigd terwijl de thread nog loopt.
 AsyncLevelLoader::~AsyncLevelLoader()
 {
     if (m_thread.joinable()) {

@@ -5,6 +5,7 @@
 #include <QTimer>
 #include "ktd/Game.h"
 #include "ktd/LevelLoader.h"
+#include "ktd/MusicPlayer.h"
 
 namespace ktd {
 
@@ -22,6 +23,7 @@ private:
 
     AsyncLevelLoader m_loader;
     QTimer m_pollTimer;
+    MusicPlayer m_music;
 };
 
 }

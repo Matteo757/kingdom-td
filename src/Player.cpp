@@ -8,6 +8,14 @@ Player::Player(int gold, std::uint8_t lives)
 {
 }
 
+// Vereiste 23: 23. at least 2 copy constructors
+// Kopieert de waarden van een bestaande speler, zodat een Game zijn eigen onafhankelijke Player krijgt.
+Player::Player(const Player& other)
+    : m_gold(other.m_gold)
+    , m_lives(other.m_lives)
+{
+}
+
 int Player::gold() const
 {
     return m_gold;

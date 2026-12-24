@@ -14,7 +14,7 @@ namespace ktd {
 class Enemy {
 public:
     Enemy(double health, std::uint8_t armor, std::uint8_t magicResist);
-    virtual ~Enemy() = default;
+    virtual ~Enemy();
 
     // Niet kopieerbaar: zie Tower. Bovendien is het id hieronder daardoor echt uniek per vijand.
     Enemy(const Enemy&) = delete;
@@ -23,7 +23,7 @@ public:
 
     // Vereiste 9: useful and correct virtual function
     // speed(), name(), reward() en attackPower() zijn per vijandtype anders; via een Enemy-pointer wordt automatisch de juiste versie van Skeleton, Goblin, Orc of DarkMage opgeroepen.
-// attackPower() heeft een standaardwaarde (Skeleton en Goblin gebruiken die), Orc en DarkMage overschrijven hem: virtual met een zinnige default.
+    // attackPower() heeft een standaardwaarde (Skeleton en Goblin gebruiken die), Orc en DarkMage overschrijven hem: virtual met een zinnige default.
     virtual double speed() const = 0;
     virtual std::string name() const = 0;
     virtual int reward() const = 0;

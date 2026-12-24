@@ -38,6 +38,8 @@ MainWindow::MainWindow(QWidget* parent)
     setCentralWidget(loading);
     resize(1060, 680);
 
+    m_music.playFolder(QCoreApplication::applicationDirPath() + "/music");
+
     // Het levelbestand wordt in een aparte thread ingelezen; de GUI blijft intussen reageren.
     m_loader.start(levelFile(kStartLevel));
     connect(&m_pollTimer, &QTimer::timeout, this, &MainWindow::checkLevelLoaded);

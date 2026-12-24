@@ -26,7 +26,7 @@ public:
     static constexpr std::uint8_t kMaxLevel = 3;
 
     Tower(const Vec2& position, double range, double damage, DamageType type, double interval);
-    virtual ~Tower() = default;
+    virtual ~Tower();
 
     // Een polymorfe basisklasse wordt nooit gekopieerd: een kopie via Tower zou de afgeleide klasse afsnijden (slicing).
     // Torens leven daarom alleen als unique_ptr<Tower> en Game houdt maar één eigenaar bij.

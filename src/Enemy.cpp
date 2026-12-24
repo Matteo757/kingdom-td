@@ -14,12 +14,23 @@ std::uint64_t nextEnemyId()
 }
 
 }
+// Vereiste 22: 22. at least 2 parameterized constructors
+// Parameters bepalen de levenspunten, pantser en magische weerstand van de vijand.
 
+// Vereiste 25: 25. member initialization in constructors (the stuff behind a colon)
+// Alle leden worden in de initialisatielijst gezet (en begrensd tot 100), niet pas in de body.
 Enemy::Enemy(double health, std::uint8_t armor, std::uint8_t magicResist)
     : m_health(health)
     , m_armor(std::min<std::uint8_t>(armor, 100))
     , m_magicResist(std::min<std::uint8_t>(magicResist, 100))
     , m_id(nextEnemyId())
+{
+}
+
+// Vereiste 24: 24. at least 2 destructors
+// Virtueel, zodat een Skeleton, Goblin, Orc of DarkMage die via een Enemy-pointer wordt verwijderd
+// ook zijn eigen destructor doorloopt.
+Enemy::~Enemy()
 {
 }
 
