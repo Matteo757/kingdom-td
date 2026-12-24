@@ -30,7 +30,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op **Start Wave** klikt, zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave. Klik je op **Next Wave** voordat hij afloopt, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
-- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over.
+- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen.
 - **Levels:** level 1 en level 3 zitten erin. Het spel start in level 1.
 
 ## Build-handleiding
@@ -193,10 +193,10 @@ classDiagram
         -double m_damage
         -DamageType m_type
         -uint8_t m_level
-        +attack(Enemy)* void
+        +attack(Enemy, Path)* optional~Projectile~
         +type()* TowerType
         +upgrade()
-        +update(dt, enemies, path) Enemy
+        +update(dt, enemies, path) optional~Projectile~
         +findTarget(enemies, path) Enemy
     }
     class ArcherTower
@@ -210,6 +210,14 @@ classDiagram
         +setFlag(Vec2) bool
         +flag() Vec2
         +soldiers() vector~Soldier~
+    }
+    class Projectile {
+        -Vec2 m_position
+        -Enemy* m_target
+        -Damage m_damage
+        -double m_splash
+        +update(dt, enemies, path) bool
+        +dropTarget(Enemy*)
     }
     class Soldier {
         -double m_health
@@ -275,6 +283,7 @@ classDiagram
     Game *-- "0..*" Tower : unique_ptr
     Game *-- "0..*" Enemy : unique_ptr
     Game *-- Spell : unique_ptr
+    Game *-- "0..*" Projectile
     BuildSlot --> Tower : wijst naar
     WaveManager o-- Wave
 
@@ -283,6 +292,9 @@ classDiagram
     Spell *-- Cooldown~double~
     Enemy ..> Damage : takeDamage
     Tower ..> Enemy : valt aan
+    Tower ..> Projectile : maakt
+    Projectile --> Enemy : volgt
+    Projectile *-- Damage
     Soldier --> Enemy : houdt tegen
 
     TowerFactory ..> Tower : maakt
@@ -303,8 +315,11 @@ classDiagram
     class MainWindow {
         -AsyncLevelLoader m_loader
         -QTimer m_pollTimer
+        -optional~LevelData~ m_level
+        -MusicPlayer m_music
         -checkLevelLoaded()
-        -showGame(Game, int level)
+        -startGame()
+        -showEndScreen(title, message)
     }
     class AsyncLevelLoader {
         -thread m_thread
@@ -332,47 +347,42 @@ classDiagram
         -QGraphicsScene* m_scene
         -QTimer m_timer
         +goldChanged(int)
-        +livesChanged(int)
-        +waveChanged(int, int)
         +gameOver()
         +gameWon()
         #mousePressEvent()
         #keyPressEvent()
         -tick()
     }
-    class Hud {
-        -QLabel* m_gold
-        -QLabel* m_wave
-        -QLabel* m_lives
-        +setGold(int)
-        +setLives(int)
-        +setWave(int, int)
+    class MusicPlayer {
+        -QMediaPlayer m_player
+        -QAudioOutput m_output
+        +playFolder(QString folder)
     }
     class QMainWindow
     class QGraphicsView
-    class QWidget
+    class QObject
     class runtime_error
 
     QMainWindow <|-- MainWindow
     QGraphicsView <|-- GameView
-    QWidget <|-- Hud
+    QObject <|-- MusicPlayer
     runtime_error <|-- LevelError
 
     MainWindow *-- AsyncLevelLoader
     MainWindow --> GameView : maakt
-    MainWindow --> Hud : maakt
+    MainWindow *-- MusicPlayer
     AsyncLevelLoader ..> LevelData : leest JSON
     AsyncLevelLoader ..> LevelError : gooit
     MainWindow ..> Game : fromLevel(LevelData)
     GameView *-- Game
-    GameView ..> Hud : signals goldChanged, livesChanged, waveChanged
+    GameView ..> MainWindow : signals gameOver, gameWon
 ```
 
 **Hoe het samenwerkt:**
 1. `MainWindow` start een `AsyncLevelLoader` die het JSON-bestand in een aparte thread leest. Een `QTimer` controleert of de thread klaar is.
 2. Bij succes wordt een `Game` gebouwd uit de `LevelData`. Bij een `LevelError` valt het programma terug op het ingebouwde level.
 3. `GameView` laat via een `QTimer` elke tick de `Game` een stap zetten (`update(dt)`) en tekent het resultaat (`FrameEvents`) in een `QGraphicsScene`.
-4. `GameView` stuurt signals (`goldChanged`, `livesChanged`, `waveChanged`) naar de `Hud`.
+4. Is het spel gedaan, dan stuurt `GameView` het signal `gameWon` of `gameOver`. `MainWindow` toont dan het eindscherm; de knop "Opnieuw spelen" start hetzelfde level opnieuw.
 
 ## Projectstructuur
 

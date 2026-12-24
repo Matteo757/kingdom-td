@@ -134,14 +134,6 @@ void GameView::showBonusText(int bonus)
 }
 
 
-void GameView::showEndText(const QString& text)
-{
-    QGraphicsTextItem* item = m_scene->addText(text, QFont("Arial", 48, QFont::Bold));
-    item->setDefaultTextColor(Qt::white);
-    item->setPos(300, 230);
-    item->setZValue(20);
-}
-
 void GameView::createHud()
 {
     const double height = 2 * kHudPadding + 2 * kHudRowHeight + kHudRowGap;

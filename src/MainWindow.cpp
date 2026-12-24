@@ -2,16 +2,17 @@
 
 #include <QCoreApplication>
 #include <QDebug>
+#include <QFont>
+#include <QFrame>
 #include <QLabel>
+#include <QPushButton>
 #include <QVBoxLayout>
 #include <exception>
 #include <filesystem>
-#include <optional>
 #include <string>
 #include <utility>
 #include <QScreen>
 #include "ktd/GameView.h"
-#include "ktd/Hud.h"
 
 namespace ktd {
 namespace {
@@ -53,29 +54,75 @@ void MainWindow::checkLevelLoaded()
     }
     m_pollTimer.stop();
 
-    std::optional<Game> game;
-    int level = kStartLevel;
     try {
-        const LevelData data = m_loader.result();
-        game.emplace(Game::fromLevel(data));
-        level = data.number;
+        m_level = m_loader.result();
+        startGame();
     } catch (const std::exception& error) {
         // Ontbrekend of ongeldig bestand: val terug op het ingebouwde level in plaats van te stoppen.
         qWarning() << "Level kon niet geladen worden, ingebouwd level wordt gebruikt:" << error.what();
-        game.emplace(Game::level(kStartLevel));
+        m_level.reset();
+        startGame();
     }
-    showGame(std::move(*game), level);
+    fitWindowToMap();
 }
 
-void MainWindow::showGame(Game game, int level)
+void MainWindow::startGame()
 {
-    auto* central = new QWidget(this);
-    auto* layout = new QVBoxLayout(central);
-    layout->setContentsMargins(0, 0, 0, 0);   // het speelveld vult het hele venster
-    auto* view = new GameView(std::move(game), level, central);
-    layout->addWidget(view);
-    setCentralWidget(central);   // vervangt (en verwijdert) het label "Level laden..."
+    Game game = m_level.has_value() ? Game::fromLevel(*m_level) : Game::level(kStartLevel);
+    const int level = m_level.has_value() ? m_level->number : kStartLevel;
 
+    auto* central = new QWidget(this);
+    m_layout = new QGridLayout(central);
+    m_layout->setContentsMargins(0, 0, 0, 0);   // het speelveld vult het hele venster
+    auto* view = new GameView(std::move(game), level, central);
+    m_layout->addWidget(view, 0, 0);
+
+    // Vereiste 52: 52. useful usage of signals/slots
+    // GameView meldt met een signal alleen dat het spel gewonnen of verloren is en weet niet wie daarop reageert. MainWindow
+    // luistert en toont het eindscherm. Zo kan het eindscherm veranderen zonder dat GameView aangepast moet worden.
+    // De knop op dat eindscherm werkt op dezelfde manier: haar signal clicked start de slot startGame().
+    connect(view, &GameView::gameWon, this, [this]() {
+        showEndScreen("Gewonnen!", "Je hebt alle waves overleefd.");
+    });
+    connect(view, &GameView::gameOver, this, [this]() {
+        showEndScreen("Verloren", "Er zijn te veel vijanden doorgekomen.");
+    });
+
+    setCentralWidget(central);   // vervangt (en verwijdert) het label "Level laden..." of het vorige spel
+    view->setFocus();            // zodat de toetsen (pauze, route) meteen werken
+}
+
+void MainWindow::showEndScreen(const QString& title, const QString& message)
+{
+    auto* panel = new QFrame(centralWidget());
+    panel->setObjectName("endScreen");
+    panel->setStyleSheet("#endScreen { background: rgba(0, 0, 0, 200); border-radius: 12px; }"
+                         "QLabel { color: white; }");
+
+    auto* titleLabel = new QLabel(title, panel);
+    titleLabel->setFont(QFont("Arial", 36, QFont::Bold));
+    titleLabel->setAlignment(Qt::AlignCenter);
+    auto* messageLabel = new QLabel(message, panel);
+    messageLabel->setFont(QFont("Arial", 14));
+    messageLabel->setAlignment(Qt::AlignCenter);
+    auto* again = new QPushButton("Opnieuw spelen", panel);
+    again->setFont(QFont("Arial", 14, QFont::Bold));
+    connect(again, &QPushButton::clicked, this, &MainWindow::startGame);
+
+    auto* content = new QVBoxLayout(panel);
+    content->setContentsMargins(40, 24, 40, 28);
+    content->setSpacing(14);
+    content->addWidget(titleLabel);
+    content->addWidget(messageLabel);
+    content->addWidget(again, 0, Qt::AlignCenter);
+
+    // Zelfde cel als het speelveld: het paneel ligt er in het midden bovenop, ook als het venster van grootte verandert.
+    m_layout->addWidget(panel, 0, 0, Qt::AlignCenter);
+    panel->raise();
+}
+
+void MainWindow::fitWindowToMap()
+{
     // Het venster krijgt de verhouding van de kaart (16:9) en vult ongeveer 85% van het scherm, zonder balken.
     const QRect available = screen()->availableGeometry();
     int width = static_cast<int>(available.width() * 0.85);

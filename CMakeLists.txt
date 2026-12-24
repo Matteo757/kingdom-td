@@ -40,11 +40,9 @@ add_executable(kingdom-td
     resources.qrc
     src/MainWindow.cpp
     ${GAMEVIEW_SOURCES}
-    src/Hud.cpp
     src/MusicPlayer.cpp
     include/ktd/MainWindow.h
     include/ktd/GameView.h
-    include/ktd/Hud.h
     include/ktd/MusicPlayer.h
 )
 target_link_libraries(kingdom-td PRIVATE ktd_core Qt6::Widgets Qt6::Multimedia)

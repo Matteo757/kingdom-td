@@ -32,20 +32,21 @@
 
 namespace ktd {
 
+// Vereiste 51: 51. useful Qt class (self made)
+// GameView is een eigen widget, afgeleid van QGraphicsView, en is het speelveld zelf. Ze overschrijft mousePressEvent() (toren
+// kiezen, vlag plaatsen, vuurbal), mouseMoveEvent(), keyPressEvent() (pauze, route tonen) en resizeEvent() (de kaart schaalt
+// mee met het venster). Een QTimer roept tick() op: die laat Game een stap zetten en tekent het resultaat. De spelregels zelf
+// zitten in Game, dus GameView vertaalt alleen tussen de speler en het spel.
 class GameView : public QGraphicsView {
     Q_OBJECT
 
 public:
     GameView(Game game, int level, QWidget* parent = nullptr);
 
-    const Player& player() const;
     int totalWaves() const;                       // <-- 1. nieuw
 
 signals:
     void goldChanged(int gold);
-    void livesChanged(int lives);
-    void waveChanged(int current, int total);     // <-- 2. nieuw
-    void enemyReachedEnd();
     void gameOver();
     void gameWon();
 
@@ -115,7 +116,6 @@ private:
     void loadProjectileSprites();
     void applyEvents(const FrameEvents& events);
     void updateUnits();
-    void showEndText(const QString& text);
     void togglePause();
     void showFireball(const QPointF& center);
     void createWaveButton();
@@ -185,7 +185,6 @@ private:
 
     QTimer m_timer;
     QElapsedTimer m_clock;
-    std::size_t m_shownWave = 0;
     QGraphicsSimpleTextItem* m_pauseText = nullptr;   // "PAUZE", alleen zichtbaar tijdens de pauze
 
     QGraphicsPathItem* m_hud = nullptr;                // donker paneel linksboven in de scene

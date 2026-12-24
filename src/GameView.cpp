@@ -67,6 +67,11 @@ GameView::GameView(Game game, int level, QWidget* parent)
     // timer afloopt: &GameView::tick zegt alleen welke functie, niet van welk venster. Zonder this compileert de regel niet
     // en zou het spel stilstaan, want tick() laat elke 16 ms alles bewegen.
     connect(&m_timer, &QTimer::timeout, this, &GameView::tick);
+    // Vereiste 52: 52. useful usage of signals/slots
+    // Het spel loopt door terwijl een bouwmenu openstaat, dus het goud kan intussen veranderen (vijand gedood, bonus). Dan
+    // wordt het signal goldChanged verstuurd en past de slot refreshOpenMenu() de knoppen aan: een toren die net betaalbaar
+    // wordt, is meteen aanklikbaar. De code die het goud wijzigt, hoeft zo niets van het menu te weten.
+    // De regel hierboven gebruikt hetzelfde systeem: het signal timeout van QTimer start de slot tick().
     connect(this, &GameView::goldChanged, this, &GameView::refreshOpenMenu);
     m_timer.start(16);
     m_clock.start();
@@ -76,12 +81,6 @@ GameView::GameView(Game game, int level, QWidget* parent)
 int GameView::totalWaves() const
 {
     return static_cast<int>(m_game.waves().waveCount());
-}
-
-
-const Player& GameView::player() const
-{
-    return m_game.player();
 }
 
 
@@ -350,12 +349,6 @@ void GameView::applyEvents(const FrameEvents& events)
     if (events.goldEarned > 0) {
         emit goldChanged(m_game.player().gold());
     }
-    if (events.livesLost > 0) {
-        emit livesChanged(m_game.player().lives());
-        for (int i = 0; i < events.livesLost; ++i) {
-            emit enemyReachedEnd();
-        }
-    }
 }
 
 
@@ -372,19 +365,12 @@ void GameView::tick()
     updateWaveButton();
     updateHud();
 
-    const std::size_t wave = m_game.waves().currentWave();
-    if (wave != m_shownWave) {
-        m_shownWave = wave;
-        emit waveChanged(static_cast<int>(wave), totalWaves());
-    }
-
     if (m_game.isGameOver()) {
         m_timer.stop();
         endFlagPlacement();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();   // na het einde van het spel mag er niet meer gebouwd worden
         }
-        showEndText("GAME OVER");
         emit gameOver();
     } else if (m_game.isWon()) {
         m_timer.stop();
@@ -392,7 +378,6 @@ void GameView::tick()
         if (!m_openMenu.isNull()) {
             m_openMenu->close();
         }
-        showEndText("VICTORY");
         emit gameWon();
     }
 }
