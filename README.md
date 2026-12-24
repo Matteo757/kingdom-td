@@ -430,7 +430,7 @@ ctest --test-dir build --output-on-failure
 
 ## Bug tickets
 
-> **Nog in te vullen door de auteur.** Zet hier de echte links; verzin niets.
+> **In the Vullen 
 
 **Opgelost ticket (eigen of ander project, met pull request of commit en issue-branch):**
 
