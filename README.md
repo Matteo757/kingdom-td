@@ -22,7 +22,9 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Level kiezen | Klik op het startscherm op **Level 1** of **Level 3**. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
 | Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Toren upgraden of verkopen | Linkermuisknop op een toren opent zijn menu |
-| Vuurbal gooien | Rechtermuisknop op het pad (heeft een cooldown) |
+| Vuurbal gooien | Klik linksonder op het vakje met de vuurbal en daarna op de kaart, of klik meteen met de rechtermuisknop op de kaart |
+| Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
+| Gekozen spreuk annuleren | Klik nog eens op het vakje, of gebruik de rechtermuisknop of `Esc` |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Kies "Vlag plaatsen / verplaatsen" in het menu van de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
 | Route tonen of verbergen | Toets `P` (handig om de waypoints te controleren) |
@@ -30,6 +32,8 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
+- **Boeren:** je zet gratis twee boeren op een plek naar keuze op de weg. Ze houden vijanden tegen zoals de soldaten van een barracks, maar zijn zwakker en komen niet terug als ze sneuvelen. Na 20 seconden vertrekken ze. Zijn ze weg, dan duurt het 15 seconden voor er nieuwe klaarstaan.
+- **Spreukenbalk:** linksonder staan de vuurbal en de boeren. Een gekozen vakje krijgt een gele rand, en een cirkel onder de muis toont waar de spreuk komt. Voor de boeren is die groen op de weg en rood ernaast; een klik naast de weg kost niets. Een gebruikt vakje wordt donker en klaart met de klok mee weer op tot de spreuk klaar is.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
 - **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
@@ -140,6 +144,7 @@ classDiagram
         +buildTower(slot, TowerType) bool
         +upgradeTower(slot) bool
         +castFireball(Vec2) bool
+        +placeFarmers(Vec2) bool
         +canPlaceFlag(Vec2) bool
         +placeFlag(slot, Vec2) bool
         +flagPosition(slot) optional~Vec2~
@@ -241,6 +246,15 @@ classDiagram
         +alive() bool
     }
 
+    class Farmers {
+        -double m_timeLeft
+        -vector~Soldier~ m_members
+        +ready() bool
+        +active() bool
+        +place(Vec2) bool
+        +update(dt, enemies)
+    }
+
     class Spell {
         <<abstract>>
         +cast(enemies, path, target)* void
@@ -254,6 +268,7 @@ classDiagram
         -T m_remaining
         +update(T dt)
         +ready() bool
+        +progress() double
         +reset()
     }
     class Damage {
@@ -287,6 +302,8 @@ classDiagram
     BarracksTower *-- "3" Soldier : bezit
 
     Spell <|-- Fireball
+    Game *-- Farmers
+    Farmers *-- Soldier
 
     Game *-- Path
     Game *-- Player
@@ -497,6 +514,7 @@ ctest --test-dir build --output-on-failure
 | `test_towers` | targeting, schade en upgrades van de torens |
 | `test_build` | bouwen op bouwplekken en kosten |
 | `test_spell` | vuurbal en cooldown |
+| `test_farmers` | boeren plaatsen, vechten, vertrekken en wachttijd |
 | `test_wave` | wavetiming en spawnen |
 | `test_game` | het spel als geheel |
 | `test_level` | de ingebouwde levels |

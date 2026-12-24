@@ -17,6 +17,8 @@ public:
 
     double length() const;
     Vec2 pointAt(double distance) const;
+    // Het punt naast de route: side px dwars op de looprichting (positief = rechts van wie de weg afloopt).
+    Vec2 pointBeside(double distance, double side) const;
     const std::vector<Vec2>& waypoints() const;
     double closestDistance(const Vec2& point) const;
 private:

@@ -60,6 +60,7 @@ Game::Game(Path path, Player player, WaveManager waves, std::vector<Vec2> slotPo
     , m_bounds(m_path)
     , m_player(player)
     , m_waves(std::move(waves))
+    , m_farmers(m_path)
 {
     for (const Vec2& position : slotPositions) {
         m_slots.push_back({position, nullptr});
@@ -178,6 +179,11 @@ bool Game::fireballReady() const
     return m_fireball->ready();
 }
 
+double Game::fireballCharge() const
+{
+    return m_fireball->charge();
+}
+
 bool Game::canStartNextWave() const
 {
     return !isGameOver() && m_waves.canStartNextWave();
@@ -241,6 +247,8 @@ FrameEvents Game::update(double dt)
         }
     }
 
+    m_farmers.update(dt, m_enemies);
+
     for (auto it = m_projectiles.begin(); it != m_projectiles.end();) {
         if (it->update(dt, m_enemies, m_path)) {
             it = m_projectiles.erase(it);   // geland: de schade is toegebracht
@@ -286,20 +294,22 @@ void Game::addEnemy(std::unique_ptr<Enemy> enemy)
 
 Vec2 Game::enemyPosition(const Enemy& enemy) const
 {
-    const double distance = enemy.distance();
-    const Vec2 center = m_path.pointAt(distance);
-    const Vec2 ahead = m_path.pointAt(distance + 1.0);
-    const Vec2 behind = m_path.pointAt(distance - 1.0);
-    const double dx = ahead.x - behind.x;
-    const double dy = ahead.y - behind.y;
-    const double length = std::hypot(dx, dy);
-    if (length == 0.0) {
-        return center;
-    }
-    // Loodrecht op de looprichting, zoals bij de soldaten van de Barracks.
-    const Vec2 shifted{center.x - dy / length * enemy.lateral(), center.y + dx / length * enemy.lateral()};
-    return m_bounds.clamp(shifted);
+    return m_bounds.clamp(m_path.pointBeside(enemy.distance(), enemy.lateral()));
 }
+
+// --- Boeren ---
+bool Game::canPlaceFarmers(const Vec2& point) const
+{
+    const bool onMap = point.x >= 0.0 && point.x <= kMapWidth && point.y >= 0.0 && point.y <= kMapHeight;
+    return !m_paused && !isGameOver() && !isWon() && m_farmers.ready() && onMap && m_bounds.contains(point);
+}
+
+bool Game::placeFarmers(const Vec2& point)
+{
+    return canPlaceFarmers(point) && m_farmers.place(point);
+}
+
+const Farmers& Game::farmers() const { return m_farmers; }
 
 // --- Vlag van een Barracks ---
 bool Game::canPlaceFlag(const Vec2& point) const

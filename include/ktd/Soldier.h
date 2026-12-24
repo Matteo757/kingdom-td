@@ -2,6 +2,8 @@
 #define KTD_SOLDIER_H
 
 #include <cstdint>
+#include <memory>
+#include <vector>
 #include "ktd/Cooldown.h"
 #include "ktd/Enemy.h"
 
@@ -28,7 +30,9 @@ public:
     double health() const;
     double distance() const;
     Enemy* target() const;
-    std::uint64_t targetId() const;   // Enemy::id() van het doel; 0 zonder doel. Zie BarracksTower::update()
+    std::uint64_t targetId() const;   // Enemy::id() van het doel; 0 zonder doel. Zie targetStillExists()
+    // Staat het doel nog in de lijst? Zo ja, dan mag target() gebruikt worden.
+    bool targetStillExists(const std::vector<std::unique_ptr<Enemy>>& enemies) const;
 
 private:
     double m_maxHealth;

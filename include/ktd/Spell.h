@@ -23,6 +23,7 @@ public:
 
     void update(double dt) { m_cooldown.update(dt); }
     bool ready() const { return m_cooldown.ready(); }
+    double charge() const { return m_cooldown.progress(); }   // hoe ver herladen: 0 tot 1
 
     bool tryCast(const std::vector<std::unique_ptr<Enemy>>& enemies, const Path& path, const Vec2& target)
     {

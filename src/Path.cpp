@@ -80,4 +80,17 @@ Vec2 Path::pointAt(double distance) const
     return m_waypoints[prev] + (m_waypoints[next] - m_waypoints[prev]) * t;
 }
 
+Vec2 Path::pointBeside(double distance, double side) const
+{
+    const Vec2 center = pointAt(distance);
+    const Vec2 ahead = pointAt(distance + 1.0);
+    const Vec2 behind = pointAt(distance - 1.0);
+    const Vec2 direction = ahead - behind;
+    const double length = std::hypot(direction.x, direction.y);
+    if (length == 0.0) {
+        return center;
+    }
+    return {center.x - direction.y / length * side, center.y + direction.x / length * side};
+}
+
 }

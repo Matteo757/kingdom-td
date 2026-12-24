@@ -39,7 +39,7 @@ public:
     // - Ze houden een vijand vast en vechten ermee. Sneuvelt een soldaat, dan loopt die vijand door en verschijnt de soldaat na
     //   8 seconden opnieuw bij de barracks. Verplaats je de vlag, dan laten ze hun vijand los en lopen ze naar de nieuwe plek.
     // - Een vijand kan intussen door een andere toren gedood en verwijderd zijn. Daarom onthoudt een soldaat ook het unieke
-    //   Enemy::id() en kijkt stillExists() eerst of die vijand nog bestaat; zo wordt nooit een ongeldige pointer gebruikt.
+    //   Enemy::id() en kijkt targetStillExists() eerst of die vijand nog bestaat; zo wordt nooit een ongeldige pointer gebruikt.
     // - Tijdens het plaatsen volgt een vlag de muis: groen als het mag, rood met een kruis naast de weg of buiten het bereik.
     // Dit gedrag wordt getest in tests/test_flag.cpp.
 
@@ -54,7 +54,6 @@ public:
 
 private:
     bool hasFreeSoldier() const;
-    static bool stillExists(const Soldier& soldier, const std::vector<std::unique_ptr<Enemy>>& enemies);
     double formationOffset(std::size_t index) const;     // afstand langs de weg ten opzichte van de vlag
     Vec2 positionOf(const Soldier& soldier, std::size_t index) const;
 

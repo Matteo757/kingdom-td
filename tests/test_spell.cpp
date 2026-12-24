@@ -72,6 +72,7 @@ private slots:
         QVERIFY(game.castFireball({6, 0}));
         QCOMPARE(game.enemies()[0]->health(), 20.0);
         QVERIFY(!game.fireballReady());
+        QCOMPARE(game.fireballCharge(), 0.0);
         QVERIFY(!game.castFireball({6, 0}));
         QCOMPARE(game.enemies()[0]->health(), 20.0);
     }

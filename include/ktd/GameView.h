@@ -59,6 +59,7 @@ signals:
 protected:
     void resizeEvent(QResizeEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
+    void mouseDoubleClickEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
 
@@ -114,6 +115,15 @@ private:
         QGraphicsSimpleTextItem* price = nullptr;
     };
 
+    // Wat er in de spreukenbalk zit, van links naar rechts.
+    enum class Spells { Fireball, Farmers };
+
+    struct SpellButton {
+        QRectF slot;                              // in de coördinaten van de balk
+        QGraphicsPathItem* shade = nullptr;       // het donkere deel: hoeveel er nog herladen moet worden
+        QGraphicsRectItem* glow = nullptr;        // licht op als deze spreuk gekozen is
+    };
+
     struct EnemyAnim {
         QGraphicsPixmapItem* sprite = nullptr;
         const UnitFrames* frames = nullptr;
@@ -124,6 +134,7 @@ private:
     struct SoldierAnim {
         enum class State { Waiting, Walking, Fighting };
         QGraphicsPixmapItem* sprite = nullptr;
+        const UnitFrames* frames = nullptr;   // van de soldaten of van de boeren
         State state = State::Waiting;
         double time = 0.0;
         double distance = 0.0;     // plaats op de route in de vorige tick; zo weten we of hij loopt en in welke richting
@@ -189,8 +200,26 @@ private:
     void loadSoldierSprites();
     void updateSoldiers(double dt);
     void removeSoldSoldiers();
+    void createSoldierSprite(SoldierAnim& anim, const UnitFrames& frames, double distance);
     void showLivingSoldier(SoldierAnim& anim, const Soldier& soldier, const Vec2& position, double dt);
     void showDyingSoldier(SoldierAnim& anim, double dt);
+
+    // --- Boeren (dubbel rechtsklikken op de weg) en de vuurbal (één keer rechtsklikken) ---
+    void loadFarmerSprites();
+    void updateFarmers(double dt);
+    void rightClick(const QPointF& scenePos);
+    bool castFireball(const QPointF& scenePos);
+
+    // --- Spreukenbalk linksonder: een vakje kiezen, daarna op de kaart klikken ---
+    void createSpellBar();
+    void updateSpellBar();
+    bool spellReady(Spells spell) const;
+    void clickSpellBar(const QPointF& scenePos);
+    void armSpell(Spells spell);                    // de volgende klik op de kaart gebruikt deze spreuk
+    void disarmSpell();
+    void updateSpellAim(const QPointF& scenePos);   // de cirkel onder de muis toont waar de spreuk komt
+    void useArmedSpell(const QPointF& scenePos);
+
     void loadEffectSprites();
     void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
     void showFireball(const QPointF& center);
@@ -242,6 +271,20 @@ private:
     UnitFrames m_soldierFrames;
     bool m_soldierFramesReady = false;
     std::unordered_map<const Soldier*, SoldierAnim> m_soldierAnims;   // van alle barracks samen
+
+    UnitFrames m_farmerFrames;
+    bool m_farmerFramesReady = false;
+    std::array<SoldierAnim, Farmers::kCount> m_farmerAnims;
+
+    QGraphicsRectItem* m_spellBar = nullptr;
+    std::array<SpellButton, 2> m_spellButtons;          // in de volgorde van Spells
+    std::optional<Spells> m_armedSpell;                 // de gekozen spreuk, tot de volgende klik op de kaart
+    QGraphicsEllipseItem* m_spellAim = nullptr;
+
+    // Een rechtsklik op de weg kan het begin van een dubbelklik zijn. Daarom wacht de vuurbal dan heel even.
+    QTimer m_fireballDelay;
+    QPointF m_fireballTarget;
+    bool m_farmerClick = false;   // was de vorige klik een rechtsklik op een plek waar boeren mogen staan?
 
     // De kogels zelf (positie, richting, schade bij inslag) leven in Game::projectiles(); de view tekent alleen
     // een sprite per kogel, gevonden via het id van de kogel.

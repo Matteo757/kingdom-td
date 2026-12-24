@@ -45,11 +45,7 @@ void GameView::updateSoldiers(double dt)
         for (const Soldier& soldier : barracks->soldiers()) {
             SoldierAnim& anim = m_soldierAnims[&soldier];
             if (anim.sprite == nullptr) {
-                anim.sprite = m_scene->addPixmap(m_soldierFrames.walkRight.front());
-                prepareSprite(anim.sprite);
-                const double height = m_soldierFrames.walkRight.front().height();
-                addShadow(anim.sprite, kShadowWidth * height, kFootMargin * height);
-                anim.distance = soldier.distance();
+                createSoldierSprite(anim, m_soldierFrames, soldier.distance());
             }
             if (soldier.alive()) {
                 showLivingSoldier(anim, soldier, positions[next++], dt);
@@ -58,6 +54,17 @@ void GameView::updateSoldiers(double dt)
             }
         }
     }
+}
+
+
+void GameView::createSoldierSprite(SoldierAnim& anim, const UnitFrames& frames, double distance)
+{
+    const QPixmap& first = frames.walkRight.front();
+    anim.sprite = m_scene->addPixmap(first);
+    anim.frames = &frames;
+    anim.distance = distance;
+    prepareSprite(anim.sprite);
+    addShadow(anim.sprite, kShadowWidth * first.height(), kFootMargin * first.height());
 }
 
 
@@ -120,15 +127,15 @@ void GameView::showLivingSoldier(SoldierAnim& anim, const Soldier& soldier, cons
     anim.state = state;
 
     const int tick = static_cast<int>(anim.time * kUnitFps);
-    const std::vector<QPixmap>* frames = &m_soldierFrames.walkRight;
+    const std::vector<QPixmap>* frames = &anim.frames->walkRight;
     std::size_t index = 0;   // wachten: stilstaan op het eerste beeld
     bool sideView = true;
     if (fighting) {
-        frames = &m_soldierFrames.attack;
+        frames = &anim.frames->attack;
         index = std::min<std::size_t>(tick % kFramesPerBlow, frames->size() - 1);
     } else {
         if (std::abs(look.y) > 1.3 * std::abs(look.x)) {
-            frames = look.y > 0.0 ? &m_soldierFrames.walkDown : &m_soldierFrames.walkUp;
+            frames = look.y > 0.0 ? &anim.frames->walkDown : &anim.frames->walkUp;
             sideView = false;
         }
         if (walking) {
@@ -147,7 +154,7 @@ void GameView::showDyingSoldier(SoldierAnim& anim, double dt)
     // De sprite blijft liggen waar de soldaat viel en verdwijnt na de animatie, tot hij opnieuw verschijnt.
     anim.time = anim.dying ? anim.time + dt : 0.0;
     anim.dying = true;
-    const std::vector<QPixmap>& frames = m_soldierFrames.death;
+    const std::vector<QPixmap>& frames = anim.frames->death;
     const std::size_t index = std::min(static_cast<std::size_t>(anim.time * kUnitFps), frames.size() - 1);
     showFrame(anim.sprite, frames[index], anim.facingLeft);
     anim.sprite->setVisible(anim.time <= static_cast<double>(frames.size()) / kUnitFps + kDeathLinger);
