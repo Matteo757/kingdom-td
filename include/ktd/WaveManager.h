@@ -52,7 +52,7 @@ public:
     int earlyBonus() const;
     // Resterende seconden van de bonustimer (loopt vanaf de laatste vijand van de vorige wave).
     double timeUntilNextWave() const;
-    // True zolang er nog geen enkele wave gestart is (knop heet dan "Start Wave" i.p.v. "Next Wave").
+    // True zolang er nog geen enkele wave gestart is (de ring van de wave-knop blijft dan wit).
     bool firstWavePending() const;
     StartMode startMode() const;
 

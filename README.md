@@ -31,7 +31,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
-- **Waves:** de eerste wave begint pas als jij op **Start Wave** klikt, zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave. Klik je op **Next Wave** voordat hij afloopt, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
+- **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
 - **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
 - **Levels:** level 1 en level 3 zitten erin. Je kiest er een op het startscherm.
 
@@ -458,7 +458,8 @@ kingdom-td/
 │   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
 │   ├── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
 │   ├── menu/               # kader en iconen van het bouwmenu
-│   └── places/             # sprite van een lege bouwplek
+│   ├── places/             # sprite van een lege bouwplek
+│   └── hud/                # statusbalk, pauzeknop en wave-knop
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
 
@@ -527,4 +528,4 @@ ctest --test-dir build --output-on-failure
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
-- Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu): `<vul hier de bron of maker in>`
+- Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu, statusbalk en knoppen): `<vul hier de bron of maker in>`
