@@ -62,6 +62,10 @@ GameView::GameView(Game game, int level, QWidget* parent)
     setMouseTracking(true);              // de vlag moet meebewegen zonder dat er een knop ingedrukt is
     viewport()->setMouseTracking(true);
 
+    // Vereiste 28: 28. useful usage of "this" (if the code does not work without it)
+    // this is het GameView-object dat nu gemaakt wordt. connect() moet weten op welk object tick() uitgevoerd wordt als de
+    // timer afloopt: &GameView::tick zegt alleen welke functie, niet van welk venster. Zonder this compileert de regel niet
+    // en zou het spel stilstaan, want tick() laat elke 16 ms alles bewegen.
     connect(&m_timer, &QTimer::timeout, this, &GameView::tick);
     connect(this, &GameView::goldChanged, this, &GameView::refreshOpenMenu);
     m_timer.start(16);

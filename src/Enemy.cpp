@@ -27,6 +27,15 @@ Enemy::Enemy(double health, std::uint8_t armor, std::uint8_t magicResist)
 {
 }
 
+// Vereiste 26: 26. constructor forwarding
+// Deze constructor zet zelf niets, maar roept de constructor hierboven aan met 0 armor en 0 magic resist. Goblin gebruikt
+// hem: Enemy(60.0). Het begrenzen van armor en het uitdelen van een uniek id staan zo maar op één plek; een vijand zonder
+// bescherming kan die stappen nooit overslaan.
+Enemy::Enemy(double health)
+    : Enemy(health, 0, 0)
+{
+}
+
 // Vereiste 24: 24. at least 2 destructors
 // Virtueel, zodat een Skeleton, Goblin, Orc of DarkMage die via een Enemy-pointer wordt verwijderd
 // ook zijn eigen destructor doorloopt.

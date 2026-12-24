@@ -34,6 +34,11 @@ void Soldier::update(double dt)
         release();
         return;
     }
+    // Vereiste 27: 27. useful proven (dynamic) polymorphism
+    // m_target is een Enemy*, dus pas tijdens het spelen is bekend welk type vijand de soldaat tegenhoudt. De virtuele
+    // attackPower() kiest dan de juiste versie: een Orc doet 8 schade per seconde, een DarkMage 3, en Goblin en Skeleton de
+    // standaard 5. Soldier hoeft geen enkel vijandtype te kennen. Het bewijs staat in tests/test_enemies.cpp:
+    // attackPowerIsPerEnemyTypeThroughABasePointer().
     takeDamage(m_target->attackPower() * dt);
 }
 

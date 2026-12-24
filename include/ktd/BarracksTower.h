@@ -10,7 +10,7 @@
 
 namespace ktd {
 
-// Vereiste 6: useful and correct object composition (explain why)
+// Vereiste 6: 6. useful and correct object composition (explain why)
 // BarracksTower bevat zijn Soldiers (has-a): ze bestaan alleen zolang de toren bestaat, worden door de toren aangestuurd en hebben buiten de toren geen eigen levensduur nodig.
 class BarracksTower : public Tower {
 public:

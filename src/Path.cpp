@@ -59,6 +59,10 @@ const std::vector<Vec2>& Path::waypoints() const
     return m_waypoints;
 }
 
+// Vereiste 29: 29. useful member function
+// Vijanden en soldaten onthouden alleen hoe ver ze langs de weg zijn (één getal). pointAt() rekent die afstand om naar een
+// punt (x, y) op de kaart. De torens gebruiken dat om te zien of een vijand binnen bereik is, kogels om te mikken en de GUI
+// om te tekenen. Het is een memberfunctie omdat ze de private m_waypoints en m_cumulative van dit pad nodig heeft.
 Vec2 Path::pointAt(double distance) const
 {
     const double d = std::clamp(distance, 0.0, length());

@@ -7,13 +7,19 @@
 
 namespace ktd {
 
-// Vereiste 8: useful and correct abstract base class
+// Vereiste 7: 7. useful and correct base class
+// Enemy is de basisklasse van Goblin, Skeleton, Orc en DarkMage. Health, armor, magic resist en de positie op de route staan
+// hier één keer, samen met de code die ermee werkt (takeDamage(), advance(), setBlocked()). Een afgeleide klasse geeft haar
+// stats door aan deze constructor, vult speed(), name() en reward() in en erft de rest; een aanpassing aan de schadeformule
+// geldt zo meteen voor elke vijand.
+// Vereiste 8: 8. useful and correct abstract base class
 // Enemy heeft pure virtual functies (speed, name) en kan dus nooit zelf aangemaakt worden; het bundelt wat elke vijand gemeen heeft (health, armor, positie op het pad).
-// Vereiste 3: useful and correct encapsulation (explain why)
+// Vereiste 3: 3. useful and correct encapsulation (explain why)
 // health, armor en magic resist zijn private; de enige manier om schade toe te brengen is takeDamage(), zodat de schadeformule nergens omzeild kan worden.
 class Enemy {
 public:
     Enemy(double health, std::uint8_t armor, std::uint8_t magicResist);
+    explicit Enemy(double health);   // vijand zonder armor en magic resist (bv. Goblin)
     virtual ~Enemy();
 
     // Niet kopieerbaar: zie Tower. Bovendien is het id hieronder daardoor echt uniek per vijand.
@@ -21,7 +27,7 @@ public:
     Enemy& operator=(const Enemy&) = delete;
 
 
-    // Vereiste 9: useful and correct virtual function
+    // Vereiste 9: 9. useful and correct virtual function
     // speed(), name(), reward() en attackPower() zijn per vijandtype anders; via een Enemy-pointer wordt automatisch de juiste versie van Skeleton, Goblin, Orc of DarkMage opgeroepen.
     // attackPower() heeft een standaardwaarde (Skeleton en Goblin gebruiken die), Orc en DarkMage overschrijven hem: virtual met een zinnige default.
     virtual double speed() const = 0;

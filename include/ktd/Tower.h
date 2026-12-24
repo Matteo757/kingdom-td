@@ -18,7 +18,7 @@
 
 namespace ktd {
 
-// Vereiste 8: useful and correct abstract base class
+// Vereiste 8: 8. useful and correct abstract base class
 // Tower bundelt wat elke toren gemeen heeft (positie, bereik, schade, cooldown, level) en heeft pure virtual functies (attack, type); een toren zonder eigen gedrag kan dus nooit aangemaakt worden.
 class Tower {
 public:
@@ -34,7 +34,7 @@ public:
     Tower& operator=(const Tower&) = delete;
 
 
-    // Vereiste 9: useful and correct virtual function
+    // Vereiste 9: 9. useful and correct virtual function
     // attack() is per toren anders (pijl, kanonskogel, magiebol, raket met splash, soldaat); update() is virtual zodat BarracksTower het schietgedrag van de basis kan vervangen.
     // Een aanval levert een kogel op die pas bij de inslag schade doet; de barracks levert geen kogel (de soldaten vechten zelf).
     virtual std::optional<Projectile> attack(Enemy& target, const Path& path) = 0;
@@ -64,6 +64,9 @@ protected:
     // Maakt de kogel van deze toren met zijn huidige schade en level; splashRadius > 0 geeft schade in een gebied.
     // De kogel begint op een lanceerpunt van de toren (zie LaunchPoints.h); heeft de toren meerdere punten,
     // dan wisselen die elkaar bij elk schot af. Daarom is deze functie niet const.
+    // Vereiste 30: 30. default values in function definition
+    // splashRadius is standaard 0.0 (alleen het doel krijgt schade). ArcherTower, CannonTower en MageTower roepen daarom
+    // makeProjectile(target, path) aan; alleen ArtilleryTower geeft een eigen waarde mee (kSplashRadius, 60 px).
     Projectile makeProjectile(Enemy& target, const Path& path, double splashRadius = 0.0);
 
 private:

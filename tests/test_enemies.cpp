@@ -33,6 +33,14 @@ private slots:
         QCOMPARE(mage.health(), 80.0);
     }
 
+    void goblinTakesFullDamageOfBothTypes() {
+        Goblin goblin;   // gebruikt Enemy(health): geen armor en geen magic resist
+        goblin.takeDamage({20.0, DamageType::Physical});
+        QCOMPARE(goblin.health(), 40.0);
+        goblin.takeDamage({20.0, DamageType::Magic});
+        QCOMPARE(goblin.health(), 20.0);
+    }
+
     void goblinIsFasterThanOrc() {
         Goblin goblin;
         Orc orc;
@@ -54,6 +62,9 @@ private slots:
         QVERIFY(Orc().id() > c.id());   // ids lopen alleen op, ook nadat een vijand verdwenen is
     }
 
+    // Vereiste 27: 27. useful proven (dynamic) polymorphism
+    // Alle vier de variabelen zijn van het type unique_ptr<Enemy>, toch geeft attackPower() per object een andere waarde.
+    // Zonder virtual zou elke oproep Enemy::attackPower() (5.0) uitvoeren en zou deze test falen op de Orc en de DarkMage.
     void attackPowerIsPerEnemyTypeThroughABasePointer() {
         const std::unique_ptr<Enemy> skeleton = std::make_unique<Skeleton>();
         const std::unique_ptr<Enemy> goblin = std::make_unique<Goblin>();

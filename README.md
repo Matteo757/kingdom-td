@@ -35,6 +35,10 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 
 ## Build-handleiding
 
+**Vereiste 20: 20. working build manual as readme on GitHub (project must be possible to build from scratch on a clean PC)**
+
+Hieronder staat per systeem (Windows, Ubuntu/Debian, macOS) wat je installeert en met welke stappen je het project vanaf een verse clone bouwt en start.
+
 Het project is te bouwen op een schone pc met alleen de onderstaande programma's. Alle andere bibliotheken (nlohmann/json) zitten al in de repository onder `third_party/`.
 
 ### Wat je nodig hebt
@@ -43,16 +47,16 @@ Het project is te bouwen op een schone pc met alleen de onderstaande programma's
 |---|---|
 | C++-compiler met C++20 (GCC 11+, Clang 14+ of MinGW/MSVC met C++20) | |
 | CMake | 3.21 of nieuwer |
-| Qt | 6.x, met de modules **Widgets** en **Test** |
+| Qt | 6.x, met de modules **Widgets**, **Multimedia** (voor de muziek) en **Test** |
 | Git | om te klonen |
 
 Qt installeer je op elk systeem op een eigen manier:
 
-- **Windows:** download de *Qt Online Installer* van <https://www.qt.io/download-qt-installer>. Kies bij "Qt 6.x" de kit **MinGW 64-bit** en onder "Developer and Designer Tools" ook **CMake** en **MinGW**. Dit is ook de omgeving waarin het project ontwikkeld is (Qt 6.12 met MinGW 64-bit).
+- **Windows:** download de *Qt Online Installer* van <https://www.qt.io/download-qt-installer>. Kies bij "Qt 6.x" de kit **MinGW 64-bit**, onder "Additional Libraries" ook **Qt Multimedia**, en onder "Developer and Designer Tools" ook **CMake** en **MinGW**. Dit is ook de omgeving waarin het project ontwikkeld is (Qt 6.12 met MinGW 64-bit).
 - **Ubuntu/Debian:**
   ```bash
   sudo apt update
-  sudo apt install build-essential cmake git qt6-base-dev libgl1-mesa-dev
+  sudo apt install build-essential cmake git qt6-base-dev qt6-multimedia-dev libgl1-mesa-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good
   ```
 - **macOS:**
   ```bash
@@ -102,6 +106,7 @@ Op Linux of macOS is dat bijvoorbeeld `-DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.0/gcc_6
 | Melding | Oplossing |
 |---|---|
 | `Could not find a package configuration file provided by "Qt6"` | Geef `-DCMAKE_PREFIX_PATH=<pad naar Qt>` mee (zie hierboven). |
+| `Qt6Multimedia` niet gevonden | Windows: open de *Qt Maintenance Tool* en voeg onder "Additional Libraries" **Qt Multimedia** toe. Linux: installeer `qt6-multimedia-dev`. |
 | `Qt6Test` niet gevonden (Linux) | Installeer `qt6-base-dev` (bevat Qt Test) in plaats van alleen losse runtime-pakketten. |
 | Het programma start maar toont niets / geen levels | Start vanuit de build-map, of kopieer `assets/levels` naar `levels/` naast het programma. |
 | Aanpassing aan een afbeelding of `resources.qrc` verschijnt niet | *Build → Clean All* en daarna opnieuw bouwen. |
