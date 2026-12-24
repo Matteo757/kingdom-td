@@ -107,5 +107,7 @@ double Tower::range() const { return m_range; }
 double Tower::damage() const { return m_damage; }
 DamageType Tower::damageType() const { return m_type; }
 std::uint8_t Tower::level() const { return m_level; }
+double Tower::timeUntilShot() const { return m_cooldown.remaining(); }
+std::size_t Tower::shotCount() const { return m_nextShooter; }
 
 }

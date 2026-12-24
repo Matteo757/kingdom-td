@@ -28,6 +28,7 @@ namespace {
 
 constexpr double kFlagPoleHeight = 30.0;      // hoogte van de vlagpaal in sceneruimte
 constexpr double kFlagBannerWidth = 20.0;
+constexpr double kUnitLayer = 4.0;            // zelfde laag als vijanden en soldaten: wie lager staat, staat vooraan
 constexpr double kFlagGrabWidth = 22.0;       // zo dicht bij een vlag klikken pakt hem op om te verplaatsen
 const QColor kPlacedFlagColor(40, 110, 235);  // blauw: de kleur van jouw kant (het blauwe kasteel)
 const QColor kValidFlagColor(60, 200, 80);    // groen: hier mag de vlag staan
@@ -52,7 +53,6 @@ GameView::FlagView GameView::makeFlagView(const QColor& color)
     // ruimt ze op. addItem() maakt daarna de scene eigenaar van view.root, dus ook bij het afsluiten lekt er niets.
     view.root = new QGraphicsPathItem(banner);
     view.root->setPen(QPen(Qt::white, 2));
-    view.root->setZValue(7);
 
     auto* pole = new QGraphicsLineItem(0, 0, 0, -kFlagPoleHeight, view.root);
     pole->setPen(QPen(QColor(70, 45, 20), 3));
@@ -113,6 +113,7 @@ void GameView::showFlag(std::size_t index)
     }
     m_slotViews[index].flag = makeFlagView(kPlacedFlagColor);
     m_slotViews[index].flag.root->setPos(position->x, position->y);
+    m_slotViews[index].flag.root->setZValue(kUnitLayer + position->y / 1000.0);
 }
 
 
@@ -167,6 +168,7 @@ void GameView::placeFlagAt(const QPointF& scenePos)
         return;
     }
     m_slotViews[slot].flag.root->setPos(scenePos);
+    m_slotViews[slot].flag.root->setZValue(kUnitLayer + scenePos.y() / 1000.0);
     endFlagPlacement();
 }
 

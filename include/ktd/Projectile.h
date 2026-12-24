@@ -55,6 +55,7 @@ public:
     const Enemy* target() const;
     bool hasTarget() const;
     double splashRadius() const;
+    const Vec2& start() const;           // waar de kogel vertrok
     const Vec2& position() const;
     double angleDegrees() const;         // 0 = naar rechts, 90 = naar beneden (schermcoordinaten)
     double duration() const;             // vliegtijd in seconden

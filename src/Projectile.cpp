@@ -108,6 +108,7 @@ std::uint8_t Projectile::level() const { return m_level; }
 const Enemy* Projectile::target() const { return m_target; }
 bool Projectile::hasTarget() const { return m_target != nullptr; }
 double Projectile::splashRadius() const { return m_splash; }
+const Vec2& Projectile::start() const { return m_from; }
 const Vec2& Projectile::position() const { return m_position; }
 double Projectile::angleDegrees() const { return m_angle; }
 double Projectile::duration() const { return m_duration; }

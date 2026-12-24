@@ -22,8 +22,9 @@ namespace ktd {
 // Tower bundelt wat elke toren gemeen heeft (positie, bereik, schade, cooldown, level) en heeft pure virtual functies (attack, type); een toren zonder eigen gedrag kan dus nooit aangemaakt worden.
 class Tower {
 public:
-    // Een toren begint op level 1 en kan twee keer geüpgraded worden (prijzen: upgradeCost(1) en upgradeCost(2)).
-    static constexpr std::uint8_t kMaxLevel = 3;
+    // Een toren begint op level 1 en kan een keer geüpgraded worden (prijs: upgradeCost(1)). Level 3 is tijdelijk uit het
+    // spel: zet kMaxLevel terug op 3 om het weer aan te zetten. De prijs, sprites en lanceerpunten van level 3 bestaan nog.
+    static constexpr std::uint8_t kMaxLevel = 2;
 
     Tower(const Vec2& position, double range, double damage, DamageType type, double interval);
     virtual ~Tower();
@@ -58,6 +59,11 @@ public:
     double damage() const;
     DamageType damageType() const;
     std::uint8_t level() const;
+
+    // Voor de animatie van de schutters: hoelang het nog duurt voor de toren weer mag schieten (0 = klaar) en het
+    // hoeveelste schot dat wordt. Schot n komt van lanceerpunt n % aantal punten.
+    double timeUntilShot() const;
+    std::size_t shotCount() const;
 
     // Totaal goud dat in deze ene toren gestoken is: de bouwprijs plus de werkelijk betaalde prijs van elke
     // upgrade. Game schrijft die bedragen bij; de verkoopprijs wordt hieruit berekend (niet uit het level).

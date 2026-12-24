@@ -26,45 +26,21 @@ namespace ktd {
 
 namespace {
 
-constexpr int kSpriteSupersample = 2;   // sprite wordt 2x zo groot voorgeschaald voor een scherper beeld
-constexpr double kEnemyFps = 8.0;          // beelden per seconde
+constexpr double kShadowWidth = 0.6;       // breedte van de schaduw, als deel van de hoogte van de vijand
 constexpr double kEnemyLookAhead = 6.0;    // px verderop op de route, om de looprichting te bepalen
-constexpr double kDeathLinger = 0.4;       // seconden dat het laatste beeld van de doodsanimatie blijft liggen
 
 // Schaal per vijand t.o.v. de frames (die zijn ca. 110 px hoog): 0.40 geeft ca. 44 px op het scherm.
 double enemyScale(EnemyType type)
 {
     switch (type) {
-    case EnemyType::Orc:      return 0.12;   // aanpassen na de eerste test
+    case EnemyType::Orc:      return 0.15;    // ca. 53 px: duidelijk de grootste vijand
     case EnemyType::Skeleton: return 0.25;
-    case EnemyType::Goblin:   return 0.085;   // de goblin-frames zijn ca. 320 px hoog (de skeleton-frames ca. 110 px)
+    case EnemyType::Goblin:   return 0.068;   // ca. 22 px: de kleinste, kleiner dan een soldaat (28 px)
     case EnemyType::DarkMage: return 0.10;   // de darkmage-frames zijn ca. 110 px hoog
     default:                  return 0.25;
     }
 }
 
-// Laadt Naam01.png, Naam02.png, ... tot het eerste ontbrekende nummer, vooraf geschaald voor een scherp beeld.
-std::vector<QPixmap> loadFrames(const QString& base, double scale)
-{
-    std::vector<QPixmap> frames;
-    for (int i = 1;; ++i) {
-        const QPixmap pixmap(QString("%1%2.png").arg(base).arg(i, 2, 10, QChar('0')));
-        if (pixmap.isNull()) {
-            break;
-        }
-        frames.push_back(pixmap.scaledToWidth(int(pixmap.width() * scale * kSpriteSupersample), Qt::SmoothTransformation));
-    }
-    return frames;
-}
-
-// Zet een beeld in het sprite-item. De voeten (onderkant, midden) staan op de positie van het item; 'mirror'
-// spiegelt het beeld om die positie.
-void showFrame(QGraphicsPixmapItem* sprite, const QPixmap& frame, bool mirror)
-{
-    sprite->setPixmap(frame);
-    sprite->setOffset(-frame.width() / 2.0, -frame.height());
-    sprite->setTransform(QTransform::fromScale(mirror ? -1.0 : 1.0, 1.0));
-}
 // Midden van de bovenkant per level, als fractie van de originele sprite (x/breedte, y/hoogte).
 // Zo klopt de plek bij elke schaal. Level 1: het midden van de open top. Level 2 en 3: het midden van de bol.
 
@@ -89,8 +65,8 @@ void GameView::addEnemyItem(const SpawnEvent& event)
     const auto frames = m_enemyFrames.find(event.type);
     if (frames != m_enemyFrames.end()) {
         auto* sprite = m_scene->addPixmap(frames->second.walkRight.front());
-        sprite->setTransformationMode(Qt::SmoothTransformation);
-        sprite->setScale(1.0 / kSpriteSupersample);
+        prepareSprite(sprite);
+        addShadow(sprite, kShadowWidth * frames->second.walkRight.front().height());
         sprite->setZValue(4);
         sprite->setPos(start.x, start.y);
         showFrame(sprite, frames->second.walkRight.front(), false);
@@ -126,12 +102,7 @@ void GameView::loadEnemySprites()
     for (const SpriteSet& set : sets) {
         const double scale = enemyScale(set.type);
         const QString base = QString(":/assets/enemys/%1-").arg(set.path);
-        EnemyFrames frames;
-        frames.walkRight = loadFrames(base + "WalkRight", scale);
-        frames.walkDown = loadFrames(base + "WalkDown", scale);
-        frames.walkUp = loadFrames(base + "WalkUp", scale);
-        frames.attack = loadFrames(base + "AttackRight", scale);
-        frames.death = loadFrames(base + "DeathRight", scale);
+        UnitFrames frames = loadUnitFrames(base, scale);
         if (!frames.walkRight.empty()) {
             m_enemyFrames[set.type] = std::move(frames);
         }
@@ -165,7 +136,7 @@ void GameView::updateEnemyItems(double dt)
             anim.facingLeft = dx < 0.0;
         }
 
-        const EnemyFrames& set = *anim.frames;
+        const UnitFrames& set = *anim.frames;
         const std::vector<QPixmap>* frames = &set.walkRight;
         bool sideView = true;
         if (enemy->isBlocked() && !set.attack.empty()) {
@@ -177,7 +148,7 @@ void GameView::updateEnemyItems(double dt)
                 sideView = false;
             }
         }
-        const int index = static_cast<int>(anim.time * kEnemyFps) % static_cast<int>(frames->size());
+        const int index = static_cast<int>(anim.time * kUnitFps) % static_cast<int>(frames->size());
         showFrame(anim.sprite, (*frames)[index], sideView && anim.facingLeft);
     }
 }
@@ -190,13 +161,13 @@ void GameView::updateDyingEnemies(double dt)
     for (auto it = m_dying.begin(); it != m_dying.end();) {
         it->time += dt;
         const std::vector<QPixmap>& frames = it->frames->death;
-        const double length = static_cast<double>(frames.size()) / kEnemyFps;
+        const double length = static_cast<double>(frames.size()) / kUnitFps;
         if (it->time > length + kDeathLinger) {
             delete it->sprite;
             it = m_dying.erase(it);
             continue;
         }
-        const int index = std::min(static_cast<int>(it->time * kEnemyFps), static_cast<int>(frames.size()) - 1);
+        const int index = std::min(static_cast<int>(it->time * kUnitFps), static_cast<int>(frames.size()) - 1);
         showFrame(it->sprite, frames[index], it->facingLeft);
         ++it;
     }

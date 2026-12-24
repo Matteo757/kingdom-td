@@ -66,8 +66,8 @@ private slots:
 
     void investmentIncludesEveryUpgrade() {
         Game game = makeGame(1000);
-        buildAtLevel(game, 0, TowerType::Archer, 3);
-        QCOMPARE(game.buildSlots()[0].tower->invested(), buildCost(TowerType::Archer) + upgradeCost(1) + upgradeCost(2));
+        buildAtLevel(game, 0, TowerType::Archer, 2);
+        QCOMPARE(game.buildSlots()[0].tower->invested(), buildCost(TowerType::Archer) + upgradeCost(1));
     }
 
     void failedBuildOrUpgradeAddsNoInvestment() {
@@ -81,9 +81,9 @@ private slots:
 
     void everyTowerHasItsOwnInvestment() {
         Game game = makeGame(2000);
-        buildAtLevel(game, 0, TowerType::Archer, 3);
+        buildAtLevel(game, 0, TowerType::Archer, 2);
         QVERIFY(game.buildTower(1, TowerType::Cannon));
-        QCOMPARE(game.buildSlots()[0].tower->invested(), 70 + 90 + 140);
+        QCOMPARE(game.buildSlots()[0].tower->invested(), 70 + 90);
         QCOMPARE(game.buildSlots()[1].tower->invested(), 120);
     }
 
@@ -100,7 +100,7 @@ private slots:
             {TowerType::Artillery, {90, 144, 228}},   // 150 /  240 /  380
         };
         for (const Row& row : table) {
-            for (int level = 1; level <= 3; ++level) {
+            for (int level = 1; level <= Tower::kMaxLevel; ++level) {
                 Game game = makeGame(5000);
                 buildAtLevel(game, 0, row.type, level);
                 const int before = game.player().gold();
@@ -124,7 +124,7 @@ private slots:
 
     void menuShowsExactlyWhatIsPaidOutAtEveryLevel() {
         for (const TowerType type : kBuildableTowers) {
-            for (int level = 1; level <= 3; ++level) {
+            for (int level = 1; level <= Tower::kMaxLevel; ++level) {
                 Game game = makeGame(5000);
                 buildAtLevel(game, 0, type, level);
 
@@ -148,8 +148,6 @@ private slots:
         QCOMPARE(slotMenuEntries(game, 0).back().price, 42);
         QVERIFY(game.upgradeTower(0));
         QCOMPARE(slotMenuEntries(game, 0).back().price, 96);
-        QVERIFY(game.upgradeTower(0));
-        QCOMPARE(slotMenuEntries(game, 0).back().price, 180);
     }
 
     void sellEntryIsOnlyShownForABuiltSlot() {

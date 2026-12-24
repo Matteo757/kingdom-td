@@ -28,9 +28,6 @@ namespace {
 
 constexpr double kSpriteWidth = 90.0;  // standaardbreedte van een toren in sceneruimte (groter = toren groter)
 constexpr double kSpriteDrop = 18.0;    // hoeveel px de onderkant van de toren onder het midden van de bouwplek ligt (groter = lager)
-constexpr int kSpriteSupersample = 2;   // sprite wordt 2x zo groot voorgeschaald voor een scherper beeld
-constexpr double kArcherDotRadius = 3.8;   // in sceneruimte
-constexpr double kMageDotRadius = 3.8;   // in sceneruimte, net als de boogschutters
 
 QString spriteName(TowerType type)
 {
@@ -101,12 +98,7 @@ void GameView::showTower(std::size_t index)
     view.body->setTransformationMode(Qt::SmoothTransformation);
     view.body->setPos(pos.x, pos.y);
     view.body->setZValue(2 + pos.y / 1000.0);  // torens lager op het scherm staan voor torens erboven
-    view.label = m_scene->addSimpleText("");
-    view.label->setBrush(Qt::white);
-    view.label->setPos(pos.x - 14, pos.y + kSpriteDrop);
-    view.label->setZValue(3);
     refreshSprite(index);
-    refreshLabel(index);
     if (tower.type() == TowerType::Barracks) {
         showFlag(index);
     }
@@ -128,54 +120,13 @@ void GameView::refreshSprite(std::size_t index)
     sprite = sprite.scaledToWidth(int(width * kSpriteSupersample), Qt::SmoothTransformation);
 
     // De onderkant van de sprite ligt kSpriteDrop px onder het midden van de bouwplek,
-    // zodat de grasvoet de hele zandcirkel van de kaart bedekt.
+    // zodat de grasvoet op dezelfde plek staat als de lege bouwplek.
     body->setPixmap(sprite);
     body->setScale(1.0 / kSpriteSupersample);
     body->setOffset(-sprite.width() / 2.0, kSpriteDrop * kSpriteSupersample - sprite.height());
     
-    if (tower.type() == TowerType::Archer) {
-        updateArchers(index);
-    }
-    if (tower.type() == TowerType::Mage) {
-        updateMage(index);
-    }
+    placeShooters(index);
 }
-
-void GameView::updateArchers(std::size_t index)
-{
-    SlotView& view = m_slotViews[index];
-    const std::span<const LaunchPoint> points = launchPoints(TowerType::Archer, m_game.buildSlots()[index].tower->level());
-
-    // Het torenitem is 1/kSpriteSupersample geschaald en staat op het midden van de bouwplek, dus een punt in
-    // scenepixels t.o.v. dat midden is hier kSpriteSupersample keer groter.
-    const double r = kArcherDotRadius * kSpriteSupersample;
-    for (std::size_t i = 0; i < points.size() && i < std::size(view.archers); ++i) {
-        if (view.archers[i] == nullptr) {
-            view.archers[i] = new QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r, view.body);
-            view.archers[i]->setBrush(QColor(70, 210, 75));
-            view.archers[i]->setPen(QPen(QColor(15, 60, 20), kSpriteSupersample));
-        }
-        view.archers[i]->setPos(points[i].x * kSpriteSupersample, points[i].y * kSpriteSupersample);
-    }
-}
-
-void GameView::updateMage(std::size_t index)
-{
-    SlotView& view = m_slotViews[index];
-    const std::span<const LaunchPoint> points = launchPoints(TowerType::Mage, m_game.buildSlots()[index].tower->level());
-    if (points.empty()) {
-        return;
-    }
-
-    if (view.mage == nullptr) {
-        const double r = kMageDotRadius * kSpriteSupersample;
-        view.mage = new QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r, view.body);
-        view.mage->setBrush(QColor(150, 60, 220));
-        view.mage->setPen(QPen(QColor(235, 220, 255), 1.2 * kSpriteSupersample));
-    }
-    view.mage->setPos(points[0].x * kSpriteSupersample, points[0].y * kSpriteSupersample);
-}
-
 
 void GameView::openMenu(std::size_t index, const QPoint& globalPos)
 {
@@ -184,13 +135,8 @@ void GameView::openMenu(std::size_t index, const QPoint& globalPos)
     m_openMenuSlot = index;
     m_openMenuActions.clear();
 
-    // Een toren die staat is nu geselecteerd (zijn bereik verschijnt, een eerdere selectie verdwijnt).
-    // Een lege bouwplek deselecteert; daar toont het menu het bereik van de toren die je zou bouwen.
-    if (m_game.buildSlots()[index].tower != nullptr) {
-        m_ranges.select(index);
-    } else {
-        m_ranges.clearSelection();
-    }
+    // Deze toren is nu geselecteerd: zijn bereik verschijnt en een eerdere selectie verdwijnt.
+    m_ranges.select(index);
     applyRangeDisplay();
 
     // De regels komen uit slotMenuEntries(): dezelfde functie die refreshOpenMenu() bij elke goudwijziging gebruikt.
@@ -199,15 +145,7 @@ void GameView::openMenu(std::size_t index, const QPoint& globalPos)
         action->setEnabled(entry.enabled);
         m_openMenuActions.push_back(action);
 
-        if (entry.action == MenuAction::Build) {
-            const TowerType type = entry.type;
-            connect(action, &QAction::triggered, this, [this, index, type]() { build(index, type); });
-            // Wijs je een toren in het menu aan, dan zie je meteen zijn bereik op deze bouwplek.
-            connect(action, &QAction::hovered, this, [this, index, type]() {
-                m_ranges.showPreview(index, type);
-                applyRangeDisplay();
-            });
-        } else if (entry.action == MenuAction::Upgrade) {
+        if (entry.action == MenuAction::Upgrade) {
             connect(action, &QAction::triggered, this, [this, index]() { upgrade(index); });
         } else if (entry.action == MenuAction::Sell) {
             connect(action, &QAction::triggered, this, [this, index]() { sell(index); });
@@ -221,10 +159,6 @@ void GameView::openMenu(std::size_t index, const QPoint& globalPos)
         connect(flagAction, &QAction::triggered, this, [this, index]() { beginFlagPlacement(index); });
     }
     menu.exec(globalPos);
-
-    // Het menu is dicht, gekozen of geannuleerd: het bouwvoorbeeld verdwijnt. Een net gebouwde toren blijft geselecteerd.
-    m_ranges.hidePreview();
-    applyRangeDisplay();
 
     m_openMenuActions.clear();
     m_openMenu.clear();
@@ -249,7 +183,6 @@ void GameView::upgrade(std::size_t index)
         return;
     }
     refreshSprite(index);
-    refreshLabel(index);
     applyRangeDisplay();   // een geselecteerde toren toont zijn bereik van het nieuwe level
     emit goldChanged(m_game.player().gold());
 }
@@ -264,7 +197,7 @@ void GameView::sell(std::size_t index)
     }
     clearTowerView(index);
     applyRangeDisplay();
-    updateUnits();   // de soldaten van een verkochte Barracks verdwijnen meteen, niet pas bij de volgende tick
+    removeSoldSoldiers();   // de soldaten van een verkochte Barracks verdwijnen meteen, niet pas bij de volgende tick
     emit goldChanged(m_game.player().gold());
 }
 
@@ -279,18 +212,14 @@ void GameView::clearTowerView(std::size_t index)
 
     // Vereiste 42: 42. dynamic memory removing (delete or kill children)
     // Bij het verkopen worden de tekeningen van de toren met delete verwijderd. delete view.body ruimt ook zijn kinderen op
-    // (de boogschutters of de mage) en delete view.flag.root ook de paal, de ring en het kruis. Die kinderen krijgen dus geen
+    // (de boogschutters of de magiër) en delete view.flag.root ook de paal, de ring en het kruis. Die kinderen krijgen dus geen
     // eigen delete, want dat zou dubbel zijn. Daarna gaan de pointers op nullptr, zodat niemand ze nog gebruikt.
     // Een item uit de scene halen = het verwijderen: QGraphicsItem haalt zichzelf en zijn kinderen uit de scene.
-    delete view.body;               // de twee boogschutters zijn kinderen van de body
+    delete view.body;               // de boogschutters en de magiër zijn kinderen van de body
     view.body = nullptr;
-    view.archers[0] = nullptr;
-    view.archers[1] = nullptr;
-    view.mage = nullptr;
+    view.shooters = {};
     delete view.range;
     view.range = nullptr;
-    delete view.label;
-    view.label = nullptr;
     delete view.flag.root;          // de ring en het rode kruis zijn kinderen van de vlag
     view.flag = FlagView{};
 

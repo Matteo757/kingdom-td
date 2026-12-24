@@ -40,10 +40,10 @@ struct ProjectileStyle {
 bool projectileStyle(TowerType type, ProjectileStyle& out)
 {
     switch (type) {
-    case TowerType::Archer:    out = {0, "Arrow",      0.17, 0.0};  return true;
+    case TowerType::Archer:    out = {0, "Arrow",      0.10, 0.0};  return true;
     case TowerType::Mage:      out = {1, "MageBall",   0.15, 65.0}; return true;
     case TowerType::Cannon:    out = {2, "Cannonball", 0.20, 57.0}; return true;
-    case TowerType::Artillery: out = {3, "Rocket",     0.17, 0.0};  return true;
+    case TowerType::Artillery: out = {3, "Rocket",     0.13, 0.0};  return true;
     case TowerType::Barracks:  return false;   // soldaten vechten zelf, er is geen kogel
     }
     return false;
@@ -91,51 +91,25 @@ void GameView::syncProjectiles()
                 item = m_scene->addEllipse(-4, -4, 8, 8, QPen(Qt::black, 1), QBrush(Qt::white));
             }
             item->setZValue(10);
-            it = m_projectileItems.emplace(projectile.id(), item).first;
+            it = m_projectileItems.emplace(projectile.id(), ProjectileView{item, projectile.source(), {}}).first;
+            if (projectile.source() == TowerType::Mage) {
+                it->second.offset = crystalOffset(projectile);
+            }
         }
-        it->second->setPos(projectile.position().x, projectile.position().y);
-        it->second->setRotation(projectile.angleDegrees());
+        // Een magiebol begint in het kristal; onderweg verdwijnt dat verschil, zodat hij precies op zijn doel landt.
+        it->second.item->setPos(QPointF(projectile.position().x, projectile.position().y)
+                                + it->second.offset * (1.0 - projectile.progress()));
+        it->second.item->setRotation(projectile.angleDegrees());
     }
 
     for (auto it = m_projectileItems.begin(); it != m_projectileItems.end();) {
         if (alive.count(it->first) == 0) {
-            delete it->second;
+            showHit(it->second.source, it->second.item->pos());   // een kogel verdwijnt alleen als hij landt
+            delete it->second.item;
             it = m_projectileItems.erase(it);
         } else {
             ++it;
         }
-    }
-}
-
-
-void GameView::showFireball(const QPointF& center)
-{
-    const double r = Fireball::kRadius;
-    QGraphicsEllipseItem* blast = m_scene->addEllipse(center.x() - r, center.y() - r, 2 * r, 2 * r,
-                                                      QPen(QColor(255, 160, 0), 3), QBrush(QColor(255, 80, 0, 110)));
-    blast->setZValue(15);
-    QTimer::singleShot(250, this, [blast]() { delete blast; });
-}
-
-
-void GameView::updateUnits()
-{
-    std::vector<Vec2> positions;
-    for (const auto& tower : m_game.towers()) {
-        const std::vector<Vec2> units = tower->unitPositions();
-        positions.insert(positions.end(), units.begin(), units.end());
-    }
-    while (m_unitItems.size() > positions.size()) {
-        delete m_unitItems.back();
-        m_unitItems.pop_back();
-    }
-    while (m_unitItems.size() < positions.size()) {
-        QGraphicsEllipseItem* item = m_scene->addEllipse(-6, -6, 12, 12, QPen(Qt::black), QBrush(QColor(230, 170, 40)));
-        item->setZValue(5);
-        m_unitItems.push_back(item);
-    }
-    for (std::size_t i = 0; i < positions.size(); ++i) {
-        m_unitItems[i]->setPos(positions[i].x, positions[i].y);
     }
 }
 

@@ -16,6 +16,7 @@ public:
 
     void update(T dt) { m_remaining = std::max<T>(0, m_remaining - dt); }
     bool ready() const { return m_remaining <= 0; }
+    T remaining() const { return m_remaining; }
     void reset() { m_remaining = m_interval; }
 
 private:

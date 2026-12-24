@@ -20,7 +20,8 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Actie | Besturing |
 |---|---|
 | Level kiezen | Klik op het startscherm op **Level 1** of **Level 3**. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
-| Toren bouwen of upgraden | Linkermuisknop op een bouwplek (het bordje) opent het menu |
+| Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
+| Toren upgraden of verkopen | Linkermuisknop op een toren opent zijn menu |
 | Vuurbal gooien | Rechtermuisknop op het pad (heeft een cooldown) |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Kies "Vlag plaatsen / verplaatsen" in het menu van de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
@@ -451,7 +452,13 @@ kingdom-td/
 │   ├── levels/             # level1.json, level3.json (route, bouwplekken, goud, levens)
 │   ├── maps/               # kaartafbeeldingen
 │   ├── models/             # 3D-zwaard van het startscherm (sword.obj, kleuren in sword.mtl)
-│   └── buildings/          # gebouwsprites
+│   ├── buildings/          # gebouwsprites
+│   ├── soldiers/           # sprites van de soldaten (lopen, aanvallen, sterven)
+│   ├── explosions/         # explosies bij de inslag van kogels en de vuurbal
+│   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
+│   ├── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
+│   ├── menu/               # kader en iconen van het bouwmenu
+│   └── places/             # sprite van een lege bouwplek
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
 
@@ -520,4 +527,4 @@ ctest --test-dir build --output-on-failure
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
-- Afbeeldingen (kaarten, gebouwen): `<vul hier de bron of maker in>`
+- Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu): `<vul hier de bron of maker in>`
