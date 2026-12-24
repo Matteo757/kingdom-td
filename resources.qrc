@@ -195,5 +195,12 @@
         <file>assets/archers/Archer-ShootUp03.png</file>
         <file>assets/archers/Archer-ShootUp04.png</file>
         <file>assets/archers/Archer-ShootUp05.png</file>
+        <file>assets/explosions/Explosion-Arrow01.png</file>
+        <file>assets/explosions/Explosion-Cannonball01.png</file>
+        <file>assets/explosions/Explosion-Mage01.png</file>
+        <file>assets/explosions/Explosion-Mage02.png</file>
+        <file>assets/explosions/Explosion-Rocket01.png</file>
+        <file>assets/explosions/Explosion-Rocket02.png</file>
+        <file>assets/explosions/Explosion-Rocket03.png</file>
     </qresource>
 </RCC>

@@ -110,4 +110,4 @@ std::uint8_t Tower::level() const { return m_level; }
 double Tower::timeUntilShot() const { return m_cooldown.remaining(); }
 std::size_t Tower::shotCount() const { return m_nextShooter; }
 
-}
+}

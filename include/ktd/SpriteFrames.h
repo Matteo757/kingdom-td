@@ -26,6 +26,10 @@ UnitFrames loadUnitFrames(const QString& base, double scale);
 // Maakt een sprite-item klaar voor beelden uit UnitFrames (die zijn groter ingeladen dan ze getoond worden).
 void prepareSprite(QGraphicsPixmapItem* sprite);
 
+// Legt een zachte schaduw onder de voeten. Maten in pixels van het ingeladen beeld; 'lift' = hoe ver de voeten boven de
+// onderkant van het beeld staan.
+void addShadow(QGraphicsPixmapItem* sprite, double width, double lift = 0.0);
+
 // Zet een beeld in het sprite-item. De onderkant (midden) staat op de positie van het item; 'mirror' spiegelt het beeld
 // om die positie.
 void showFrame(QGraphicsPixmapItem* sprite, const QPixmap& frame, bool mirror);

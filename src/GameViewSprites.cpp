@@ -1,5 +1,8 @@
 #include "ktd/SpriteFrames.h"
 
+#include <QGraphicsEllipseItem>
+#include <QPen>
+#include <QRadialGradient>
 #include <QTransform>
 
 namespace ktd {
@@ -34,6 +37,23 @@ void prepareSprite(QGraphicsPixmapItem* sprite)
 {
     sprite->setTransformationMode(Qt::SmoothTransformation);
     sprite->setScale(1.0 / kSpriteSupersample);
+}
+
+
+void addShadow(QGraphicsPixmapItem* sprite, double width, double lift)
+{
+    // Een cirkel die platgedrukt wordt, zodat het verloop ook ovaal is. Als kind verdwijnt de schaduw samen met de sprite.
+    const double r = width / 2.0;
+    QRadialGradient gradient(0, 0, r);
+    gradient.setColorAt(0.0, QColor(0, 0, 0, 130));
+    gradient.setColorAt(0.6, QColor(0, 0, 0, 90));
+    gradient.setColorAt(1.0, QColor(0, 0, 0, 0));
+    auto* shadow = new QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r, sprite);
+    shadow->setPen(Qt::NoPen);
+    shadow->setBrush(gradient);
+    shadow->setTransform(QTransform::fromScale(1.0, 0.4));
+    shadow->setPos(0, -lift);
+    shadow->setFlag(QGraphicsItem::ItemStacksBehindParent);
 }
 
 

@@ -26,15 +26,16 @@ namespace ktd {
 
 namespace {
 
+constexpr double kShadowWidth = 0.6;       // breedte van de schaduw, als deel van de hoogte van de vijand
 constexpr double kEnemyLookAhead = 6.0;    // px verderop op de route, om de looprichting te bepalen
 
 // Schaal per vijand t.o.v. de frames (die zijn ca. 110 px hoog): 0.40 geeft ca. 44 px op het scherm.
 double enemyScale(EnemyType type)
 {
     switch (type) {
-    case EnemyType::Orc:      return 0.12;   // aanpassen na de eerste test
+    case EnemyType::Orc:      return 0.15;    // ca. 53 px: duidelijk de grootste vijand
     case EnemyType::Skeleton: return 0.25;
-    case EnemyType::Goblin:   return 0.085;   // de goblin-frames zijn ca. 320 px hoog (de skeleton-frames ca. 110 px)
+    case EnemyType::Goblin:   return 0.068;   // ca. 22 px: de kleinste, kleiner dan een soldaat (28 px)
     case EnemyType::DarkMage: return 0.10;   // de darkmage-frames zijn ca. 110 px hoog
     default:                  return 0.25;
     }
@@ -65,6 +66,7 @@ void GameView::addEnemyItem(const SpawnEvent& event)
     if (frames != m_enemyFrames.end()) {
         auto* sprite = m_scene->addPixmap(frames->second.walkRight.front());
         prepareSprite(sprite);
+        addShadow(sprite, kShadowWidth * frames->second.walkRight.front().height());
         sprite->setZValue(4);
         sprite->setPos(start.x, start.y);
         showFrame(sprite, frames->second.walkRight.front(), false);

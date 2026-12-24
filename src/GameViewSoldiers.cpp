@@ -11,6 +11,8 @@ namespace ktd {
 namespace {
 
 constexpr double kSoldierScale = 0.14;       // de frames zijn ca. 200 px hoog; op het scherm wordt dat ca. 28 px
+constexpr double kShadowWidth = 0.6;         // breedte van de schaduw, als deel van de hoogte van het frame
+constexpr double kFootMargin = 0.1;          // de voeten staan zo ver boven de onderkant van het frame
 constexpr double kLookDistance = 6.0;        // px verderop op de route, om de kijkrichting te bepalen
 constexpr int kFramesPerBlow = 8;            // één slag per seconde (kUnitFps): na de 5 beelden houdt hij zijn zwaard even klaar
 
@@ -45,6 +47,8 @@ void GameView::updateSoldiers(double dt)
             if (anim.sprite == nullptr) {
                 anim.sprite = m_scene->addPixmap(m_soldierFrames.walkRight.front());
                 prepareSprite(anim.sprite);
+                const double height = m_soldierFrames.walkRight.front().height();
+                addShadow(anim.sprite, kShadowWidth * height, kFootMargin * height);
                 anim.distance = soldier.distance();
             }
             if (soldier.alive()) {

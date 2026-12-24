@@ -118,6 +118,20 @@ private:
         bool dying = false;
     };
 
+    struct ProjectileView {
+        QGraphicsItem* item = nullptr;
+        TowerType source = TowerType::Archer;   // bepaalt welke inslag we tonen
+    };
+
+    // Een explosie die groeit, haar beelden afspeelt en vervaagt.
+    struct Effect {
+        QGraphicsPixmapItem* sprite = nullptr;
+        const std::vector<QPixmap>* frames = nullptr;
+        double time = 0.0;
+        double duration = 0.0;
+        double scale = 1.0;
+    };
+
     struct DyingEnemy {
         QGraphicsPixmapItem* sprite = nullptr;
         const UnitFrames* frames = nullptr;
@@ -152,7 +166,12 @@ private:
     void removeSoldSoldiers();
     void showLivingSoldier(SoldierAnim& anim, const Soldier& soldier, const Vec2& position, double dt);
     void showDyingSoldier(SoldierAnim& anim, double dt);
+    void loadEffectSprites();
+    void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
     void showFireball(const QPointF& center);
+    void addEffect(TowerType look, const QPointF& center, double width, double duration);
+    void updateEffects(double dt);
+    void drawEffect(const Effect& effect);
     void createWaveButton();
     void createPauseButton();
     void updateWaveButton();
@@ -189,6 +208,8 @@ private:
     std::unordered_map<const Enemy*, EnemyAnim> m_enemyAnims;
     std::vector<DyingEnemy> m_dying;
     std::vector<SlotView> m_slotViews;
+    std::unordered_map<TowerType, std::vector<QPixmap>> m_hitFrames;
+    std::vector<Effect> m_effects;
     ArcherFrames m_archerFrames;
     bool m_archerFramesReady = false;
     UnitFrames m_soldierFrames;
@@ -201,7 +222,7 @@ private:
     // Een unordered_map koppelt het id van een kogel aan zijn sprite. syncProjectiles() zoekt elke tick voor elke kogel de
     // juiste sprite op; dat gaat hier rechtstreeks via het id, terwijl je in een vector telkens alles moet doorlopen. Kogels
     // landen in willekeurige volgorde, dus een index in een lijst zou bovendien steeds verschuiven.
-    std::unordered_map<std::uint64_t, QGraphicsItem*> m_projectileItems;
+    std::unordered_map<std::uint64_t, ProjectileView> m_projectileItems;
     std::array<std::array<QPixmap, 3>, 4> m_projectileSprites;   // [soort][stage - 1]
 
     // Start Wave / Next Wave-knop bij het begin van het pad (een item in de scene, geen widget, zodat hij mee schaalt).
