@@ -179,6 +179,11 @@ bool Game::fireballReady() const
     return m_fireball->ready();
 }
 
+double Game::fireballCharge() const
+{
+    return m_fireball->charge();
+}
+
 bool Game::canStartNextWave() const
 {
     return !isGameOver() && m_waves.canStartNextWave();

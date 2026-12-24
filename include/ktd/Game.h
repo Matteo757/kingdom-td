@@ -92,6 +92,7 @@ public:
     bool sellTower(std::size_t slot);
     bool castFireball(const Vec2& target);
     bool fireballReady() const;
+    double fireballCharge() const;   // hoe ver de vuurbal herladen is: 0 tot 1
     // Handmatig een wave starten (Start Wave / Next Wave-knop). Geeft het bonusgoud terug, dat meteen
     // aan de speler wordt bijgeschreven. Er worden geen vijanden van eerdere waves verwijderd.
     bool canStartNextWave() const;

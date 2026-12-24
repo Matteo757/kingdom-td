@@ -42,6 +42,11 @@ double Farmers::cooldownRemaining() const
     return m_cooldown.remaining();
 }
 
+double Farmers::charge() const
+{
+    return active() ? 0.0 : m_cooldown.progress();
+}
+
 bool Farmers::place(const Vec2& point)
 {
     if (!ready()) {

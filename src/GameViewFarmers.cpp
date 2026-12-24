@@ -1,10 +1,6 @@
 #include "ktd/GameView.h"
 
-#include <QBrush>
 #include <QDebug>
-#include <QPainterPath>
-#include <QPen>
-#include <QPixmap>
 #include <algorithm>
 #include "ktd/Farmers.h"
 
@@ -15,17 +11,6 @@ namespace {
 constexpr double kFarmerScale = 0.13;       // iets kleiner dan een soldaat (0.14)
 constexpr double kFadeTime = 1.0;           // de laatste seconde vervagen de boeren
 constexpr int kDoubleClickTime = 300;       // zo lang (ms) wacht de vuurbal op een mogelijke tweede klik
-
-// Het ronde icoon links van de pauzeknop.
-constexpr double kIconSize = 42.0;
-constexpr double kIconRight = 74.0;         // van de rechterrand van de kaart tot de rechterkant van het icoon
-constexpr double kIconTop = 11.0;
-constexpr double kPortraitHeight = 30.0;
-constexpr double kRingWidth = 3.5;
-constexpr double kWaitingOpacity = 0.35;    // de boer is vaag zolang hij niet klaarstaat
-const QColor kReadyColor(255, 205, 70);     // volle ring: klaar
-const QColor kActiveColor(90, 200, 80);     // loopt leeg zolang ze op de weg staan
-const QColor kWaitingColor(170, 160, 145);  // loopt vol tijdens het wachten
 
 } // namespace
 
@@ -68,50 +53,6 @@ void GameView::updateFarmers(double dt)
 }
 
 
-void GameView::createFarmerIcon()
-{
-    const double radius = kIconSize / 2;
-    m_farmerIcon = m_scene->addEllipse(-radius, -radius, kIconSize, kIconSize, QPen(QColor(60, 45, 35), 2), QBrush(QColor(74, 46, 28)));
-    m_farmerIcon->setPos(m_scene->width() - kIconRight - radius, kIconTop + radius);
-    m_farmerIcon->setZValue(30);
-    m_farmerIcon->setToolTip("Boeren: dubbel rechtsklikken op de weg");
-
-    const QPixmap picture(":/assets/farmers/Farmer-Icon.png");
-    if (picture.isNull()) {
-        qWarning() << "Icoon van de boeren niet gevonden";
-    }
-    m_farmerPortrait = new QGraphicsPixmapItem(picture, m_farmerIcon);
-    m_farmerPortrait->setTransformationMode(Qt::SmoothTransformation);
-    m_farmerPortrait->setOffset(-picture.width() / 2.0, -picture.height() / 2.0);
-    m_farmerPortrait->setScale(kPortraitHeight / std::max(picture.height(), 1));
-    m_farmerRing = new QGraphicsPathItem(m_farmerIcon);
-    updateFarmerIcon();
-}
-
-
-void GameView::updateFarmerIcon()
-{
-    const Farmers& farmers = m_game.farmers();
-    double filled = 1.0;
-    QColor color = kReadyColor;
-    if (farmers.active()) {
-        filled = farmers.timeLeft() / Farmers::kActiveTime;
-        color = kActiveColor;
-    } else if (!farmers.ready()) {
-        filled = 1.0 - farmers.cooldownRemaining() / Farmers::kCooldown;
-        color = kWaitingColor;
-    }
-    const double radius = (kIconSize - kRingWidth) / 2 - 1.0;
-    const QRectF circle(-radius, -radius, 2 * radius, 2 * radius);
-    QPainterPath ring;
-    ring.arcMoveTo(circle, 90.0);
-    ring.arcTo(circle, 90.0, -360.0 * filled);   // vanaf bovenaan, met de klok mee
-    m_farmerRing->setPath(ring);
-    m_farmerRing->setPen(QPen(color, kRingWidth, Qt::SolidLine, Qt::FlatCap));
-    m_farmerPortrait->setOpacity(farmers.ready() ? 1.0 : kWaitingOpacity);
-}
-
-
 void GameView::rightClick(const QPointF& scenePos)
 {
     m_farmerClick = m_game.canPlaceFarmers({scenePos.x(), scenePos.y()});
@@ -124,11 +65,13 @@ void GameView::rightClick(const QPointF& scenePos)
 }
 
 
-void GameView::castFireball(const QPointF& scenePos)
+bool GameView::castFireball(const QPointF& scenePos)
 {
-    if (m_timer.isActive() && m_game.castFireball({scenePos.x(), scenePos.y()})) {
-        showFireball(scenePos);
+    if (!m_timer.isActive() || !m_game.castFireball({scenePos.x(), scenePos.y()})) {
+        return false;
     }
+    showFireball(scenePos);
+    return true;
 }
 
 } // namespace ktd

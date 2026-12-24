@@ -31,6 +31,7 @@ public:
     bool active() const;     // staan er nu boeren op de weg?
     double timeLeft() const;           // hoe lang ze nog blijven (0 als er geen staan)
     double cooldownRemaining() const;  // hoe lang nog tot ze klaarstaan (0 als ze klaar zijn of nog op de weg staan)
+    double charge() const;             // hoe ver de wachttijd gevorderd is: 0 (ze staan nog op de weg) tot 1 (klaar)
 
     // Zet twee nieuwe boeren op het punt van de weg dat het dichtst bij point ligt. False als ze nog niet klaar zijn.
     bool place(const Vec2& point);

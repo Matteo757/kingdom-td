@@ -70,12 +70,12 @@ GameView::GameView(Game game, int level, QWidget* parent)
     loadEffectSprites();
     createWaveButton();
     createPauseButton();
-    createFarmerIcon();
     createPlacementRange();
     createBuildMenu();
     createFlagGhost();
     createHud();
     updateHud();
+    createSpellBar();
     setMouseTracking(true);              // de vlag moet meebewegen zonder dat er een knop ingedrukt is
     viewport()->setMouseTracking(true);
 
@@ -129,6 +129,23 @@ void GameView::mousePressEvent(QMouseEvent* event)
     }
     if (m_game.isPaused()) {
         return;   // het pauzemenu staat open: eerst hervatten, dan pas weer bouwen of vuurballen gooien
+    }
+
+    // De balk vangt elke klik op, zodat er nooit iets op de kaart eronder gebeurt.
+    if (m_spellBar->contains(m_spellBar->mapFromScene(scenePos))) {
+        if (event->button() == Qt::LeftButton) {
+            clickSpellBar(scenePos);
+        }
+        return;
+    }
+    // Er is een spreuk gekozen: links gebruikt hem, rechts annuleert. Een bouwplek of toren gaat dan niet open.
+    if (m_armedSpell.has_value()) {
+        if (event->button() == Qt::LeftButton) {
+            useArmedSpell(scenePos);
+        } else if (event->button() == Qt::RightButton) {
+            disarmSpell();
+        }
+        return;
     }
 
     // Tijdens het plaatsen van een vlag: links plaatst, rechts annuleert, al het andere wordt genegeerd.
@@ -202,6 +219,9 @@ void GameView::mouseMoveEvent(QMouseEvent* event)
     if (m_flagSlot.has_value()) {
         updateFlagGhost(mapToScene(event->position().toPoint()));
     }
+    if (m_armedSpell.has_value()) {
+        updateSpellAim(mapToScene(event->position().toPoint()));
+    }
     if (m_buildSlot.has_value()) {
         hoverBuildMenu(mapToScene(event->position().toPoint()));
     }
@@ -217,6 +237,10 @@ void GameView::keyPressEvent(QKeyEvent* event)
     }
     if (event->key() == Qt::Key_Escape && m_buildSlot.has_value()) {
         closeBuildMenu();
+        return;
+    }
+    if (event->key() == Qt::Key_Escape && m_armedSpell.has_value()) {
+        disarmSpell();
         return;
     }
     if (event->key() == Qt::Key_Escape && m_flagSlot.has_value()) {
@@ -250,6 +274,7 @@ void GameView::togglePause()
     m_game.setPaused(!m_game.isPaused());
     if (m_game.isPaused()) {
         endFlagPlacement();
+        disarmSpell();
         closeBuildMenu();
         m_fireballDelay.stop();
         m_farmerClick = false;
@@ -435,13 +460,14 @@ void GameView::tick()
     syncProjectiles();
     updateEffects(dt);
     updateWaveButton();
-    updateFarmerIcon();
+    updateSpellBar();
     updateHud();
 
     if (m_game.isGameOver()) {
         m_timer.stop();
         m_pauseButton->setVisible(false);
         endFlagPlacement();
+        disarmSpell();
         closeBuildMenu();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();   // na het einde van het spel mag er niet meer gebouwd worden
@@ -451,6 +477,7 @@ void GameView::tick()
         m_timer.stop();
         m_pauseButton->setVisible(false);
         endFlagPlacement();
+        disarmSpell();
         closeBuildMenu();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();

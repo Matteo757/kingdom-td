@@ -187,7 +187,6 @@
         <file>assets/farmers/Farmer-DeathRight04.png</file>
         <file>assets/farmers/Farmer-DeathRight05.png</file>
         <file>assets/farmers/Farmer-DeathRight06.png</file>
-        <file>assets/farmers/Farmer-Icon.png</file>
         <file>assets/farmers/Farmer-WalkDown01.png</file>
         <file>assets/farmers/Farmer-WalkDown02.png</file>
         <file>assets/farmers/Farmer-WalkDown03.png</file>
@@ -257,6 +256,9 @@
         <file>assets/hud/Hud-Pause.png</file>
         <file>assets/hud/Hud-Skull.png</file>
         <file>assets/hud/Hud-Wave.png</file>
+        <file>assets/hud/Hud-SpellFarmers.png</file>
+        <file>assets/hud/Hud-SpellFireball.png</file>
+        <file>assets/hud/Hud-Spells.png</file>
         <file>assets/explosions/Explosion-Arrow01.png</file>
         <file>assets/explosions/Explosion-Cannonball01.png</file>
         <file>assets/explosions/Explosion-Mage01.png</file>

@@ -115,6 +115,15 @@ private:
         QGraphicsSimpleTextItem* price = nullptr;
     };
 
+    // Wat er in de spreukenbalk zit, van links naar rechts.
+    enum class Spells { Fireball, Farmers };
+
+    struct SpellButton {
+        QRectF slot;                              // in de coördinaten van de balk
+        QGraphicsPathItem* shade = nullptr;       // het donkere deel: hoeveel er nog herladen moet worden
+        QGraphicsRectItem* glow = nullptr;        // licht op als deze spreuk gekozen is
+    };
+
     struct EnemyAnim {
         QGraphicsPixmapItem* sprite = nullptr;
         const UnitFrames* frames = nullptr;
@@ -198,10 +207,18 @@ private:
     // --- Boeren (dubbel rechtsklikken op de weg) en de vuurbal (één keer rechtsklikken) ---
     void loadFarmerSprites();
     void updateFarmers(double dt);
-    void createFarmerIcon();
-    void updateFarmerIcon();
     void rightClick(const QPointF& scenePos);
-    void castFireball(const QPointF& scenePos);
+    bool castFireball(const QPointF& scenePos);
+
+    // --- Spreukenbalk linksonder: een vakje kiezen, daarna op de kaart klikken ---
+    void createSpellBar();
+    void updateSpellBar();
+    bool spellReady(Spells spell) const;
+    void clickSpellBar(const QPointF& scenePos);
+    void armSpell(Spells spell);                    // de volgende klik op de kaart gebruikt deze spreuk
+    void disarmSpell();
+    void updateSpellAim(const QPointF& scenePos);   // de cirkel onder de muis toont waar de spreuk komt
+    void useArmedSpell(const QPointF& scenePos);
 
     void loadEffectSprites();
     void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
@@ -258,9 +275,11 @@ private:
     UnitFrames m_farmerFrames;
     bool m_farmerFramesReady = false;
     std::array<SoldierAnim, Farmers::kCount> m_farmerAnims;
-    QGraphicsEllipseItem* m_farmerIcon = nullptr;       // naast de pauzeknop: staan de boeren klaar?
-    QGraphicsPixmapItem* m_farmerPortrait = nullptr;
-    QGraphicsPathItem* m_farmerRing = nullptr;
+
+    QGraphicsRectItem* m_spellBar = nullptr;
+    std::array<SpellButton, 2> m_spellButtons;          // in de volgorde van Spells
+    std::optional<Spells> m_armedSpell;                 // de gekozen spreuk, tot de volgende klik op de kaart
+    QGraphicsEllipseItem* m_spellAim = nullptr;
 
     // Een rechtsklik op de weg kan het begin van een dubbelklik zijn. Daarom wacht de vuurbal dan heel even.
     QTimer m_fireballDelay;

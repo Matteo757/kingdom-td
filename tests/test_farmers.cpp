@@ -103,9 +103,11 @@ private slots:
         Game game = makeGame();
         QVERIFY(game.placeFarmers(kPlace));
         QVERIFY(!game.placeFarmers(kPlace));        // er staan er al twee
+        QCOMPARE(game.farmers().charge(), 0.0);
         run(game, Farmers::kActiveTime + 0.5);
         run(game, Farmers::kCooldown - 1.0);
         QVERIFY(!game.placeFarmers(kPlace));
+        QVERIFY(game.farmers().charge() > 0.8 && game.farmers().charge() < 1.0);
         run(game, 1.0);
         QVERIFY(game.placeFarmers(kPlace));
     }
