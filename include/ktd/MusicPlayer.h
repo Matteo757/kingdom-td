@@ -13,6 +13,8 @@ public:
     explicit MusicPlayer(QObject* parent = nullptr);
 
     void playFolder(const QString& folder);
+    void setMuted(bool muted);   // de muziek loopt onhoorbaar door, dus ze gaat daarna gewoon verder
+    bool isMuted() const;
 
 private:
     QMediaPlayer m_player;

@@ -33,4 +33,14 @@ void MusicPlayer::playFolder(const QString& folder)
     m_player.play();
 }
 
+void MusicPlayer::setMuted(bool muted)
+{
+    m_output.setMuted(muted);
+}
+
+bool MusicPlayer::isMuted() const
+{
+    return m_output.isMuted();
+}
+
 }

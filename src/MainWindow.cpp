@@ -152,7 +152,21 @@ void MainWindow::showPauseMenu(GameView* view)
 
     connect(addButton(content, "Hervatten", 14, true), &QPushButton::clicked, view, &GameView::togglePause);
     connect(addButton(content, "Opnieuw beginnen", 12, false), &QPushButton::clicked, this, &MainWindow::startGame);
+    addSoundButton(content);
     connect(addButton(content, "Verlaten", 12, false), &QPushButton::clicked, this, &MainWindow::showStartScreen);
+}
+
+void MainWindow::addSoundButton(QVBoxLayout* content)
+{
+    QPushButton* button = addButton(content, "", 12, false);
+    const auto showState = [this, button]() {
+        button->setText(m_music.isMuted() ? "Geluid: uit" : "Geluid: aan");
+    };
+    showState();
+    connect(button, &QPushButton::clicked, this, [this, showState]() {
+        m_music.setMuted(!m_music.isMuted());
+        showState();
+    });
 }
 
 void MainWindow::showEndScreen(const QString& title, const QString& message)

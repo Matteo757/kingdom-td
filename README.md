@@ -28,7 +28,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Kies "Vlag plaatsen / verplaatsen" in het menu van de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
 | Route tonen of verbergen | Toets `P` (handig om de waypoints te controleren) |
-| Pauzeren of hervatten | Klik op de pauzeknop rechtsboven of druk op `Spatie`. Alles staat stil, ook de wavetimer, en een menu toont **Hervatten**, **Opnieuw beginnen** (zelfde level vanaf het begin) en **Verlaten** (terug naar het startscherm). `Esc` hervat ook |
+| Pauzeren of hervatten | Klik op de pauzeknop rechtsboven of druk op `Spatie`. Alles staat stil, ook de wavetimer, en een menu toont **Hervatten**, **Opnieuw beginnen** (zelfde level vanaf het begin), **Geluid: aan/uit** (blijft zo tot je het programma sluit) en **Verlaten** (terug naar het startscherm). `Esc` hervat ook |
 
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
@@ -400,6 +400,8 @@ classDiagram
         -QMediaPlayer m_player
         -QAudioOutput m_output
         +playFolder(QString folder)
+        +setMuted(bool)
+        +isMuted() bool
     }
     class StartScreen {
         +levelChosen(int number)

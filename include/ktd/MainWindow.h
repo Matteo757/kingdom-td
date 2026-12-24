@@ -40,6 +40,7 @@ private slots:
 private:
     QVBoxLayout* openPanel(const QString& title);   // donker paneel met een titel, midden op het speelveld
     void showPauseMenu(GameView* view);
+    void addSoundButton(QVBoxLayout* content);   // zet het geluid aan of uit; blijft zo bij een nieuw spel of level
     void showEndScreen(const QString& title, const QString& message);
     void fitWindowToMap();
 
