@@ -176,5 +176,24 @@
         <file>assets/soldiers/Soldier-DeathRight04.png</file>
         <file>assets/soldiers/Soldier-DeathRight05.png</file>
         <file>assets/soldiers/Soldier-DeathRight06.png</file>
+        <file>assets/archers/Archer-IdleRight01.png</file>
+        <file>assets/archers/Archer-IdleRight02.png</file>
+        <file>assets/archers/Archer-IdleRight03.png</file>
+        <file>assets/archers/Archer-IdleRight04.png</file>
+        <file>assets/archers/Archer-ShootRight01.png</file>
+        <file>assets/archers/Archer-ShootRight02.png</file>
+        <file>assets/archers/Archer-ShootRight03.png</file>
+        <file>assets/archers/Archer-ShootRight04.png</file>
+        <file>assets/archers/Archer-ShootRight05.png</file>
+        <file>assets/archers/Archer-ShootDown01.png</file>
+        <file>assets/archers/Archer-ShootDown02.png</file>
+        <file>assets/archers/Archer-ShootDown03.png</file>
+        <file>assets/archers/Archer-ShootDown04.png</file>
+        <file>assets/archers/Archer-ShootDown05.png</file>
+        <file>assets/archers/Archer-ShootUp01.png</file>
+        <file>assets/archers/Archer-ShootUp02.png</file>
+        <file>assets/archers/Archer-ShootUp03.png</file>
+        <file>assets/archers/Archer-ShootUp04.png</file>
+        <file>assets/archers/Archer-ShootUp05.png</file>
     </qresource>
 </RCC>

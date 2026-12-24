@@ -75,12 +75,28 @@ private:
         QGraphicsPathItem* cross = nullptr;
     };
 
+    // Een boogschutter op een Archer Tower: spannen (tot vlak voor zijn schot), schieten en daarna weer rusten.
+    struct ArcherView {
+        enum class State { Resting, Drawing, Releasing };
+        enum class Aim { Side, Down, Up };
+        QGraphicsPixmapItem* sprite = nullptr;
+        State state = State::Resting;
+        Aim aim = Aim::Side;
+        double time = 0.0;
+        bool facingLeft = false;
+    };
+
+    struct ArcherFrames {
+        std::vector<QPixmap> idle, shootSide, shootDown, shootUp;
+    };
+
     struct SlotView {
         FlagView flag;   // alleen bij een Barracks
         QGraphicsEllipseItem* marker = nullptr;
         QGraphicsEllipseItem* range = nullptr;
         QGraphicsPixmapItem* body = nullptr;
-        QGraphicsEllipseItem* archers[2] = {nullptr, nullptr};   // de twee groene boogschutters op een Archer Tower
+        std::array<ArcherView, 2> archers;                       // de twee boogschutters op een Archer Tower
+        std::size_t shotsSeen = 0;                               // Tower::shotCount() bij de vorige tick
         QGraphicsEllipseItem* mage = nullptr;                    // het paarse magiërtje op een Mage Tower
         QGraphicsSimpleTextItem* label = nullptr;
     };
@@ -116,7 +132,11 @@ private:
     void showTower(std::size_t index);
     void refreshLabel(std::size_t index);
     void refreshSprite(std::size_t index);
-    void updateArchers(std::size_t index);
+    void loadArcherSprites();
+    void placeArchers(std::size_t index);
+    void updateArchers(double dt);
+    void aimArcher(ArcherView& archer, const Tower& tower, const Enemy& target);
+    void showArcher(ArcherView& archer);
     void updateMage(std::size_t index);   
     void openMenu(std::size_t index, const QPoint& globalPos);
     void build(std::size_t index, TowerType type);
@@ -169,6 +189,8 @@ private:
     std::unordered_map<const Enemy*, EnemyAnim> m_enemyAnims;
     std::vector<DyingEnemy> m_dying;
     std::vector<SlotView> m_slotViews;
+    ArcherFrames m_archerFrames;
+    bool m_archerFramesReady = false;
     UnitFrames m_soldierFrames;
     bool m_soldierFramesReady = false;
     std::unordered_map<const Soldier*, SoldierAnim> m_soldierAnims;   // van alle barracks samen

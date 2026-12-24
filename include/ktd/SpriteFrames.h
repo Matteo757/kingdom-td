@@ -8,6 +8,7 @@
 
 namespace ktd {
 
+constexpr int kSpriteSupersample = 2;     // sprite wordt 2x zo groot voorgeschaald voor een scherper beeld
 constexpr double kUnitFps = 8.0;          // beelden per seconde van vijanden en soldaten
 constexpr double kDeathLinger = 0.4;      // seconden dat het laatste beeld van de doodsanimatie blijft liggen
 
@@ -15,6 +16,9 @@ constexpr double kDeathLinger = 0.4;      // seconden dat het laatste beeld van 
 struct UnitFrames {
     std::vector<QPixmap> walkRight, walkDown, walkUp, attack, death;
 };
+
+// Laadt <base>01.png, <base>02.png, ... tot het eerste ontbrekende nummer, vooraf geschaald voor een scherp beeld.
+std::vector<QPixmap> loadFrames(const QString& base, double scale);
 
 // Laadt <base>WalkRight01.png, <base>WalkDown01.png, ... <base>DeathRight01.png, ... uit de resources.
 UnitFrames loadUnitFrames(const QString& base, double scale);

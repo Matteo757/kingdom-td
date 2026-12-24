@@ -59,6 +59,11 @@ public:
     DamageType damageType() const;
     std::uint8_t level() const;
 
+    // Voor de animatie van de schutters: hoelang het nog duurt voor de toren weer mag schieten (0 = klaar) en het
+    // hoeveelste schot dat wordt. Schot n komt van lanceerpunt n % aantal punten.
+    double timeUntilShot() const;
+    std::size_t shotCount() const;
+
     // Totaal goud dat in deze ene toren gestoken is: de bouwprijs plus de werkelijk betaalde prijs van elke
     // upgrade. Game schrijft die bedragen bij; de verkoopprijs wordt hieruit berekend (niet uit het level).
     int invested() const;

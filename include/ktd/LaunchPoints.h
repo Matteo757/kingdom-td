@@ -17,14 +17,14 @@ struct LaunchPoint {
 };
 
 // ---- Archer Tower: de twee boogschutters ----
-// Dit is dé plek om de startpositie van de pijlen aan te passen. Eén rij per toren-level (1, 2, 3), per rij twee
-// schutters. De pijlen beginnen precies hier, en de groene stippen op de toren worden hier ook getekend,
-// dus stip en pijl staan altijd op dezelfde plek. De schutters schieten om de beurt: eerst de eerste, dan de
-// tweede, dan weer de eerste enzovoort.
+// Dit is dé plek om de boogschutters te verplaatsen. Eén rij per toren-level (1, 2, 3), per rij twee schutters. De
+// pijlen beginnen precies hier; de GUI zet de voeten van de schutter kArcherBowHeight lager, zodat de pijl altijd uit
+// zijn boog komt. De schutters schieten om de beurt: eerst de eerste, dan de tweede, dan weer de eerste enzovoort.
+inline constexpr double kArcherBowHeight = 15.5;
 inline constexpr std::array<std::array<LaunchPoint, 2>, 3> kArcherLaunchPoints = {{
-    {{{-6.5, -41.3}, {6.5, -41.3}}},    // level 1
-    {{{-1.4, -47.5}, {7.9, -47.5}}},    // level 2 (kokers en planken links en rechts van de opening)
-    {{{0.7, -62.2}, {11.5, -62.2}}},    // level 3 (de vlaggenstok staat tussen de twee)
+    {{{-8.0, -50.5}, {8.0, -50.5}}},    // level 1
+    {{{-7.3, -50.8}, {8.7, -50.8}}},    // level 2
+    {{{-8.0, -56.8}, {8.0, -56.8}}},    // level 3
 }};
 
 // ---- Mage Tower: het magiërtje ----

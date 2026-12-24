@@ -4,11 +4,6 @@
 
 namespace ktd {
 
-namespace {
-
-constexpr int kSpriteSupersample = 2;   // sprite wordt 2x zo groot voorgeschaald voor een scherper beeld
-
-// Laadt Naam01.png, Naam02.png, ... tot het eerste ontbrekende nummer, vooraf geschaald voor een scherp beeld.
 std::vector<QPixmap> loadFrames(const QString& base, double scale)
 {
     std::vector<QPixmap> frames;
@@ -21,8 +16,6 @@ std::vector<QPixmap> loadFrames(const QString& base, double scale)
     }
     return frames;
 }
-
-} // namespace
 
 
 UnitFrames loadUnitFrames(const QString& base, double scale)

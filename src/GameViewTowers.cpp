@@ -28,9 +28,7 @@ namespace {
 
 constexpr double kSpriteWidth = 90.0;  // standaardbreedte van een toren in sceneruimte (groter = toren groter)
 constexpr double kSpriteDrop = 18.0;    // hoeveel px de onderkant van de toren onder het midden van de bouwplek ligt (groter = lager)
-constexpr int kSpriteSupersample = 2;   // sprite wordt 2x zo groot voorgeschaald voor een scherper beeld
-constexpr double kArcherDotRadius = 3.8;   // in sceneruimte
-constexpr double kMageDotRadius = 3.8;   // in sceneruimte, net als de boogschutters
+constexpr double kMageDotRadius = 3.8;   // in sceneruimte
 
 QString spriteName(TowerType type)
 {
@@ -134,28 +132,10 @@ void GameView::refreshSprite(std::size_t index)
     body->setOffset(-sprite.width() / 2.0, kSpriteDrop * kSpriteSupersample - sprite.height());
     
     if (tower.type() == TowerType::Archer) {
-        updateArchers(index);
+        placeArchers(index);
     }
     if (tower.type() == TowerType::Mage) {
         updateMage(index);
-    }
-}
-
-void GameView::updateArchers(std::size_t index)
-{
-    SlotView& view = m_slotViews[index];
-    const std::span<const LaunchPoint> points = launchPoints(TowerType::Archer, m_game.buildSlots()[index].tower->level());
-
-    // Het torenitem is 1/kSpriteSupersample geschaald en staat op het midden van de bouwplek, dus een punt in
-    // scenepixels t.o.v. dat midden is hier kSpriteSupersample keer groter.
-    const double r = kArcherDotRadius * kSpriteSupersample;
-    for (std::size_t i = 0; i < points.size() && i < std::size(view.archers); ++i) {
-        if (view.archers[i] == nullptr) {
-            view.archers[i] = new QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r, view.body);
-            view.archers[i]->setBrush(QColor(70, 210, 75));
-            view.archers[i]->setPen(QPen(QColor(15, 60, 20), kSpriteSupersample));
-        }
-        view.archers[i]->setPos(points[i].x * kSpriteSupersample, points[i].y * kSpriteSupersample);
     }
 }
 
@@ -284,8 +264,7 @@ void GameView::clearTowerView(std::size_t index)
     // Een item uit de scene halen = het verwijderen: QGraphicsItem haalt zichzelf en zijn kinderen uit de scene.
     delete view.body;               // de twee boogschutters zijn kinderen van de body
     view.body = nullptr;
-    view.archers[0] = nullptr;
-    view.archers[1] = nullptr;
+    view.archers = {};
     view.mage = nullptr;
     delete view.range;
     view.range = nullptr;
