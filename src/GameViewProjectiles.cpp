@@ -117,26 +117,4 @@ void GameView::showFireball(const QPointF& center)
     QTimer::singleShot(250, this, [blast]() { delete blast; });
 }
 
-
-void GameView::updateUnits()
-{
-    std::vector<Vec2> positions;
-    for (const auto& tower : m_game.towers()) {
-        const std::vector<Vec2> units = tower->unitPositions();
-        positions.insert(positions.end(), units.begin(), units.end());
-    }
-    while (m_unitItems.size() > positions.size()) {
-        delete m_unitItems.back();
-        m_unitItems.pop_back();
-    }
-    while (m_unitItems.size() < positions.size()) {
-        QGraphicsEllipseItem* item = m_scene->addEllipse(-6, -6, 12, 12, QPen(Qt::black), QBrush(QColor(230, 170, 40)));
-        item->setZValue(5);
-        m_unitItems.push_back(item);
-    }
-    for (std::size_t i = 0; i < positions.size(); ++i) {
-        m_unitItems[i]->setPos(positions[i].x, positions[i].y);
-    }
-}
-
 } // namespace ktd

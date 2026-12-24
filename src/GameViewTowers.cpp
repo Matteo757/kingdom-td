@@ -264,7 +264,7 @@ void GameView::sell(std::size_t index)
     }
     clearTowerView(index);
     applyRangeDisplay();
-    updateUnits();   // de soldaten van een verkochte Barracks verdwijnen meteen, niet pas bij de volgende tick
+    removeSoldSoldiers();   // de soldaten van een verkochte Barracks verdwijnen meteen, niet pas bij de volgende tick
     emit goldChanged(m_game.player().gold());
 }
 

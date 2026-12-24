@@ -451,7 +451,8 @@ kingdom-td/
 │   ├── levels/             # level1.json, level3.json (route, bouwplekken, goud, levens)
 │   ├── maps/               # kaartafbeeldingen
 │   ├── models/             # 3D-zwaard van het startscherm (sword.obj, kleuren in sword.mtl)
-│   └── buildings/          # gebouwsprites
+│   ├── buildings/          # gebouwsprites
+│   └── soldiers/           # sprites van de soldaten (lopen, aanvallen, sterven)
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
 
@@ -520,4 +521,4 @@ ctest --test-dir build --output-on-failure
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
-- Afbeeldingen (kaarten, gebouwen): `<vul hier de bron of maker in>`
+- Afbeeldingen (kaarten, gebouwen, soldaten): `<vul hier de bron of maker in>`

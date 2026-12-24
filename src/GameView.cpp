@@ -54,6 +54,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     drawSlots();
     loadProjectileSprites();
     loadEnemySprites();
+    loadSoldierSprites();
     createWaveButton();
     createPauseButton();
     createPlacementRange();
@@ -370,7 +371,7 @@ void GameView::tick()
 
     updateEnemyItems(dt);
     updateDyingEnemies(dt);
-    updateUnits();
+    updateSoldiers(dt);
     syncProjectiles();
     updateWaveButton();
     updateHud();

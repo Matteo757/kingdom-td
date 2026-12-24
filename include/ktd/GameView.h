@@ -29,6 +29,8 @@
 #include "ktd/Game.h"
 #include "ktd/RangeSelection.h"
 #include "ktd/RouteBounds.h"
+#include "ktd/Soldier.h"
+#include "ktd/SpriteFrames.h"
 
 namespace ktd {
 
@@ -83,20 +85,26 @@ private:
         QGraphicsSimpleTextItem* label = nullptr;
     };
 
-    struct EnemyFrames {
-        std::vector<QPixmap> walkRight, walkDown, walkUp, attack, death;
-    };
-
     struct EnemyAnim {
         QGraphicsPixmapItem* sprite = nullptr;
-        const EnemyFrames* frames = nullptr;
+        const UnitFrames* frames = nullptr;
         double time = 0.0;
         bool facingLeft = false;
     };
 
+    struct SoldierAnim {
+        enum class State { Waiting, Walking, Fighting };
+        QGraphicsPixmapItem* sprite = nullptr;
+        State state = State::Waiting;
+        double time = 0.0;
+        double distance = 0.0;     // plaats op de route in de vorige tick; zo weten we of hij loopt en in welke richting
+        bool facingLeft = false;
+        bool dying = false;
+    };
+
     struct DyingEnemy {
         QGraphicsPixmapItem* sprite = nullptr;
-        const EnemyFrames* frames = nullptr;
+        const UnitFrames* frames = nullptr;
         double time = 0.0;
         bool facingLeft = false;
     };
@@ -119,7 +127,11 @@ private:
     void syncProjectiles();
     void loadProjectileSprites();
     void applyEvents(const FrameEvents& events);
-    void updateUnits();
+    void loadSoldierSprites();
+    void updateSoldiers(double dt);
+    void removeSoldSoldiers();
+    void showLivingSoldier(SoldierAnim& anim, const Soldier& soldier, const Vec2& position, double dt);
+    void showDyingSoldier(SoldierAnim& anim, double dt);
     void showFireball(const QPointF& center);
     void createWaveButton();
     void createPauseButton();
@@ -153,11 +165,13 @@ private:
     QGraphicsPathItem* m_roadHighlight = nullptr;   // ...
     QGraphicsPathItem* m_boundsItem = nullptr;   // ...
     std::unordered_map<const Enemy*, QGraphicsItem*> m_items;   // was QGraphicsEllipseItem*
-    std::unordered_map<EnemyType, EnemyFrames> m_enemyFrames;
+    std::unordered_map<EnemyType, UnitFrames> m_enemyFrames;
     std::unordered_map<const Enemy*, EnemyAnim> m_enemyAnims;
     std::vector<DyingEnemy> m_dying;
     std::vector<SlotView> m_slotViews;
-    std::vector<QGraphicsEllipseItem*> m_unitItems;
+    UnitFrames m_soldierFrames;
+    bool m_soldierFramesReady = false;
+    std::unordered_map<const Soldier*, SoldierAnim> m_soldierAnims;   // van alle barracks samen
 
     // De kogels zelf (positie, richting, schade bij inslag) leven in Game::projectiles(); de view tekent alleen
     // een sprite per kogel, gevonden via het id van de kogel.
