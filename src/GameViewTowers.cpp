@@ -125,7 +125,7 @@ void GameView::refreshSprite(std::size_t index)
     sprite = sprite.scaledToWidth(int(width * kSpriteSupersample), Qt::SmoothTransformation);
 
     // De onderkant van de sprite ligt kSpriteDrop px onder het midden van de bouwplek,
-    // zodat de grasvoet de hele zandcirkel van de kaart bedekt.
+    // zodat de grasvoet op dezelfde plek staat als de lege bouwplek.
     body->setPixmap(sprite);
     body->setScale(1.0 / kSpriteSupersample);
     body->setOffset(-sprite.width() / 2.0, kSpriteDrop * kSpriteSupersample - sprite.height());
@@ -140,13 +140,8 @@ void GameView::openMenu(std::size_t index, const QPoint& globalPos)
     m_openMenuSlot = index;
     m_openMenuActions.clear();
 
-    // Een toren die staat is nu geselecteerd (zijn bereik verschijnt, een eerdere selectie verdwijnt).
-    // Een lege bouwplek deselecteert; daar toont het menu het bereik van de toren die je zou bouwen.
-    if (m_game.buildSlots()[index].tower != nullptr) {
-        m_ranges.select(index);
-    } else {
-        m_ranges.clearSelection();
-    }
+    // Deze toren is nu geselecteerd: zijn bereik verschijnt en een eerdere selectie verdwijnt.
+    m_ranges.select(index);
     applyRangeDisplay();
 
     // De regels komen uit slotMenuEntries(): dezelfde functie die refreshOpenMenu() bij elke goudwijziging gebruikt.
@@ -155,15 +150,7 @@ void GameView::openMenu(std::size_t index, const QPoint& globalPos)
         action->setEnabled(entry.enabled);
         m_openMenuActions.push_back(action);
 
-        if (entry.action == MenuAction::Build) {
-            const TowerType type = entry.type;
-            connect(action, &QAction::triggered, this, [this, index, type]() { build(index, type); });
-            // Wijs je een toren in het menu aan, dan zie je meteen zijn bereik op deze bouwplek.
-            connect(action, &QAction::hovered, this, [this, index, type]() {
-                m_ranges.showPreview(index, type);
-                applyRangeDisplay();
-            });
-        } else if (entry.action == MenuAction::Upgrade) {
+        if (entry.action == MenuAction::Upgrade) {
             connect(action, &QAction::triggered, this, [this, index]() { upgrade(index); });
         } else if (entry.action == MenuAction::Sell) {
             connect(action, &QAction::triggered, this, [this, index]() { sell(index); });
@@ -177,10 +164,6 @@ void GameView::openMenu(std::size_t index, const QPoint& globalPos)
         connect(flagAction, &QAction::triggered, this, [this, index]() { beginFlagPlacement(index); });
     }
     menu.exec(globalPos);
-
-    // Het menu is dicht, gekozen of geannuleerd: het bouwvoorbeeld verdwijnt. Een net gebouwde toren blijft geselecteerd.
-    m_ranges.hidePreview();
-    applyRangeDisplay();
 
     m_openMenuActions.clear();
     m_openMenu.clear();

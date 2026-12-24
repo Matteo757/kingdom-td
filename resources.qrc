@@ -214,6 +214,12 @@
         <file>assets/mages/Mage-ShootUp03.png</file>
         <file>assets/mages/Mage-ShootUp04.png</file>
         <file>assets/mages/Mage-ShootUp05.png</file>
+        <file>assets/menu/BuildMenu-Archer.png</file>
+        <file>assets/menu/BuildMenu-Artillery.png</file>
+        <file>assets/menu/BuildMenu-Barracks.png</file>
+        <file>assets/menu/BuildMenu-Frame.png</file>
+        <file>assets/menu/BuildMenu-Mage.png</file>
+        <file>assets/places/BuildPlace.png</file>
         <file>assets/explosions/Explosion-Arrow01.png</file>
         <file>assets/explosions/Explosion-Cannonball01.png</file>
         <file>assets/explosions/Explosion-Mage01.png</file>

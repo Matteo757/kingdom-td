@@ -96,12 +96,23 @@ private:
 
     struct SlotView {
         FlagView flag;   // alleen bij een Barracks
-        QGraphicsEllipseItem* marker = nullptr;
+        QGraphicsItem* marker = nullptr;   // de lege bouwplek; verborgen zolang er een toren staat
         QGraphicsEllipseItem* range = nullptr;
         QGraphicsPixmapItem* body = nullptr;
         std::array<ShooterView, 2> shooters;                     // de twee boogschutters of de ene magiër
         std::size_t shotsSeen = 0;                               // Tower::shotCount() bij de vorige tick
         QGraphicsSimpleTextItem* label = nullptr;
+    };
+
+    // Een vakje van het bouwmenu.
+    struct BuildButton {
+        TowerType type = TowerType::Archer;
+        bool enabled = false;                       // genoeg goud?
+        QPixmap picture;
+        QPixmap greyPicture;                        // te weinig goud
+        QGraphicsRectItem* glow = nullptr;          // licht op als je het vakje aanwijst
+        QGraphicsPixmapItem* icon = nullptr;
+        QGraphicsSimpleTextItem* price = nullptr;
     };
 
     struct EnemyAnim {
@@ -147,7 +158,7 @@ private:
 
     void drawMap(int level);
     void drawPath();
-    void drawSlots();
+    void drawSlots(int level);
     void showTower(std::size_t index);
     void refreshLabel(std::size_t index);
     void refreshSprite(std::size_t index);
@@ -158,7 +169,17 @@ private:
     void aimShooter(ShooterView& figure, const Tower& tower, const Enemy& target);
     void showShooter(ShooterView& figure, const ShooterFrames& f);
     QPointF crystalOffset(const Projectile& bolt) const;
-    void openMenu(std::size_t index, const QPoint& globalPos);
+    void openMenu(std::size_t index, const QPoint& globalPos);   // menu van een toren die er al staat
+
+    // --- Bouwmenu rond een lege bouwplek ---
+    void createBuildMenu();
+    void openBuildMenu(std::size_t index);
+    void closeBuildMenu();
+    void refreshBuildMenu();
+    std::optional<std::size_t> buildButtonAt(const QPointF& scenePos) const;
+    void hoverBuildMenu(const QPointF& scenePos);
+    bool clickBuildMenu(const QPointF& scenePos, Qt::MouseButton mouseButton);
+
     void build(std::size_t index, TowerType type);
     void upgrade(std::size_t index);
     void sell(std::size_t index);
@@ -236,7 +257,15 @@ private:
     QGraphicsSimpleTextItem* m_waveTitle = nullptr;
     QGraphicsSimpleTextItem* m_waveSub = nullptr;
     QGraphicsRectItem* m_waveBar = nullptr;       // toont hoeveel van de bonustijd nog over is
-    // Het menu dat nu openstaat (als er een is). De regels worden bij elke goudwijziging opnieuw uit Game afgeleid.
+    // Het bouwmenu is een item in de scene, zodat het mee schaalt met de kaart. m_buildSlot is leeg als het dicht is.
+    QGraphicsRectItem* m_buildMenu = nullptr;
+    std::array<BuildButton, 4> m_buildButtons;
+    QGraphicsRectItem* m_buildNameBack = nullptr;
+    QGraphicsSimpleTextItem* m_buildName = nullptr;   // naam en prijs van de toren die je aanwijst
+    std::optional<std::size_t> m_buildSlot;
+    std::optional<std::size_t> m_buildHover;
+
+    // Het menu van een toren dat nu openstaat (als er een is). De regels worden bij elke goudwijziging opnieuw uit Game afgeleid.
     QPointer<QMenu> m_openMenu;
     std::size_t m_openMenuSlot = 0;
     std::vector<QAction*> m_openMenuActions;

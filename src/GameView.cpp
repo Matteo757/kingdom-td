@@ -32,6 +32,16 @@ constexpr double kSlotRadius = 22.0;
 constexpr double kFlagPoleHeight = 30.0;
 constexpr double kFlagGrabWidth = 22.0;
 
+constexpr double kBuildPlaceWidth = 82.0;   // breedte van een lege bouwplek op de kaart
+constexpr double kBuildPlaceDrop = 21.0;    // hoeveel px de onderkant onder het midden van de bouwplek ligt (groter = lager)
+
+// Op de kaart van level 3 zijn de bouwplekken nog in de afbeelding zelf getekend. Komt er een schone kaart, geef dan
+// altijd false terug.
+bool placesPaintedOnMap(int level)
+{
+    return level == 3;
+}
+
 } // namespace
 
 
@@ -51,7 +61,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
 
     drawMap(level);
     drawPath();
-    drawSlots();
+    drawSlots(level);
     loadProjectileSprites();
     loadEnemySprites();
     loadSoldierSprites();
@@ -60,6 +70,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     createWaveButton();
     createPauseButton();
     createPlacementRange();
+    createBuildMenu();
     createFlagGhost();
     createHud();
     updateHud();
@@ -104,6 +115,9 @@ void GameView::mousePressEvent(QMouseEvent* event)
 
     const QPointF scenePos = mapToScene(event->position().toPoint());
 
+    if (m_buildSlot.has_value() && clickBuildMenu(scenePos, event->button())) {
+        return;
+    }
     if (event->button() == Qt::LeftButton && m_pauseButton->contains(m_pauseButton->mapFromScene(scenePos))) {
         togglePause();
         return;
@@ -150,7 +164,11 @@ void GameView::mousePressEvent(QMouseEvent* event)
         }
         const std::optional<std::size_t> hit = slotAt(scenePos);
         if (hit.has_value()) {
-            openMenu(*hit, event->globalPosition().toPoint());
+            if (m_game.buildSlots()[*hit].tower == nullptr) {
+                openBuildMenu(*hit);
+            } else {
+                openMenu(*hit, event->globalPosition().toPoint());
+            }
             return;
         }
         // Een klik op een lege plek deselecteert: de bereikzone van de toren verdwijnt weer.
@@ -166,6 +184,9 @@ void GameView::mouseMoveEvent(QMouseEvent* event)
     if (m_flagSlot.has_value()) {
         updateFlagGhost(mapToScene(event->position().toPoint()));
     }
+    if (m_buildSlot.has_value()) {
+        hoverBuildMenu(mapToScene(event->position().toPoint()));
+    }
     QGraphicsView::mouseMoveEvent(event);
 }
 
@@ -174,6 +195,10 @@ void GameView::keyPressEvent(QKeyEvent* event)
 {
     if (event->key() == Qt::Key_Escape && m_game.isPaused()) {
         togglePause();   // Esc sluit het pauzemenu
+        return;
+    }
+    if (event->key() == Qt::Key_Escape && m_buildSlot.has_value()) {
+        closeBuildMenu();
         return;
     }
     if (event->key() == Qt::Key_Escape && m_flagSlot.has_value()) {
@@ -207,6 +232,7 @@ void GameView::togglePause()
     m_game.setPaused(!m_game.isPaused());
     if (m_game.isPaused()) {
         endFlagPlacement();
+        closeBuildMenu();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();
         }
@@ -252,13 +278,28 @@ void GameView::drawPath()
 }
 
 
-void GameView::drawSlots()
+// Tekent elke lege bouwplek als een losse sprite. Een toren vervangt hem: showTower() verbergt de bouwplek en
+// clearTowerView() toont hem weer, dus ze zijn nooit samen te zien.
+void GameView::drawSlots(int level)
 {
+    const QPixmap place(":/assets/places/BuildPlace.png");
+    if (place.isNull()) {
+        qWarning() << "Sprite van de bouwplek niet gevonden";
+    }
     for (const BuildSlot& slot : m_game.buildSlots()) {
         SlotView view;
-        view.marker = m_scene->addEllipse(slot.position.x - 18, slot.position.y - 18, 36, 36,
-                                          QPen(QColor(255, 255, 255, 220), 2, Qt::DashLine),
-                                          QBrush(QColor(0, 0, 0, 70)));
+        if (placesPaintedOnMap(level) || place.isNull()) {
+            view.marker = m_scene->addEllipse(slot.position.x - 18, slot.position.y - 18, 36, 36,
+                                              QPen(QColor(255, 255, 255, 220), 2, Qt::DashLine),
+                                              QBrush(QColor(0, 0, 0, 70)));
+        } else {
+            QGraphicsPixmapItem* sprite = m_scene->addPixmap(place);
+            sprite->setTransformationMode(Qt::SmoothTransformation);
+            sprite->setOffset(-place.width() / 2.0, -place.height());
+            sprite->setScale(kBuildPlaceWidth / place.width());
+            sprite->setPos(slot.position.x, slot.position.y + kBuildPlaceDrop);
+            view.marker = sprite;
+        }
         view.marker->setZValue(1);
         m_slotViews.push_back(view);
     }
@@ -327,6 +368,7 @@ void GameView::refreshLabel(std::size_t index)
 
 void GameView::refreshOpenMenu()
 {
+    refreshBuildMenu();
     if (m_openMenu.isNull()) {
         return;
     }
@@ -384,6 +426,7 @@ void GameView::tick()
         m_timer.stop();
         m_pauseButton->setVisible(false);
         endFlagPlacement();
+        closeBuildMenu();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();   // na het einde van het spel mag er niet meer gebouwd worden
         }
@@ -392,6 +435,7 @@ void GameView::tick()
         m_timer.stop();
         m_pauseButton->setVisible(false);
         endFlagPlacement();
+        closeBuildMenu();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();
         }
