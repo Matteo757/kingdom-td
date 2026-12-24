@@ -32,6 +32,17 @@ public:
 
     const std::vector<Soldier>& soldiers() const;
 
+    // Vereiste 60: 60. a nice extra that you think that should deserve grading (stuff you put time in and is not rewarded by an item above)
+    // De extra is de barracks met verplaatsbare vlag. Andere torens schieten alleen; hier bepaalt de speler zelf waar op de weg
+    // drie soldaten de vijanden tegenhouden. Wat daar allemaal bij kwam kijken:
+    // - De soldaten lopen langs de route naar de vlag, volgen dus de bochten en blijven altijd op de weg (walkTo(), RouteBounds).
+    // - Ze houden een vijand vast en vechten ermee. Sneuvelt een soldaat, dan loopt die vijand door en verschijnt de soldaat na
+    //   8 seconden opnieuw bij de barracks. Verplaats je de vlag, dan laten ze hun vijand los en lopen ze naar de nieuwe plek.
+    // - Een vijand kan intussen door een andere toren gedood en verwijderd zijn. Daarom onthoudt een soldaat ook het unieke
+    //   Enemy::id() en kijkt stillExists() eerst of die vijand nog bestaat; zo wordt nooit een ongeldige pointer gebruikt.
+    // - Tijdens het plaatsen volgt een vlag de muis: groen als het mag, rood met een kruis naast de weg of buiten het bereik.
+    // Dit gedrag wordt getest in tests/test_flag.cpp.
+
     // --- De vlag (rally point) ---
     // De soldaten lopen naar de vlag en bewaken het stuk weg eromheen. Een nieuwe barracks heeft zijn vlag op het
     // punt van de weg dat het dichtst bij de toren ligt.

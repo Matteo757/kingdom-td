@@ -113,6 +113,10 @@ Op Linux of macOS is dat bijvoorbeeld `-DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.0/gcc_6
 
 ## UML-diagram
 
+**Vereiste 1: 1. UML diagram of the entire planned project**
+
+De twee klassendiagrammen hieronder tonen samen het hele project: eerst de spelregels (torens, vijanden, waves, spreuken), daarna het laden van levels en de GUI. Een open driehoek betekent overerving (een `Goblin` is een `Enemy`), een gevulde ruit betekent dat een object het andere bezit (`Game` bezit zijn torens) en een stippellijn betekent dat een klasse de andere alleen gebruikt. Kleine hulptypes zoals `Vec2`, `FrameEvents` en de enums zijn weggelaten om het leesbaar te houden.
+
 De diagrammen zijn in [Mermaid](https://mermaid.js.org/) geschreven en worden op GitHub automatisch getekend. Open dit bestand dus op GitHub om ze te zien.
 
 Het project is opgedeeld in een **kern** (`ktd_core`, een statische bibliotheek zonder Qt: alle spelregels en logica) en een **GUI-laag** (Qt: tekenen, invoer en HUD). Daardoor kan de kern zonder venster worden getest.
@@ -153,6 +157,12 @@ classDiagram
         +pointAt(double) Vec2
         +length() double
         +closestDistance(Vec2) double
+    }
+    class RouteBounds {
+        -Path m_path
+        -double m_halfWidth
+        +contains(Vec2) bool
+        +clamp(Vec2) Vec2
     }
     class WaveManager {
         -vector~Wave~ m_waves
@@ -278,6 +288,9 @@ classDiagram
 
     Game *-- Path
     Game *-- Player
+    Game *-- RouteBounds
+    BarracksTower *-- RouteBounds
+    RouteBounds *-- Path
     Game *-- WaveManager
     Game *-- BuildSlot
     Game *-- "0..*" Tower : unique_ptr
@@ -353,6 +366,12 @@ classDiagram
         #keyPressEvent()
         -tick()
     }
+    class RangeSelection {
+        -optional~size_t~ m_selected
+        +select(slot)
+        +showPreview(slot, TowerType)
+        +visibleZone(Game) optional~RangeZone~
+    }
     class MusicPlayer {
         -QMediaPlayer m_player
         -QAudioOutput m_output
@@ -375,6 +394,7 @@ classDiagram
     AsyncLevelLoader ..> LevelError : gooit
     MainWindow ..> Game : fromLevel(LevelData)
     GameView *-- Game
+    GameView *-- RangeSelection
     GameView ..> MainWindow : signals gameOver, gameWon
 ```
 
