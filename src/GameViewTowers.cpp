@@ -98,12 +98,7 @@ void GameView::showTower(std::size_t index)
     view.body->setTransformationMode(Qt::SmoothTransformation);
     view.body->setPos(pos.x, pos.y);
     view.body->setZValue(2 + pos.y / 1000.0);  // torens lager op het scherm staan voor torens erboven
-    view.label = m_scene->addSimpleText("");
-    view.label->setBrush(Qt::white);
-    view.label->setPos(pos.x - 14, pos.y + kSpriteDrop);
-    view.label->setZValue(3);
     refreshSprite(index);
-    refreshLabel(index);
     if (tower.type() == TowerType::Barracks) {
         showFlag(index);
     }
@@ -188,7 +183,6 @@ void GameView::upgrade(std::size_t index)
         return;
     }
     refreshSprite(index);
-    refreshLabel(index);
     applyRangeDisplay();   // een geselecteerde toren toont zijn bereik van het nieuwe level
     emit goldChanged(m_game.player().gold());
 }
@@ -226,8 +220,6 @@ void GameView::clearTowerView(std::size_t index)
     view.shooters = {};
     delete view.range;
     view.range = nullptr;
-    delete view.label;
-    view.label = nullptr;
     delete view.flag.root;          // de ring en het rode kruis zijn kinderen van de vlag
     view.flag = FlagView{};
 

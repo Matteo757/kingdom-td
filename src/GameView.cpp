@@ -360,12 +360,6 @@ std::optional<std::size_t> GameView::slotAt(const QPointF& scenePos) const
 }
 
 
-void GameView::refreshLabel(std::size_t index)
-{
-    const Tower& tower = *m_game.buildSlots()[index].tower;
-    m_slotViews[index].label->setText(QString("Lv %1").arg(int(tower.level())));
-}
-
 void GameView::refreshOpenMenu()
 {
     refreshBuildMenu();

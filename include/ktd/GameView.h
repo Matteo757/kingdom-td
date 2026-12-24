@@ -101,7 +101,6 @@ private:
         QGraphicsPixmapItem* body = nullptr;
         std::array<ShooterView, 2> shooters;                     // de twee boogschutters of de ene magiër
         std::size_t shotsSeen = 0;                               // Tower::shotCount() bij de vorige tick
-        QGraphicsSimpleTextItem* label = nullptr;
     };
 
     // Een vakje van het bouwmenu.
@@ -160,7 +159,6 @@ private:
     void drawPath();
     void drawSlots(int level);
     void showTower(std::size_t index);
-    void refreshLabel(std::size_t index);
     void refreshSprite(std::size_t index);
     void loadShooterSprites();
     const ShooterFrames* shooterFrames(TowerType type) const;
@@ -260,8 +258,6 @@ private:
     // Het bouwmenu is een item in de scene, zodat het mee schaalt met de kaart. m_buildSlot is leeg als het dicht is.
     QGraphicsRectItem* m_buildMenu = nullptr;
     std::array<BuildButton, 4> m_buildButtons;
-    QGraphicsRectItem* m_buildNameBack = nullptr;
-    QGraphicsSimpleTextItem* m_buildName = nullptr;   // naam en prijs van de toren die je aanwijst
     std::optional<std::size_t> m_buildSlot;
     std::optional<std::size_t> m_buildHover;
 

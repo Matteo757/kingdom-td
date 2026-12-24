@@ -81,8 +81,9 @@ private slots:
     void upgradeStopsAtMaxLevel() {
         Game game = makeGame(1000);
         game.buildTower(0, TowerType::Archer);
-        QVERIFY(game.upgradeTower(0));
-        QVERIFY(game.upgradeTower(0));
+        for (int level = 1; level < Tower::kMaxLevel; ++level) {
+            QVERIFY(game.upgradeTower(0));
+        }
         const int gold = game.player().gold();
         QVERIFY(!game.upgradeTower(0));
         QCOMPARE(int(game.buildSlots()[0].tower->level()), int(Tower::kMaxLevel));

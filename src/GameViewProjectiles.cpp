@@ -43,7 +43,7 @@ bool projectileStyle(TowerType type, ProjectileStyle& out)
     case TowerType::Archer:    out = {0, "Arrow",      0.10, 0.0};  return true;
     case TowerType::Mage:      out = {1, "MageBall",   0.15, 65.0}; return true;
     case TowerType::Cannon:    out = {2, "Cannonball", 0.20, 57.0}; return true;
-    case TowerType::Artillery: out = {3, "Rocket",     0.17, 0.0};  return true;
+    case TowerType::Artillery: out = {3, "Rocket",     0.13, 0.0};  return true;
     case TowerType::Barracks:  return false;   // soldaten vechten zelf, er is geen kogel
     }
     return false;

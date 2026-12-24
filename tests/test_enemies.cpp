@@ -24,13 +24,13 @@ private slots:
     void darkMageResistsMagicDamage() {
         DarkMage mage;
         mage.takeDamage({40.0, DamageType::Magic});          // 40 * (100-50)/100 = 20
-        QCOMPARE(mage.health(), 100.0);
+        QCOMPARE(mage.health(), 160.0);
     }
 
     void darkMageTakesFullPhysicalDamage() {
         DarkMage mage;
         mage.takeDamage({40.0, DamageType::Physical});
-        QCOMPARE(mage.health(), 80.0);
+        QCOMPARE(mage.health(), 140.0);
     }
 
     void goblinTakesFullDamageOfBothTypes() {

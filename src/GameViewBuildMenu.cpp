@@ -15,7 +15,6 @@ constexpr double kFrameSize = 176.0;       // breedte en hoogte van het kader in
 constexpr double kIconSize = 36.0;
 constexpr double kIconGrow = 1.15;         // zoveel groter wordt het icoon dat je aanwijst
 constexpr double kMenuLayer = 40.0;        // boven het hele spel en de knoppen
-constexpr double kNameHeight = 18.0;       // strook boven het kader met de naam van de toren
 constexpr double kScreenMargin = 3.0;
 
 // Waar elk vakje van het kader zit, gemeten op de afbeelding, in scenepixels vanaf het midden van het kader.
@@ -99,13 +98,6 @@ void GameView::createBuildMenu()
         button.price = new QGraphicsSimpleTextItem(m_buildMenu);
         button.price->setFont(priceFont);
     }
-
-    m_buildNameBack = new QGraphicsRectItem(m_buildMenu);
-    m_buildNameBack->setPen(QPen(QColor(230, 170, 50), 1.0));
-    m_buildNameBack->setBrush(QColor(45, 28, 18, 235));
-    m_buildName = new QGraphicsSimpleTextItem(m_buildNameBack);
-    m_buildName->setFont(priceFont);
-    m_buildName->setBrush(Qt::white);
 }
 
 
@@ -121,7 +113,7 @@ void GameView::openBuildMenu(std::size_t index)
     const QRectF field = m_scene->sceneRect();
     const double half = kMenuScale * kFrameSize / 2 + kScreenMargin;
     m_buildMenu->setPos(std::clamp(spot.x, field.left() + half, field.right() - half),
-                        std::clamp(spot.y, field.top() + half + kMenuScale * kNameHeight, field.bottom() - half));
+                        std::clamp(spot.y, field.top() + half, field.bottom() - half));
     refreshBuildMenu();
     m_buildMenu->setVisible(true);
 }
@@ -141,14 +133,13 @@ void GameView::closeBuildMenu()
 }
 
 
-// Zet prijzen, kleuren en de naam goed. Wordt ook opgeroepen als het goud verandert terwijl het menu openstaat.
+// Zet prijzen en kleuren goed. Wordt ook opgeroepen als het goud verandert terwijl het menu openstaat.
 void GameView::refreshBuildMenu()
 {
     if (!m_buildSlot.has_value()) {
         return;
     }
     const std::vector<MenuEntry> entries = slotMenuEntries(m_game, *m_buildSlot);
-    m_buildNameBack->setVisible(false);
     for (std::size_t i = 0; i < m_buildButtons.size(); ++i) {
         BuildButton& button = m_buildButtons[i];
         const auto entry = std::find_if(entries.begin(), entries.end(), [&button](const MenuEntry& e) {
@@ -171,15 +162,6 @@ void GameView::refreshBuildMenu()
         button.price->setText(QString::number(entry->price));
         button.price->setBrush(button.enabled ? QColor(255, 225, 90) : QColor(225, 95, 80));
         centerText(button.price, kPlaces[i].price);
-
-        if (hovered) {
-            m_buildName->setText(QString::fromStdString(entry->text));
-            const double width = m_buildName->boundingRect().width() + 12.0;
-            const QRectF box(-width / 2, -kFrameSize / 2 - kNameHeight + 1.0, width, kNameHeight - 3.0);
-            m_buildNameBack->setRect(box);
-            centerText(m_buildName, box.center());
-            m_buildNameBack->setVisible(true);
-        }
     }
 }
 

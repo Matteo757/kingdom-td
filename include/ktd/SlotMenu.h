@@ -25,7 +25,7 @@ struct MenuEntry {
     TowerType type;      // bij Build: de toren die gebouwd wordt
     int price;           // 0 bij MaxLevel; bij Sell het bedrag dat de verkoop oplevert
     bool enabled;        // true zolang de speler genoeg goud heeft
-    std::string text;
+    std::string text;    // leeg bij Build: het bouwmenu toont een icoon en de prijs
 };
 
 // Zuivere logica (geen Qt): bepaalt de regels van het menu van één bouwplek aan de hand van de toestand van Game.
