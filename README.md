@@ -465,18 +465,18 @@ ctest --test-dir build --output-on-failure
 
 ## Bug tickets
 
-> **In the Vullen 
-
 **Opgelost ticket (eigen of ander project, met pull request of commit en issue-branch):**
 
 - Issue: `<link naar het issue>`
 - Branch: `<naam van de issue-branch>`
 - Pull request of commit: `<link>`
 
-**Gemeld ticket op een ander project:**
+**Vereiste 55: 55. report a bug ticket on another project**
 
-- Project: `<naam en link>`
-- Ticket: `<link naar het gemelde issue>`
+- Project: [WaveLab (DriesWillekens/AudioVisual)](https://github.com/DriesWillekens/AudioVisual), een programma dat het geluid van de pc zichtbaar maakt.
+- Ticket: [DriesWillekens/AudioVisual#4](https://github.com/DriesWillekens/AudioVisual/issues/4)
+- Bug: na een klik op **Stop capture** vallen de balken terug naar nul, maar kan de volumemeter gevuld blijven staan.
+- Vermoedelijke oorzaak: `MainWindow::toggleCapture()` zet de meter op 0, terwijl er nog samples van de audiothread in de wachtrij van de GUI-thread zitten. Die worden daarna pas verwerkt door `onSamples()`, dat de meter weer omhoog zet. In het ticket staan ook de stappen om de bug na te doen en een voorstel voor een oplossing: samples negeren zodra de capture gestopt is.
 
 ## Credits en licenties
 
