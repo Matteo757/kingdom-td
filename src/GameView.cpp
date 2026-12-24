@@ -65,10 +65,12 @@ GameView::GameView(Game game, int level, QWidget* parent)
     loadProjectileSprites();
     loadEnemySprites();
     loadSoldierSprites();
+    loadFarmerSprites();
     loadShooterSprites();
     loadEffectSprites();
     createWaveButton();
     createPauseButton();
+    createFarmerIcon();
     createPlacementRange();
     createBuildMenu();
     createFlagGhost();
@@ -88,6 +90,8 @@ GameView::GameView(Game game, int level, QWidget* parent)
     // wordt, is meteen aanklikbaar. De code die het goud wijzigt, hoeft zo niets van het menu te weten.
     // De regel hierboven gebruikt hetzelfde systeem: het signal timeout van QTimer start de slot tick().
     connect(this, &GameView::goldChanged, this, &GameView::refreshOpenMenu);
+    m_fireballDelay.setSingleShot(true);
+    connect(&m_fireballDelay, &QTimer::timeout, this, [this]() { castFireball(m_fireballTarget); });
     m_timer.start(16);
     m_clock.start();
 }
@@ -114,6 +118,7 @@ void GameView::mousePressEvent(QMouseEvent* event)
     }
 
     const QPointF scenePos = mapToScene(event->position().toPoint());
+    m_farmerClick = false;
 
     if (m_buildSlot.has_value() && clickBuildMenu(scenePos, event->button())) {
         return;
@@ -137,9 +142,7 @@ void GameView::mousePressEvent(QMouseEvent* event)
     }
 
     if (event->button() == Qt::RightButton) {
-        if (m_game.castFireball({scenePos.x(), scenePos.y()})) {
-            showFireball(scenePos);
-        }
+        rightClick(scenePos);
         return;
     }
 
@@ -176,6 +179,21 @@ void GameView::mousePressEvent(QMouseEvent* event)
         applyRangeDisplay();
     }
     QGraphicsView::mousePressEvent(event);
+}
+
+
+// Bij twee snelle klikken stuurt Qt eerst mousePressEvent() en voor de tweede klik deze functie.
+void GameView::mouseDoubleClickEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::RightButton) {
+        const QPointF scenePos = mapToScene(event->position().toPoint());
+        if (m_farmerClick && m_game.placeFarmers({scenePos.x(), scenePos.y()})) {
+            m_fireballDelay.stop();   // het waren boeren, geen vuurbal
+        }
+        m_farmerClick = false;
+        return;
+    }
+    QGraphicsView::mouseDoubleClickEvent(event);
 }
 
 
@@ -233,6 +251,8 @@ void GameView::togglePause()
     if (m_game.isPaused()) {
         endFlagPlacement();
         closeBuildMenu();
+        m_fireballDelay.stop();
+        m_farmerClick = false;
         if (!m_openMenu.isNull()) {
             m_openMenu->close();
         }
@@ -410,10 +430,12 @@ void GameView::tick()
     updateEnemyItems(dt);
     updateDyingEnemies(dt);
     updateSoldiers(dt);
+    updateFarmers(dt);
     updateShooters(dt);
     syncProjectiles();
     updateEffects(dt);
     updateWaveButton();
+    updateFarmerIcon();
     updateHud();
 
     if (m_game.isGameOver()) {

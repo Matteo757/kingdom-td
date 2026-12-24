@@ -15,6 +15,7 @@ add_library(ktd_core STATIC
     src/Tower.cpp
     src/Projectile.cpp
     src/Soldier.cpp
+    src/Farmers.cpp
     src/Prices.cpp
     src/TowerFactory.cpp
     src/BarracksTower.cpp

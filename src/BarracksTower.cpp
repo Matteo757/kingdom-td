@@ -27,15 +27,6 @@ BarracksTower::BarracksTower(const Vec2& position, const Path& path)
     }
 }
 
-// Staat het doel van deze soldaat nog in de lijst? Dat gaat op Enemy::id() en niet op het adres: een nieuwe vijand kan
-// precies op het geheugenadres van een net verwijderde vijand terechtkomen, maar krijgt nooit hetzelfde id.
-// Er wordt dus nooit een Enemy* aangeraakt die al weg is; alleen de ids in de lijst worden gelezen.
-bool BarracksTower::stillExists(const Soldier& soldier, const std::vector<std::unique_ptr<Enemy>>& enemies)
-{
-    return soldier.targetId() != 0 && std::any_of(enemies.begin(), enemies.end(),
-        [id = soldier.targetId()](const std::unique_ptr<Enemy>& e) { return e->id() == id; });
-}
-
 double BarracksTower::formationOffset(std::size_t index) const
 {
     return (static_cast<double>(index) - (static_cast<double>(kSoldierCount) - 1.0) / 2.0) * kFormationSpacing;
@@ -87,7 +78,7 @@ std::optional<Projectile> BarracksTower::attack(Enemy& target, const Path&)
 void BarracksTower::onSold(const std::vector<std::unique_ptr<Enemy>>& enemies)
 {
     for (Soldier& soldier : m_soldiers) {
-        if (stillExists(soldier, enemies)) {
+        if (soldier.targetStillExists(enemies)) {
             soldier.target()->setBlocked(false);
         }
         soldier.release();
@@ -116,7 +107,7 @@ std::optional<Projectile> BarracksTower::update(double dt, const std::vector<std
     // vlag. Dit gebeurt hier en niet in setFlag(), omdat pas hier zeker is dat de vijand nog bestaat.
     if (m_releaseFighters) {
         for (Soldier& soldier : m_soldiers) {
-            if (stillExists(soldier, enemies)) {
+            if (soldier.targetStillExists(enemies)) {
                 soldier.target()->setBlocked(false);
             }
             soldier.release();
@@ -125,7 +116,7 @@ std::optional<Projectile> BarracksTower::update(double dt, const std::vector<std
     }
 
     for (Soldier& soldier : m_soldiers) {
-        if (soldier.target() != nullptr && !stillExists(soldier, enemies)) {
+        if (soldier.target() != nullptr && !soldier.targetStillExists(enemies)) {
             soldier.release();
         }
     }
@@ -168,20 +159,8 @@ std::optional<Projectile> BarracksTower::update(double dt, const std::vector<std
 // De uitkomst wordt altijd geklemd binnen de onzichtbare muren van de weg.
 Vec2 BarracksTower::positionOf(const Soldier& soldier, std::size_t index) const
 {
-    const double distance = soldier.distance();
-    const Vec2 center = m_path.pointAt(distance);
-    const Vec2 ahead = m_path.pointAt(distance + 1.0);
-    const Vec2 behind = m_path.pointAt(distance - 1.0);
-    Vec2 direction{ahead.x - behind.x, ahead.y - behind.y};
-    const double length = std::hypot(direction.x, direction.y);
-    if (length == 0.0) {
-        direction = {1.0, 0.0};
-    } else {
-        direction = {direction.x / length, direction.y / length};
-    }
-    const Vec2 normal{-direction.y, direction.x};
     const double side = (index % 2 == 0 ? 1.0 : -1.0) * kSideOffset;
-    return m_bounds.clamp(center + normal * side);
+    return m_bounds.clamp(m_path.pointBeside(soldier.distance(), side));
 }
 
 std::vector<Vec2> BarracksTower::unitPositions() const

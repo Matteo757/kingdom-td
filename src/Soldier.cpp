@@ -60,6 +60,15 @@ void Soldier::engage(Enemy* enemy)
     m_targetId = enemy != nullptr ? enemy->id() : 0;
 }
 
+// Dit gaat op Enemy::id() en niet op het adres: een nieuwe vijand kan precies op het geheugenadres van een net verwijderde
+// vijand terechtkomen, maar krijgt nooit hetzelfde id. Er wordt dus nooit een Enemy* aangeraakt die al weg is; alleen de
+// ids in de lijst worden gelezen.
+bool Soldier::targetStillExists(const std::vector<std::unique_ptr<Enemy>>& enemies) const
+{
+    return m_targetId != 0 && std::any_of(enemies.begin(), enemies.end(),
+        [this](const std::unique_ptr<Enemy>& enemy) { return enemy->id() == m_targetId; });
+}
+
 void Soldier::release()
 {
     m_target = nullptr;

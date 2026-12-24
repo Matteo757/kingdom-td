@@ -12,6 +12,7 @@
 #include "ktd/Damage.h"
 #include "ktd/Enemy.h"
 #include "ktd/EnemyFactory.h"
+#include "ktd/Farmers.h"
 #include "ktd/Path.h"
 #include "ktd/Player.h"
 #include "ktd/Projectile.h"
@@ -102,6 +103,13 @@ public:
     void setPaused(bool paused);
     bool isPaused() const;
 
+    // --- Boeren ---
+    // De speler zet twee boeren op de weg, zo dikwijls als hun wachttijd (zie Farmers) toelaat. Dat mag alleen op de
+    // begaanbare weg, binnen de kaart en zolang het spel loopt (niet in pauze of na het einde).
+    bool canPlaceFarmers(const Vec2& point) const;
+    bool placeFarmers(const Vec2& point);
+    const Farmers& farmers() const;
+
     // --- Vlag van een Barracks ---
     // Een vlag mag alleen op de begaanbare weg (RouteBounds), binnen de kaart en niet op een bouwplek.
     bool canPlaceFlag(const Vec2& point) const;
@@ -156,6 +164,7 @@ private:
     std::vector<Projectile> m_projectiles;
     std::uint64_t m_nextProjectileId = 1;
     std::unique_ptr<Spell> m_fireball = std::make_unique<Fireball>();
+    Farmers m_farmers;      // moet ook na m_path komen
     bool m_paused = false;
     std::mt19937 m_rng{std::random_device{}()};   // bepaalt waar een nieuwe vijand op de breedte van de weg loopt
 };
