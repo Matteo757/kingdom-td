@@ -2,6 +2,8 @@
     <qresource prefix="/">
         <file>assets/maps/level1.png</file>
         <file>assets/maps/level3.png</file>
+        <file>assets/models/sword.obj</file>
+        <file>assets/models/sword.mtl</file>
         <file>assets/buildings/Archer-TowerLVL1.png</file>
         <file>assets/buildings/Artillery-TowerLVL1.png</file>
         <file>assets/buildings/BarracksLVL1.png</file>

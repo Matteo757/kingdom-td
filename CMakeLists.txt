@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Test)
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets Multimedia Test)
 
 add_library(ktd_core STATIC
     src/Path.cpp
@@ -26,6 +26,7 @@ add_library(ktd_core STATIC
     src/LevelLoader.cpp
     src/SlotMenu.cpp
     src/RangeSelection.cpp
+    src/ObjModel.cpp
 )
 find_package(Threads REQUIRED)
 
@@ -39,13 +40,17 @@ add_executable(kingdom-td
     src/main.cpp
     resources.qrc
     src/MainWindow.cpp
+    src/StartScreen.cpp
+    src/SwordView.cpp
     ${GAMEVIEW_SOURCES}
     src/MusicPlayer.cpp
     include/ktd/MainWindow.h
+    include/ktd/StartScreen.h
+    include/ktd/SwordView.h
     include/ktd/GameView.h
     include/ktd/MusicPlayer.h
 )
-target_link_libraries(kingdom-td PRIVATE ktd_core Qt6::Widgets Qt6::Multimedia)
+target_link_libraries(kingdom-td PRIVATE ktd_core Qt6::Widgets Qt6::OpenGLWidgets Qt6::Multimedia)
 
 # De levelbestanden (JSON) worden naast het programma gezet; het programma leest ze bij het starten.
 add_custom_command(TARGET kingdom-td POST_BUILD

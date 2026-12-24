@@ -19,6 +19,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 
 | Actie | Besturing |
 |---|---|
+| Level kiezen | Klik op het startscherm op **Level 1** of **Level 3**. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
 | Toren bouwen of upgraden | Linkermuisknop op een bouwplek (het bordje) opent het menu |
 | Vuurbal gooien | Rechtermuisknop op het pad (heeft een cooldown) |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
@@ -30,8 +31,8 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op **Start Wave** klikt, zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave. Klik je op **Next Wave** voordat hij afloopt, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
-- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen.
-- **Levels:** level 1 en level 3 zitten erin. Het spel start in level 1.
+- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
+- **Levels:** level 1 en level 3 zitten erin. Je kiest er een op het startscherm.
 
 ## Build-handleiding
 
@@ -47,7 +48,7 @@ Het project is te bouwen op een schone pc met alleen de onderstaande programma's
 |---|---|
 | C++-compiler met C++20 (GCC 11+, Clang 14+ of MinGW/MSVC met C++20) | |
 | CMake | 3.21 of nieuwer |
-| Qt | 6.x, met de modules **Widgets**, **Multimedia** (voor de muziek) en **Test** |
+| Qt | 6.x, met de modules **Widgets**, **OpenGLWidgets** (voor het 3D-zwaard, zit in de basisinstallatie), **Multimedia** (voor de muziek) en **Test** |
 | Git | om te klonen |
 
 Qt installeer je op elk systeem op een eigen manier:
@@ -330,6 +331,8 @@ classDiagram
         -QTimer m_pollTimer
         -optional~LevelData~ m_level
         -MusicPlayer m_music
+        -showStartScreen()
+        -loadLevel(int number)
         -checkLevelLoaded()
         -startGame()
         -showEndScreen(title, message)
@@ -377,7 +380,26 @@ classDiagram
         -QAudioOutput m_output
         +playFolder(QString folder)
     }
+    class StartScreen {
+        +levelChosen(int number)
+    }
+    class SwordView {
+        -vector~ModelVertex~ m_vertices
+        -QOpenGLShaderProgram m_program
+        -QOpenGLBuffer m_buffer
+        #initializeGL()
+        #paintGL()
+        -turn()
+    }
+    class ObjModel {
+        +parseObj(objText, mtlText) vector~ModelVertex~
+    }
+    class ModelError {
+        <<exception>>
+    }
     class QMainWindow
+    class QWidget
+    class QOpenGLWidget
     class QGraphicsView
     class QObject
     class runtime_error
@@ -386,8 +408,16 @@ classDiagram
     QGraphicsView <|-- GameView
     QObject <|-- MusicPlayer
     runtime_error <|-- LevelError
+    runtime_error <|-- ModelError
+    QWidget <|-- StartScreen
+    QOpenGLWidget <|-- SwordView
 
     MainWindow *-- AsyncLevelLoader
+    MainWindow --> StartScreen : maakt
+    StartScreen ..> MainWindow : signal levelChosen
+    StartScreen *-- SwordView
+    SwordView ..> ObjModel : leest het zwaard
+    ObjModel ..> ModelError : gooit
     MainWindow --> GameView : maakt
     MainWindow *-- MusicPlayer
     AsyncLevelLoader ..> LevelData : leest JSON
@@ -399,23 +429,24 @@ classDiagram
 ```
 
 **Hoe het samenwerkt:**
-1. `MainWindow` start een `AsyncLevelLoader` die het JSON-bestand in een aparte thread leest. Een `QTimer` controleert of de thread klaar is.
+1. `MainWindow` toont eerst het `StartScreen`. Kiest de speler een level, dan start `MainWindow` een `AsyncLevelLoader` die het JSON-bestand in een aparte thread leest. Een `QTimer` controleert of de thread klaar is.
 2. Bij succes wordt een `Game` gebouwd uit de `LevelData`. Bij een `LevelError` valt het programma terug op het ingebouwde level.
 3. `GameView` laat via een `QTimer` elke tick de `Game` een stap zetten (`update(dt)`) en tekent het resultaat (`FrameEvents`) in een `QGraphicsScene`.
-4. Is het spel gedaan, dan stuurt `GameView` het signal `gameWon` of `gameOver`. `MainWindow` toont dan het eindscherm; de knop "Opnieuw spelen" start hetzelfde level opnieuw.
+4. Is het spel gedaan, dan stuurt `GameView` het signal `gameWon` of `gameOver`. `MainWindow` toont dan het eindscherm; de knop "Opnieuw spelen" start hetzelfde level opnieuw en "Ander level kiezen" gaat terug naar het `StartScreen`.
 
 ## Projectstructuur
 
 ```
 kingdom-td/
 ├── CMakeLists.txt          # bouwt ktd_core (kern), het programma en de tests
-├── resources.qrc           # kaarten en gebouwafbeeldingen (zitten in het programma)
+├── resources.qrc           # afbeeldingen en het 3D-zwaard (zitten in het programma)
 ├── include/ktd/            # headers
 ├── src/                    # implementatie
 ├── tests/                  # unit tests (Qt Test)
 ├── assets/
 │   ├── levels/             # level1.json, level3.json (route, bouwplekken, goud, levens)
 │   ├── maps/               # kaartafbeeldingen
+│   ├── models/             # 3D-zwaard van het startscherm (sword.obj, kleuren in sword.mtl)
 │   └── buildings/          # gebouwsprites
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
@@ -461,6 +492,7 @@ ctest --test-dir build --output-on-failure
 | `test_progression` | moeilijkheidsopbouw over de waves |
 | `test_levelloader` | JSON inlezen, foutafhandeling en het laden in een aparte thread |
 | `test_slotmenu` | bouw- en upgrademenu: prijzen en beschikbaarheid volgen het goud van de speler |
+| `test_objmodel` | 3D-model (OBJ) inlezen: driehoeken, kleuren, schaal en ongeldige bestanden |
 | `test_autostart` | automatische start van de volgende wave, vroeg starten, klik en timer tegelijk, overlappende waves en pauze |
 
 ## Bug tickets
@@ -483,4 +515,5 @@ ctest --test-dir build --output-on-failure
 - Eigen code: MIT-licentie, zie [LICENSE](LICENSE).
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
+- 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
 - Afbeeldingen (kaarten, gebouwen): `<vul hier de bron of maker in>`

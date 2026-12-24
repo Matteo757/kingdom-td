@@ -9,15 +9,16 @@
 #include <QVBoxLayout>
 #include <exception>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <utility>
 #include <QScreen>
 #include "ktd/GameView.h"
+#include "ktd/StartScreen.h"
 
 namespace ktd {
 namespace {
 
-constexpr int kStartLevel = 1;
 constexpr int kPollIntervalMs = 30;
 
 // Het levelbestand staat naast het programma: CMake kopieert assets/levels na het bouwen.
@@ -34,28 +35,41 @@ MainWindow::MainWindow(QWidget* parent)
 {
     setWindowTitle("Kingdom TD");
 
-    auto* loading = new QLabel("Level laden...", this);
-    loading->setAlignment(Qt::AlignCenter);
-    setCentralWidget(loading);
-    resize(1060, 680);
+    showStartScreen();
+    fitWindowToMap();
 
     m_music.playFolder(QCoreApplication::applicationDirPath() + "/music");
-
-    // Het levelbestand wordt in een aparte thread ingelezen; de GUI blijft intussen reageren.
-    m_loader.start(levelFile(kStartLevel));
     connect(&m_pollTimer, &QTimer::timeout, this, &MainWindow::checkLevelLoaded);
+}
+
+void MainWindow::showStartScreen()
+{
+    auto* start = new StartScreen(this);
+    connect(start, &StartScreen::levelChosen, this, &MainWindow::loadLevel);
+    setCentralWidget(start);   // vervangt (en verwijdert) een eventueel vorig spel
+}
+
+void MainWindow::loadLevel(int number)
+{
+    if (m_pollTimer.isActive()) {
+        return;   // er wordt al een level geladen (dubbele klik)
+    }
+    m_levelNumber = number;
+    // Het levelbestand wordt in een aparte thread ingelezen; de GUI blijft intussen reageren.
+    m_loader = std::make_unique<AsyncLevelLoader>();
+    m_loader->start(levelFile(number));
     m_pollTimer.start(kPollIntervalMs);
 }
 
 void MainWindow::checkLevelLoaded()
 {
-    if (!m_loader.isFinished()) {
+    if (!m_loader->isFinished()) {
         return;
     }
     m_pollTimer.stop();
 
     try {
-        m_level = m_loader.result();
+        m_level = m_loader->result();
         startGame();
     } catch (const std::exception& error) {
         // Ontbrekend of ongeldig bestand: val terug op het ingebouwde level in plaats van te stoppen.
@@ -63,13 +77,12 @@ void MainWindow::checkLevelLoaded()
         m_level.reset();
         startGame();
     }
-    fitWindowToMap();
 }
 
 void MainWindow::startGame()
 {
-    Game game = m_level.has_value() ? Game::fromLevel(*m_level) : Game::level(kStartLevel);
-    const int level = m_level.has_value() ? m_level->number : kStartLevel;
+    Game game = m_level.has_value() ? Game::fromLevel(*m_level) : Game::level(m_levelNumber);
+    const int level = m_level.has_value() ? m_level->number : m_levelNumber;
 
     auto* central = new QWidget(this);
     m_layout = new QGridLayout(central);
@@ -88,7 +101,7 @@ void MainWindow::startGame()
         showEndScreen("Verloren", "Er zijn te veel vijanden doorgekomen.");
     });
 
-    setCentralWidget(central);   // vervangt (en verwijdert) het label "Level laden..." of het vorige spel
+    setCentralWidget(central);   // vervangt (en verwijdert) het startscherm of het vorige spel
     view->setFocus();            // zodat de toetsen (pauze, route) meteen werken
 }
 
@@ -108,6 +121,9 @@ void MainWindow::showEndScreen(const QString& title, const QString& message)
     auto* again = new QPushButton("Opnieuw spelen", panel);
     again->setFont(QFont("Arial", 14, QFont::Bold));
     connect(again, &QPushButton::clicked, this, &MainWindow::startGame);
+    auto* menu = new QPushButton("Ander level kiezen", panel);
+    menu->setFont(QFont("Arial", 12));
+    connect(menu, &QPushButton::clicked, this, &MainWindow::showStartScreen);
 
     auto* content = new QVBoxLayout(panel);
     content->setContentsMargins(40, 24, 40, 28);
@@ -115,6 +131,7 @@ void MainWindow::showEndScreen(const QString& title, const QString& message)
     content->addWidget(titleLabel);
     content->addWidget(messageLabel);
     content->addWidget(again, 0, Qt::AlignCenter);
+    content->addWidget(menu, 0, Qt::AlignCenter);
 
     // Zelfde cel als het speelveld: het paneel ligt er in het midden bovenop, ook als het venster van grootte verandert.
     m_layout->addWidget(panel, 0, 0, Qt::AlignCenter);
