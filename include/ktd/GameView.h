@@ -45,8 +45,12 @@ public:
 
     int totalWaves() const;                       // <-- 1. nieuw
 
+public slots:
+    void togglePause();   // pauzeknop, spatiebalk en "Hervatten" in het pauzemenu
+
 signals:
     void goldChanged(int gold);
+    void pauseChanged(bool paused);   // het pauzemenu moet verschijnen of verdwijnen
     void gameOver();
     void gameWon();
 
@@ -116,9 +120,9 @@ private:
     void loadProjectileSprites();
     void applyEvents(const FrameEvents& events);
     void updateUnits();
-    void togglePause();
     void showFireball(const QPointF& center);
     void createWaveButton();
+    void createPauseButton();
     void updateWaveButton();
     void startNextWave();
     void showBonusText(int bonus);
@@ -185,7 +189,7 @@ private:
 
     QTimer m_timer;
     QElapsedTimer m_clock;
-    QGraphicsSimpleTextItem* m_pauseText = nullptr;   // "PAUZE", alleen zichtbaar tijdens de pauze
+    QGraphicsPathItem* m_pauseButton = nullptr;   // rechtsboven in de scene, schaalt mee met de kaart
 
     QGraphicsPathItem* m_hud = nullptr;                // donker paneel linksboven in de scene
     QGraphicsSimpleTextItem* m_hudLives = nullptr;

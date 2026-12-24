@@ -30,6 +30,7 @@ constexpr double kWaveButtonWidth = 132.0;
 constexpr double kWaveButtonHeight = 50.0;
 constexpr double kWaveButtonPathOffset = 70.0;   // px langs het pad vanaf het begin
 constexpr double kWaveButtonLift = 55.0;         // px boven het pad, zodat de eerste vijanden zichtbaar blijven
+constexpr double kPauseButtonSize = 40.0;
 constexpr double kHudMargin = 10.0;     // afstand tot de rand van de kaart
 constexpr double kHudPadding = 8.0;     // ruimte tussen de rand van het paneel en de inhoud
 constexpr double kHudRowHeight = 22.0;
@@ -134,6 +135,24 @@ void GameView::showBonusText(int bonus)
 }
 
 
+void GameView::createPauseButton()
+{
+    QPainterPath shape;
+    shape.addRoundedRect(0, 0, kPauseButtonSize, kPauseButtonSize, 8, 8);
+    m_pauseButton = m_scene->addPath(shape, QPen(kHudBorder, 1), QBrush(kHudBackground));
+    m_pauseButton->setPos(m_scene->width() - kHudMargin - kPauseButtonSize, kHudMargin);
+    m_pauseButton->setZValue(30);
+    m_pauseButton->setCursor(Qt::PointingHandCursor);
+
+    // Het pauzeteken: twee witte balkjes.
+    for (const double x : {12.0, 23.0}) {
+        auto* bar = new QGraphicsRectItem(x, 11, 5, 18, m_pauseButton);
+        bar->setPen(Qt::NoPen);
+        bar->setBrush(Qt::white);
+    }
+}
+
+
 void GameView::createHud()
 {
     const double height = 2 * kHudPadding + 2 * kHudRowHeight + kHudRowGap;
@@ -142,7 +161,7 @@ void GameView::createHud()
     panel.addRoundedRect(0, 0, kHudWidth, height, 8, 8);
     m_hud = m_scene->addPath(panel, QPen(kHudBorder, 1), QBrush(kHudBackground));
     m_hud->setPos(kHudMargin, kHudMargin);
-    m_hud->setZValue(30);   // boven alles, ook boven de pauzetekst en de eindtekst
+    m_hud->setZValue(30);   // boven alles, ook boven de torens en de Start Wave-knop
 
     const QFont rowFont("Arial", 13, QFont::Bold);
     const QFont waveFont("Arial", 12, QFont::Bold);

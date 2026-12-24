@@ -28,6 +28,15 @@ std::filesystem::path levelFile(int number)
     return folder / "levels" / ("level" + std::to_string(number) + ".json");
 }
 
+QPushButton* addButton(QVBoxLayout* content, const QString& text, int fontSize, bool bold)
+{
+    auto* button = new QPushButton(text);
+    button->setFont(QFont("Arial", fontSize, bold ? QFont::Bold : QFont::Normal));
+    button->setFocusPolicy(Qt::NoFocus);   // de toetsen blijven voor het speelveld: spatie hervat het spel
+    content->addWidget(button, 0, Qt::AlignCenter);
+    return button;
+}
+
 }
 
 MainWindow::MainWindow(QWidget* parent)
@@ -101,41 +110,62 @@ void MainWindow::startGame()
         showEndScreen("Verloren", "Er zijn te veel vijanden doorgekomen.");
     });
 
+    connect(view, &GameView::pauseChanged, this, [this, view](bool paused) {
+        if (paused) {
+            showPauseMenu(view);
+        } else if (!m_pauseMenu.isNull()) {
+            m_pauseMenu->hide();
+            m_pauseMenu->deleteLater();   // pas later: we kunnen hier nog in de klik op "Hervatten" zitten
+        }
+    });
+
     setCentralWidget(central);   // vervangt (en verwijdert) het startscherm of het vorige spel
     view->setFocus();            // zodat de toetsen (pauze, route) meteen werken
 }
 
-void MainWindow::showEndScreen(const QString& title, const QString& message)
+QVBoxLayout* MainWindow::openPanel(const QString& title)
 {
     auto* panel = new QFrame(centralWidget());
-    panel->setObjectName("endScreen");
-    panel->setStyleSheet("#endScreen { background: rgba(0, 0, 0, 200); border-radius: 12px; }"
+    panel->setObjectName("panel");
+    panel->setStyleSheet("#panel { background: rgba(0, 0, 0, 200); border-radius: 12px; }"
                          "QLabel { color: white; }");
 
     auto* titleLabel = new QLabel(title, panel);
     titleLabel->setFont(QFont("Arial", 36, QFont::Bold));
     titleLabel->setAlignment(Qt::AlignCenter);
-    auto* messageLabel = new QLabel(message, panel);
-    messageLabel->setFont(QFont("Arial", 14));
-    messageLabel->setAlignment(Qt::AlignCenter);
-    auto* again = new QPushButton("Opnieuw spelen", panel);
-    again->setFont(QFont("Arial", 14, QFont::Bold));
-    connect(again, &QPushButton::clicked, this, &MainWindow::startGame);
-    auto* menu = new QPushButton("Ander level kiezen", panel);
-    menu->setFont(QFont("Arial", 12));
-    connect(menu, &QPushButton::clicked, this, &MainWindow::showStartScreen);
 
     auto* content = new QVBoxLayout(panel);
     content->setContentsMargins(40, 24, 40, 28);
     content->setSpacing(14);
     content->addWidget(titleLabel);
-    content->addWidget(messageLabel);
-    content->addWidget(again, 0, Qt::AlignCenter);
-    content->addWidget(menu, 0, Qt::AlignCenter);
 
     // Zelfde cel als het speelveld: het paneel ligt er in het midden bovenop, ook als het venster van grootte verandert.
     m_layout->addWidget(panel, 0, 0, Qt::AlignCenter);
     panel->raise();
+    return content;
+}
+
+void MainWindow::showPauseMenu(GameView* view)
+{
+    QVBoxLayout* content = openPanel("Pauze");
+    m_pauseMenu = qobject_cast<QFrame*>(content->parentWidget());
+
+    connect(addButton(content, "Hervatten", 14, true), &QPushButton::clicked, view, &GameView::togglePause);
+    connect(addButton(content, "Opnieuw beginnen", 12, false), &QPushButton::clicked, this, &MainWindow::startGame);
+    connect(addButton(content, "Verlaten", 12, false), &QPushButton::clicked, this, &MainWindow::showStartScreen);
+}
+
+void MainWindow::showEndScreen(const QString& title, const QString& message)
+{
+    QVBoxLayout* content = openPanel(title);
+
+    auto* messageLabel = new QLabel(message);
+    messageLabel->setFont(QFont("Arial", 14));
+    messageLabel->setAlignment(Qt::AlignCenter);
+    content->addWidget(messageLabel);
+
+    connect(addButton(content, "Opnieuw spelen", 14, true), &QPushButton::clicked, this, &MainWindow::startGame);
+    connect(addButton(content, "Ander level kiezen", 12, false), &QPushButton::clicked, this, &MainWindow::showStartScreen);
 }
 
 void MainWindow::fitWindowToMap()

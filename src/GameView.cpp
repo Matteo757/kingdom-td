@@ -55,6 +55,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     loadProjectileSprites();
     loadEnemySprites();
     createWaveButton();
+    createPauseButton();
     createPlacementRange();
     createFlagGhost();
     createHud();
@@ -99,6 +100,14 @@ void GameView::mousePressEvent(QMouseEvent* event)
     }
 
     const QPointF scenePos = mapToScene(event->position().toPoint());
+
+    if (event->button() == Qt::LeftButton && m_pauseButton->contains(m_pauseButton->mapFromScene(scenePos))) {
+        togglePause();
+        return;
+    }
+    if (m_game.isPaused()) {
+        return;   // het pauzemenu staat open: eerst hervatten, dan pas weer bouwen of vuurballen gooien
+    }
 
     // Tijdens het plaatsen van een vlag: links plaatst, rechts annuleert, al het andere wordt genegeerd.
     if (m_flagSlot.has_value()) {
@@ -160,6 +169,10 @@ void GameView::mouseMoveEvent(QMouseEvent* event)
 
 void GameView::keyPressEvent(QKeyEvent* event)
 {
+    if (event->key() == Qt::Key_Escape && m_game.isPaused()) {
+        togglePause();   // Esc sluit het pauzemenu
+        return;
+    }
     if (event->key() == Qt::Key_Escape && m_flagSlot.has_value()) {
         endFlagPlacement();   // Esc annuleert het plaatsen van de vlag
         return;
@@ -189,16 +202,13 @@ void GameView::togglePause()
         return;   // na Game Over of Victory valt er niets meer te pauzeren
     }
     m_game.setPaused(!m_game.isPaused());
-
-    if (m_pauseText == nullptr) {
-        m_pauseText = m_scene->addSimpleText("PAUZE", QFont("Arial", 48, QFont::Bold));
-        m_pauseText->setBrush(Qt::white);
-        m_pauseText->setPen(QPen(Qt::black, 2));
-        m_pauseText->setZValue(20);
-        const QRectF box = m_pauseText->boundingRect();
-        m_pauseText->setPos(m_scene->width() / 2 - box.width() / 2, m_scene->height() / 2 - box.height() / 2);
+    if (m_game.isPaused()) {
+        endFlagPlacement();
+        if (!m_openMenu.isNull()) {
+            m_openMenu->close();
+        }
     }
-    m_pauseText->setVisible(m_game.isPaused());
+    emit pauseChanged(m_game.isPaused());
 }
 
 
@@ -367,6 +377,7 @@ void GameView::tick()
 
     if (m_game.isGameOver()) {
         m_timer.stop();
+        m_pauseButton->setVisible(false);
         endFlagPlacement();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();   // na het einde van het spel mag er niet meer gebouwd worden
@@ -374,6 +385,7 @@ void GameView::tick()
         emit gameOver();
     } else if (m_game.isWon()) {
         m_timer.stop();
+        m_pauseButton->setVisible(false);
         endFlagPlacement();
         if (!m_openMenu.isNull()) {
             m_openMenu->close();
