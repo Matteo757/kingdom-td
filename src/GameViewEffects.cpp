@@ -14,20 +14,21 @@ constexpr double kFadePart = 0.6;       // vanaf 60% van haar duur vervaagt ze
 constexpr double kHitLift = 8.0;        // een kogel mikt op de voeten; de inslag tonen we op het lichaam
 constexpr double kFireballTime = 0.5;
 
-// Hoe de inslag van een kogel eruitziet: breedte in sceneruimte en duur in seconden.
+// Hoe de inslag van een kogel eruitziet: breedte in sceneruimte, duur in seconden en dekking (1 = niet doorzichtig).
 struct HitStyle {
     const char* name;
     double width;
     double duration;
+    double opacity;
 };
 
 bool hitStyle(TowerType type, HitStyle& out)
 {
     switch (type) {
-    case TowerType::Archer:    out = {"Arrow",      20.0,  0.15}; return true;   // klein en kort: boogschutters schieten vaak
-    case TowerType::Mage:      out = {"Mage",       48.0,  0.30}; return true;
-    case TowerType::Cannon:    out = {"Cannonball", 50.0,  0.30}; return true;
-    case TowerType::Artillery: out = {"Rocket",     120.0, 0.45}; return true;   // even breed als het gebied dat schade krijgt
+    case TowerType::Archer:    out = {"Arrow",      20.0, 0.15, 1.0}; return true;   // klein en kort: boogschutters schieten vaak
+    case TowerType::Mage:      out = {"Mage",       48.0, 0.30, 1.0}; return true;
+    case TowerType::Cannon:    out = {"Cannonball", 50.0, 0.30, 1.0}; return true;
+    case TowerType::Artillery: out = {"Rocket",     95.0, 0.45, 0.8}; return true;   // iets smaller dan het gebied dat schade krijgt (120)
     case TowerType::Barracks:  return false;
     }
     return false;
@@ -58,18 +59,18 @@ void GameView::showHit(TowerType source, const QPointF& position)
 {
     HitStyle style;
     if (hitStyle(source, style)) {
-        addEffect(source, position - QPointF(0, kHitLift), style.width, style.duration);
+        addEffect(source, position - QPointF(0, kHitLift), style.width, style.duration, style.opacity);
     }
 }
 
 
 void GameView::showFireball(const QPointF& center)
 {
-    addEffect(TowerType::Artillery, center, 2 * Fireball::kRadius, kFireballTime);   // zo breed als het gebied dat schade krijgt
+    addEffect(TowerType::Artillery, center, 2 * Fireball::kRadius, kFireballTime, 1.0);   // zo breed als het gebied dat schade krijgt
 }
 
 
-void GameView::addEffect(TowerType look, const QPointF& center, double width, double duration)
+void GameView::addEffect(TowerType look, const QPointF& center, double width, double duration, double opacity)
 {
     const auto found = m_hitFrames.find(look);
     if (found == m_hitFrames.end()) {
@@ -78,6 +79,7 @@ void GameView::addEffect(TowerType look, const QPointF& center, double width, do
     Effect effect;
     effect.frames = &found->second;
     effect.duration = duration;
+    effect.opacity = opacity;
     effect.scale = width / found->second.front().width();
     effect.sprite = m_scene->addPixmap(QPixmap());
     effect.sprite->setTransformationMode(Qt::SmoothTransformation);
@@ -116,7 +118,7 @@ void GameView::drawEffect(const Effect& effect)
     effect.sprite->setPixmap(frames[index]);
     effect.sprite->setOffset(-frames[index].width() / 2.0, -frames[index].height() / 2.0);
     effect.sprite->setScale(effect.scale * size);
-    effect.sprite->setOpacity(progress < kFadePart ? 1.0 : (1.0 - progress) / (1.0 - kFadePart));
+    effect.sprite->setOpacity(effect.opacity * std::min(1.0, (1.0 - progress) / (1.0 - kFadePart)));
 }
 
 } // namespace ktd

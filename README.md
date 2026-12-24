@@ -454,7 +454,8 @@ kingdom-td/
 │   ├── buildings/          # gebouwsprites
 │   ├── soldiers/           # sprites van de soldaten (lopen, aanvallen, sterven)
 │   ├── explosions/         # explosies bij de inslag van kogels en de vuurbal
-│   └── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
+│   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
+│   └── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
 
@@ -523,4 +524,4 @@ ctest --test-dir build --output-on-failure
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
-- Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, explosies): `<vul hier de bron of maker in>`
+- Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies): `<vul hier de bron of maker in>`

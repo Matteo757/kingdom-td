@@ -75,8 +75,9 @@ private:
         QGraphicsPathItem* cross = nullptr;
     };
 
-    // Een boogschutter op een Archer Tower: spannen (tot vlak voor zijn schot), schieten en daarna weer rusten.
-    struct ArcherView {
+    // Een boogschutter op een Archer Tower of de magiër op een Mage Tower: spannen of staf heffen (tot vlak voor het
+    // schot), schieten en daarna weer rusten.
+    struct ShooterView {
         enum class State { Resting, Drawing, Releasing };
         enum class Aim { Side, Down, Up };
         QGraphicsPixmapItem* sprite = nullptr;
@@ -86,8 +87,11 @@ private:
         bool facingLeft = false;
     };
 
-    struct ArcherFrames {
+    struct ShooterFrames {
         std::vector<QPixmap> idle, shootSide, shootDown, shootUp;
+        std::size_t drawFrames = 0;    // zoveel beelden komen vóór het schot
+        bool backFacesLeft = false;    // kijkt het achteraanzicht (shootUp) naar links?
+        bool ready = false;            // zijn alle beelden gevonden?
     };
 
     struct SlotView {
@@ -95,9 +99,8 @@ private:
         QGraphicsEllipseItem* marker = nullptr;
         QGraphicsEllipseItem* range = nullptr;
         QGraphicsPixmapItem* body = nullptr;
-        std::array<ArcherView, 2> archers;                       // de twee boogschutters op een Archer Tower
+        std::array<ShooterView, 2> shooters;                     // de twee boogschutters of de ene magiër
         std::size_t shotsSeen = 0;                               // Tower::shotCount() bij de vorige tick
-        QGraphicsEllipseItem* mage = nullptr;                    // het paarse magiërtje op een Mage Tower
         QGraphicsSimpleTextItem* label = nullptr;
     };
 
@@ -121,6 +124,7 @@ private:
     struct ProjectileView {
         QGraphicsItem* item = nullptr;
         TowerType source = TowerType::Archer;   // bepaalt welke inslag we tonen
+        QPointF offset;                         // magiebol: van het lanceerpunt naar het kristal van de magiër
     };
 
     // Een explosie die groeit, haar beelden afspeelt en vervaagt.
@@ -130,6 +134,7 @@ private:
         double time = 0.0;
         double duration = 0.0;
         double scale = 1.0;
+        double opacity = 1.0;
     };
 
     struct DyingEnemy {
@@ -146,12 +151,13 @@ private:
     void showTower(std::size_t index);
     void refreshLabel(std::size_t index);
     void refreshSprite(std::size_t index);
-    void loadArcherSprites();
-    void placeArchers(std::size_t index);
-    void updateArchers(double dt);
-    void aimArcher(ArcherView& archer, const Tower& tower, const Enemy& target);
-    void showArcher(ArcherView& archer);
-    void updateMage(std::size_t index);   
+    void loadShooterSprites();
+    const ShooterFrames* shooterFrames(TowerType type) const;
+    void placeShooters(std::size_t index);
+    void updateShooters(double dt);
+    void aimShooter(ShooterView& figure, const Tower& tower, const Enemy& target);
+    void showShooter(ShooterView& figure, const ShooterFrames& f);
+    QPointF crystalOffset(const Projectile& bolt) const;
     void openMenu(std::size_t index, const QPoint& globalPos);
     void build(std::size_t index, TowerType type);
     void upgrade(std::size_t index);
@@ -169,7 +175,7 @@ private:
     void loadEffectSprites();
     void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
     void showFireball(const QPointF& center);
-    void addEffect(TowerType look, const QPointF& center, double width, double duration);
+    void addEffect(TowerType look, const QPointF& center, double width, double duration, double opacity);
     void updateEffects(double dt);
     void drawEffect(const Effect& effect);
     void createWaveButton();
@@ -210,8 +216,8 @@ private:
     std::vector<SlotView> m_slotViews;
     std::unordered_map<TowerType, std::vector<QPixmap>> m_hitFrames;
     std::vector<Effect> m_effects;
-    ArcherFrames m_archerFrames;
-    bool m_archerFramesReady = false;
+    ShooterFrames m_archerFrames;
+    ShooterFrames m_mageFrames;
     UnitFrames m_soldierFrames;
     bool m_soldierFramesReady = false;
     std::unordered_map<const Soldier*, SoldierAnim> m_soldierAnims;   // van alle barracks samen

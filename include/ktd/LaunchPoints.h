@@ -27,13 +27,14 @@ inline constexpr std::array<std::array<LaunchPoint, 2>, 3> kArcherLaunchPoints =
     {{{-8.0, -56.8}, {8.0, -56.8}}},    // level 3
 }};
 
-// ---- Mage Tower: het magiërtje ----
-// Eén punt per level (1, 2, 3): het midden van de bovenkant van de toren. De magiebol begint hier en de paarse
-// stip op de toren wordt hier ook getekend.
+// ---- Mage Tower: de magiër ----
+// Eén punt per level (1, 2, 3). Dit is dé plek om de magiër te verplaatsen: de GUI zet zijn voeten kMageStaffHeight
+// lager en laat de magiebol zichtbaar uit zijn kristal vertrekken, dat in elke kijkrichting net ergens anders zit.
+inline constexpr double kMageStaffHeight = 24.0;
 inline constexpr std::array<std::array<LaunchPoint, 1>, 3> kMageLaunchPoints = {{
-    {{{0.0, -41.4}}},     // level 1 (midden van de open top)
-    {{{-1.6, -56.2}}},    // level 2 (midden van de bol)
-    {{{-1.2, -70.7}}},    // level 3 (midden van de bol)
+    {{{0.0, -60.0}}},    // level 1
+    {{{0.0, -62.0}}},    // level 2
+    {{{0.0, -72.0}}},    // level 3
 }};
 
 // De lanceerpunten van een toren op dit level. Een lege lijst betekent: nog geen eigen punten, de kogels

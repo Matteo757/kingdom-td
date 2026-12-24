@@ -28,7 +28,6 @@ namespace {
 
 constexpr double kSpriteWidth = 90.0;  // standaardbreedte van een toren in sceneruimte (groter = toren groter)
 constexpr double kSpriteDrop = 18.0;    // hoeveel px de onderkant van de toren onder het midden van de bouwplek ligt (groter = lager)
-constexpr double kMageDotRadius = 3.8;   // in sceneruimte
 
 QString spriteName(TowerType type)
 {
@@ -131,31 +130,8 @@ void GameView::refreshSprite(std::size_t index)
     body->setScale(1.0 / kSpriteSupersample);
     body->setOffset(-sprite.width() / 2.0, kSpriteDrop * kSpriteSupersample - sprite.height());
     
-    if (tower.type() == TowerType::Archer) {
-        placeArchers(index);
-    }
-    if (tower.type() == TowerType::Mage) {
-        updateMage(index);
-    }
+    placeShooters(index);
 }
-
-void GameView::updateMage(std::size_t index)
-{
-    SlotView& view = m_slotViews[index];
-    const std::span<const LaunchPoint> points = launchPoints(TowerType::Mage, m_game.buildSlots()[index].tower->level());
-    if (points.empty()) {
-        return;
-    }
-
-    if (view.mage == nullptr) {
-        const double r = kMageDotRadius * kSpriteSupersample;
-        view.mage = new QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r, view.body);
-        view.mage->setBrush(QColor(150, 60, 220));
-        view.mage->setPen(QPen(QColor(235, 220, 255), 1.2 * kSpriteSupersample));
-    }
-    view.mage->setPos(points[0].x * kSpriteSupersample, points[0].y * kSpriteSupersample);
-}
-
 
 void GameView::openMenu(std::size_t index, const QPoint& globalPos)
 {
@@ -259,13 +235,12 @@ void GameView::clearTowerView(std::size_t index)
 
     // Vereiste 42: 42. dynamic memory removing (delete or kill children)
     // Bij het verkopen worden de tekeningen van de toren met delete verwijderd. delete view.body ruimt ook zijn kinderen op
-    // (de boogschutters of de mage) en delete view.flag.root ook de paal, de ring en het kruis. Die kinderen krijgen dus geen
+    // (de boogschutters of de magiër) en delete view.flag.root ook de paal, de ring en het kruis. Die kinderen krijgen dus geen
     // eigen delete, want dat zou dubbel zijn. Daarna gaan de pointers op nullptr, zodat niemand ze nog gebruikt.
     // Een item uit de scene halen = het verwijderen: QGraphicsItem haalt zichzelf en zijn kinderen uit de scene.
-    delete view.body;               // de twee boogschutters zijn kinderen van de body
+    delete view.body;               // de boogschutters en de magiër zijn kinderen van de body
     view.body = nullptr;
-    view.archers = {};
-    view.mage = nullptr;
+    view.shooters = {};
     delete view.range;
     view.range = nullptr;
     delete view.label;

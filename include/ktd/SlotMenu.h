@@ -11,8 +11,9 @@
 namespace ktd {
 
 // De torens die op een lege bouwplek gebouwd kunnen worden, in de volgorde van het menu.
-constexpr std::array<TowerType, 5> kBuildableTowers = {
-    TowerType::Archer, TowerType::Cannon, TowerType::Mage, TowerType::Barracks, TowerType::Artillery
+// De Cannon Tower is tijdelijk uit het spel: zet TowerType::Cannon hier terug (en 4 weer op 5) om hem opnieuw te kunnen bouwen.
+constexpr std::array<TowerType, 4> kBuildableTowers = {
+    TowerType::Archer, TowerType::Mage, TowerType::Barracks, TowerType::Artillery
 };
 
 enum class MenuAction : std::uint8_t { Build, Upgrade, MaxLevel, Sell };

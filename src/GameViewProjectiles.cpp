@@ -91,9 +91,14 @@ void GameView::syncProjectiles()
                 item = m_scene->addEllipse(-4, -4, 8, 8, QPen(Qt::black, 1), QBrush(Qt::white));
             }
             item->setZValue(10);
-            it = m_projectileItems.emplace(projectile.id(), ProjectileView{item, projectile.source()}).first;
+            it = m_projectileItems.emplace(projectile.id(), ProjectileView{item, projectile.source(), {}}).first;
+            if (projectile.source() == TowerType::Mage) {
+                it->second.offset = crystalOffset(projectile);
+            }
         }
-        it->second.item->setPos(projectile.position().x, projectile.position().y);
+        // Een magiebol begint in het kristal; onderweg verdwijnt dat verschil, zodat hij precies op zijn doel landt.
+        it->second.item->setPos(QPointF(projectile.position().x, projectile.position().y)
+                                + it->second.offset * (1.0 - projectile.progress()));
         it->second.item->setRotation(projectile.angleDegrees());
     }
 
