@@ -30,6 +30,7 @@ private:
     QPixmap m_background;
     QPixmap m_scaledBackground;   // al op de grootte van het venster, zodat tekenen snel gaat
     QPixmap m_titleBoard;
+    QPixmap m_logo;               // de naam van het spel, op het titelbord
     QRectF m_titleRect;
     SwordView* m_sword;
     std::vector<LevelButton*> m_levels;

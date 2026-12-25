@@ -25,6 +25,12 @@ std::filesystem::path levelFile(int number)
     return folder / "levels" / ("level" + std::to_string(number) + ".json");
 }
 
+// CMake kopieert ook assets/music. De naam van een bestand bepaalt wanneer het speelt: zie MusicPlayer::play().
+QString musicFolder()
+{
+    return QCoreApplication::applicationDirPath() + "/music";
+}
+
 }
 
 MainWindow::MainWindow(QWidget* parent)
@@ -35,12 +41,12 @@ MainWindow::MainWindow(QWidget* parent)
     showStartScreen();
     fitWindowToMap();
 
-    m_music.playFolder(QCoreApplication::applicationDirPath() + "/music");
     connect(&m_pollTimer, &QTimer::timeout, this, &MainWindow::checkLevelLoaded);
 }
 
 void MainWindow::showStartScreen()
 {
+    m_music.play(musicFolder(), "Menu soundtrack");
     auto* start = new StartScreen(this);
     connect(start, &StartScreen::levelChosen, this, &MainWindow::loadLevel);
     setCentralWidget(start);   // vervangt (en verwijdert) een eventueel vorig spel
@@ -78,6 +84,7 @@ void MainWindow::checkLevelLoaded()
 
 void MainWindow::startGame()
 {
+    m_music.play(musicFolder(), "Battle soundtrack");
     Game game = m_level.has_value() ? Game::fromLevel(*m_level) : Game::level(m_levelNumber);
     const int level = m_level.has_value() ? m_level->number : m_levelNumber;
 

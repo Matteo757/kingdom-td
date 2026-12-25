@@ -21,13 +21,14 @@ struct LevelChoice {
 constexpr LevelChoice kLevels[] = {{1, true}, {2, false}, {3, false}};
 
 // Maten in pixels van de kaart (1024 x 576); resizeEvent() schaalt ze naar het venster.
-constexpr double kTitleTop = 10.0;
-constexpr double kTitleWidth = 430.0;
-constexpr double kTitleMaxHeight = 145.0;
-constexpr double kTitleTextMiddle = 0.56;   // hoogte van de tekst op het bord: onder de kroon
-constexpr double kSwordTop = 156.0;
+constexpr double kTitleTop = 8.0;
+constexpr double kTitleWidth = 460.0;
+constexpr double kTitleMaxHeight = 155.0;
+constexpr double kLogoWidth = 0.82;         // breedte van het logo, als deel van het bord
+constexpr double kLogoMiddle = 0.55;        // hoogte van het logo op het bord: onder de kroon
+constexpr double kSwordTop = 162.0;
 constexpr double kSwordWidth = 460.0;
-constexpr double kSwordHeight = 270.0;
+constexpr double kSwordHeight = 264.0;
 constexpr double kLevelTop = 432.0;
 constexpr double kLevelSize = 116.0;
 constexpr double kLevelGap = 34.0;
@@ -110,6 +111,7 @@ StartScreen::StartScreen(QWidget* parent)
     : QWidget(parent)
     , m_background(loadMenuPicture("StartMenu-Background"))
     , m_titleBoard(loadMenuPicture("StartMenu-Title"))
+    , m_logo(loadMenuPicture("StartMenu-Logo"))
     , m_sword(new SwordView(this))
 {
     for (const LevelChoice& level : kLevels) {
@@ -161,8 +163,11 @@ void StartScreen::paintEvent(QPaintEvent*)
     if (!m_titleBoard.isNull()) {
         painter.drawPixmap(m_titleRect, m_titleBoard, QRectF(m_titleBoard.rect()));
     }
-    painter.setFont(menuFont(36 * m_scale));
-    drawMenuText(painter, m_titleRect.translated(0, m_titleRect.height() * (kTitleTextMiddle - 0.5)), "Kingdom Defense", kGold);
+    if (!m_logo.isNull()) {
+        QRectF logo(QPointF(), QSizeF(m_logo.size()) * (m_titleRect.width() * kLogoWidth / m_logo.width()));
+        logo.moveCenter({m_titleRect.center().x(), m_titleRect.top() + m_titleRect.height() * kLogoMiddle});
+        painter.drawPixmap(logo, m_logo, QRectF(m_logo.rect()));
+    }
 }
 
 } // namespace ktd

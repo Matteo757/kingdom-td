@@ -410,7 +410,8 @@ classDiagram
     class MusicPlayer {
         -QMediaPlayer m_player
         -QAudioOutput m_output
-        +playFolder(QString folder)
+        -QStringList m_tracks
+        +play(QString folder, QString name)
         +setMuted(bool)
         +isMuted() bool
     }
@@ -495,6 +496,7 @@ kingdom-td/
 │   ├── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
 │   ├── menu/               # afbeeldingen van alle menu's en het startscherm
 │   ├── places/             # sprite van een lege bouwplek
+│   ├── music/              # menumuziek en gevechtsmuziek (zie README.txt in die map)
 │   └── hud/                # statusbalk, pauzeknop en wave-knop
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
@@ -565,4 +567,5 @@ ctest --test-dir build --output-on-failure
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
+- Muziek (`assets/music/`): `Battle soundtrack I` is *A Wizard's Worst Nightmare* van Ari Pulkkinen. `Battle soundtrack II`, `Battle soundtrack III` en `Menu soundtrack`: `<vul hier de bron, maker en licentie in>`
 - Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu, statusbalk en knoppen): `<vul hier de bron of maker in>`
