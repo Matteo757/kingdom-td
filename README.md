@@ -1,4 +1,4 @@
-# Kingdom TD
+# Kingdom Defense
 
 Een tower defense game in C++20 en Qt 6, geïnspireerd op Kingdom Rush. Vijanden lopen over een pad naar je kasteel. Jij bouwt torens op de bouwplekken om ze tegen te houden, en gooit af en toe een vuurbal.
 
@@ -19,7 +19,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 
 | Actie | Besturing |
 |---|---|
-| Level kiezen | Klik op het startscherm op **Level 1** of **Level 3**. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
+| Level kiezen | Klik op het startscherm op een vakje met een nummer. Een grijs vakje met een slot is nog niet speelbaar. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
 | Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Toren upgraden of verkopen | Linkermuisknop op een toren opent een ring rond die toren: bovenaan upgrade je, onderaan verkoop je. Grijs met een rode prijs is te duur, `MAX` is het hoogste level. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Vuurbal gooien | Klik linksonder op het vakje met de vuurbal en daarna op de kaart, of klik meteen met de rechtermuisknop op de kaart |
@@ -37,7 +37,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
 - **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
-- **Levels:** level 1 en level 3 zitten erin. Je kiest er een op het startscherm.
+- **Levels:** het startscherm toont level 1, 2 en 3. Alleen level 1 is nu speelbaar; level 2 en 3 staan op slot.
 
 ## Build-handleiding
 
@@ -493,7 +493,7 @@ kingdom-td/
 │   ├── fire/               # vuurregen: vallende bal, inslag en brandplek
 │   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
 │   ├── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
-│   ├── menu/               # kader en iconen van het bouwmenu
+│   ├── menu/               # afbeeldingen van alle menu's en het startscherm
 │   ├── places/             # sprite van een lege bouwplek
 │   └── hud/                # statusbalk, pauzeknop en wave-knop
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)

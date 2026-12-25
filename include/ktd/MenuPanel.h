@@ -1,6 +1,9 @@
 #ifndef KTD_MENUPANEL_H
 #define KTD_MENUPANEL_H
 
+#include <QColor>
+#include <QFont>
+#include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
 #include <QString>
@@ -8,6 +11,11 @@
 #include <vector>
 
 namespace ktd {
+
+// Gedeeld door alle menu's met afbeeldingen (MenuPanel en StartScreen).
+QPixmap loadMenuPicture(const QString& name);   // uit assets/menu, zonder ".png"
+QFont menuFont(double pixelSize);
+void drawMenuText(QPainter& painter, const QRectF& area, const QString& text, const QColor& color);   // met een donkere rand: overal leesbaar
 
 // Een knop die zichzelf met een afbeelding tekent. Met tekst wordt het een houten knop die in de breedte uitrekt; zonder
 // tekst (de geluidsknop) wordt alleen de afbeelding getoond.

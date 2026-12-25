@@ -30,7 +30,7 @@ std::filesystem::path levelFile(int number)
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
-    setWindowTitle("Kingdom TD");
+    setWindowTitle("Kingdom Defense");
 
     showStartScreen();
     fitWindowToMap();

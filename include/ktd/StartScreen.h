@@ -1,11 +1,18 @@
 #ifndef KTD_STARTSCREEN_H
 #define KTD_STARTSCREEN_H
 
+#include <QPixmap>
+#include <QRectF>
 #include <QWidget>
+#include <vector>
 
 namespace ktd {
 
-// Het eerste scherm van het spel: links het draaiende 3D-zwaard (SwordView), rechts de titel en een knop per level.
+class LevelButton;
+class SwordView;
+
+// Het eerste scherm van het spel: bovenaan de titel, in het midden het draaiende 3D-zwaard (SwordView) en onderaan een knop
+// per level. Een level dat nog niet speelbaar is, staat er grijs en met een slot bij.
 class StartScreen : public QWidget {
     Q_OBJECT
 
@@ -14,6 +21,19 @@ public:
 
 signals:
     void levelChosen(int number);
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+    void paintEvent(QPaintEvent* event) override;
+
+private:
+    QPixmap m_background;
+    QPixmap m_scaledBackground;   // al op de grootte van het venster, zodat tekenen snel gaat
+    QPixmap m_titleBoard;
+    QRectF m_titleRect;
+    SwordView* m_sword;
+    std::vector<LevelButton*> m_levels;
+    double m_scale = 1.0;         // schermpixels per pixel van de kaart
 };
 
 }

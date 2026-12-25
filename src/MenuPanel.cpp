@@ -37,34 +37,6 @@ const QColor kTextColor(255, 240, 205);
 const QColor kTitleColor(255, 215, 90);
 const QColor kButtonTextColor(60, 32, 14);
 
-QPixmap loadPicture(const QString& name)
-{
-    const QPixmap picture(QString(":/assets/menu/%1.png").arg(name));
-    if (picture.isNull()) {
-        qWarning() << "Afbeelding van het menu niet gevonden:" << name;
-    }
-    return picture;
-}
-
-QFont textFont(double pixelSize)
-{
-    QFont font("Arial");
-    font.setPixelSize(std::max(1, static_cast<int>(pixelSize)));
-    font.setBold(true);
-    return font;
-}
-
-// Tekent tekst met een donkere rand, zodat ze op elke achtergrond leesbaar is.
-void drawText(QPainter& painter, const QRectF& area, const QString& text, const QColor& color)
-{
-    painter.setPen(QColor(30, 15, 8));
-    for (const QPointF offset : {QPointF(-1, 0), QPointF(1, 0), QPointF(0, -1), QPointF(0, 2)}) {
-        painter.drawText(area.translated(offset), Qt::AlignCenter | Qt::TextWordWrap, text);
-    }
-    painter.setPen(color);
-    painter.drawText(area, Qt::AlignCenter | Qt::TextWordWrap, text);
-}
-
 // Tekent een afbeelding in drie stukken: het eerste en het laatste houden hun vorm, het middelste vult de rest.
 // 'edge' is de lengte van zo'n eindstuk in pixels van de afbeelding.
 // Alles valt op hele pixels, anders is er een dun lijntje te zien waar twee stukken elkaar raken.
@@ -95,9 +67,37 @@ void drawStretched(QPainter& painter, const QRectF& area, const QPixmap& picture
 } // namespace
 
 
+QPixmap loadMenuPicture(const QString& name)
+{
+    const QPixmap picture(QString(":/assets/menu/%1.png").arg(name));
+    if (picture.isNull()) {
+        qWarning() << "Afbeelding van het menu niet gevonden:" << name;
+    }
+    return picture;
+}
+
+QFont menuFont(double pixelSize)
+{
+    QFont font("Arial");
+    font.setPixelSize(std::max(1, static_cast<int>(pixelSize)));
+    font.setBold(true);
+    return font;
+}
+
+void drawMenuText(QPainter& painter, const QRectF& area, const QString& text, const QColor& color)
+{
+    painter.setPen(QColor(30, 15, 8));
+    for (const QPointF offset : {QPointF(-1, 0), QPointF(1, 0), QPointF(0, -1), QPointF(0, 2)}) {
+        painter.drawText(area.translated(offset), Qt::AlignCenter | Qt::TextWordWrap, text);
+    }
+    painter.setPen(color);
+    painter.drawText(area, Qt::AlignCenter | Qt::TextWordWrap, text);
+}
+
+
 PictureButton::PictureButton(const QString& picture, const QString& text, QWidget* parent)
     : QPushButton(text, parent)
-    , m_picture(loadPicture(picture))
+    , m_picture(loadMenuPicture(picture))
 {
     setFocusPolicy(Qt::NoFocus);          // de toetsen blijven voor het speelveld: spatie hervat het spel
     setCursor(Qt::PointingHandCursor);
@@ -106,13 +106,13 @@ PictureButton::PictureButton(const QString& picture, const QString& text, QWidge
 
 void PictureButton::setPicture(const QString& picture)
 {
-    m_picture = loadPicture(picture);
+    m_picture = loadMenuPicture(picture);
     update();
 }
 
 void PictureButton::setTextSize(int pixelSize)
 {
-    setFont(textFont(pixelSize));
+    setFont(menuFont(pixelSize));
 }
 
 void PictureButton::paintEvent(QPaintEvent*)
@@ -146,7 +146,7 @@ void PictureButton::paintEvent(QPaintEvent*)
 MenuPanel::MenuPanel(const QString& title, QWidget* parent)
     : QWidget(parent)
     , m_title(title)
-    , m_wood(loadPicture("Panel"))
+    , m_wood(loadMenuPicture("Panel"))
 {
     parent->installEventFilter(this);
     arrange();
@@ -154,7 +154,7 @@ MenuPanel::MenuPanel(const QString& title, QWidget* parent)
 
 void MenuPanel::setBanner(const QString& picture)
 {
-    m_banner = loadPicture(picture);
+    m_banner = loadMenuPicture(picture);
     arrange();
 }
 
@@ -233,15 +233,15 @@ void MenuPanel::paintEvent(QPaintEvent*)
     };
     if (m_banner.isNull()) {
         const double woodHeight = m_wood.isNull() ? 0.0 : m_panelRect.width() * m_wood.height() / m_wood.width();
-        painter.setFont(textFont(21 * m_scale));
-        drawText(painter, lineAt(m_panelRect, woodHeight, kTitleMiddle), m_title, kTitleColor);
+        painter.setFont(menuFont(21 * m_scale));
+        drawMenuText(painter, lineAt(m_panelRect, woodHeight, kTitleMiddle), m_title, kTitleColor);
     } else {
         painter.drawPixmap(m_bannerRect, m_banner, QRectF(m_banner.rect()));
-        painter.setFont(textFont(25 * m_scale));
-        drawText(painter, lineAt(m_bannerRect, m_bannerRect.height(), kBannerTextMiddle), m_title, kTextColor);
+        painter.setFont(menuFont(25 * m_scale));
+        drawMenuText(painter, lineAt(m_bannerRect, m_bannerRect.height(), kBannerTextMiddle), m_title, kTextColor);
     }
-    painter.setFont(textFont(14 * m_scale));
-    drawText(painter, m_messageRect, m_message, kTextColor);
+    painter.setFont(menuFont(14 * m_scale));
+    drawMenuText(painter, m_messageRect, m_message, kTextColor);
 }
 
 }

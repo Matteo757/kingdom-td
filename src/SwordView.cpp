@@ -14,7 +14,7 @@ constexpr float kDegreesPerSecond = 45.0f;
 constexpr float kDegreesPerPixel = 0.5f;
 constexpr float kMaxPitch = 80.0f;
 constexpr float kLean = -18.0f;            // het zwaard staat een beetje schuin
-constexpr float kCameraDistance = 4.2f;
+constexpr float kCameraDistance = 3.4f;
 constexpr float kViewAngle = 34.0f;        // openingshoek van de camera, in graden
 
 const char* const kVertexShader = R"(
@@ -69,7 +69,9 @@ SwordView::SwordView(QWidget* parent)
     QSurfaceFormat surface = format();
     surface.setDepthBufferSize(24);
     surface.setSamples(4);   // gladde randen
+    surface.setAlphaBufferSize(8);
     setFormat(surface);
+    setAttribute(Qt::WA_AlwaysStackOnTop);   // anders is de achtergrond van het startscherm niet te zien achter het zwaard
     setCursor(Qt::OpenHandCursor);
 
     try {
@@ -93,7 +95,7 @@ SwordView::~SwordView()
 void SwordView::initializeGL()
 {
     initializeOpenGLFunctions();
-    glClearColor(0x1b / 255.0f, 0x24 / 255.0f, 0x30 / 255.0f, 1.0f);   // dezelfde kleur als StartScreen
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);   // doorzichtig: achter het zwaard blijft het startscherm zichtbaar
     glEnable(GL_DEPTH_TEST);
 
     const bool ready = m_program.addShaderFromSourceCode(QOpenGLShader::Vertex, kVertexShader)
