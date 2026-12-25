@@ -489,7 +489,8 @@ kingdom-td/
 │   ├── models/             # 3D-zwaard van het startscherm (sword.obj, kleuren in sword.mtl)
 │   ├── buildings/          # gebouwsprites
 │   ├── soldiers/           # sprites van de soldaten (lopen, aanvallen, sterven)
-│   ├── explosions/         # explosies bij de inslag van kogels en de vuurbal
+│   ├── explosions/         # explosies bij de inslag van kogels
+│   ├── fire/               # vuurregen: vallende bal, inslag en brandplek
 │   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
 │   ├── mages/              # sprites van de magiër op de mage tower (rusten, toveren)
 │   ├── menu/               # kader en iconen van het bouwmenu

@@ -160,6 +160,18 @@ private:
         double opacity = 1.0;
     };
 
+    // Een vallende bal van de vuurregen, met alles wat hij achterlaat.
+    struct FireDrop {
+        QPointF target;                          // waar hij de grond raakt
+        double time = 0.0;                       // sinds het begin van zijn val; negatief = hij moet nog vertrekken
+        QGraphicsPixmapItem* sprite = nullptr;   // de bal en daarna de inslag
+        QGraphicsPixmapItem* scorch = nullptr;   // de brandplek
+    };
+
+    struct FireFrames {
+        std::vector<QPixmap> ball, impact, scorch;
+    };
+
     struct DyingEnemy {
         QGraphicsPixmapItem* sprite = nullptr;
         const UnitFrames* frames = nullptr;
@@ -240,7 +252,13 @@ private:
 
     void loadEffectSprites();
     void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
-    void showFireball(const QPointF& center);
+
+    // --- De vuurregen van de vuurbal: vallende ballen, inslagen en brandplekken ---
+    void loadFireRainSprites();
+    void startFireRain(const QPointF& center);
+    void updateFireRain(double dt);
+    void showFireDrop(FireDrop& drop);
+
     void addEffect(TowerType look, const QPointF& center, double width, double duration, double opacity);
     void updateEffects(double dt);
     void drawEffect(const Effect& effect);
@@ -286,6 +304,8 @@ private:
     std::vector<SlotView> m_slotViews;
     std::unordered_map<TowerType, std::vector<QPixmap>> m_hitFrames;
     std::vector<Effect> m_effects;
+    FireFrames m_fireFrames;
+    std::vector<FireDrop> m_fireDrops;
     ShooterFrames m_archerFrames;
     ShooterFrames m_mageFrames;
     UnitFrames m_soldierFrames;

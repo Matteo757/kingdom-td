@@ -66,6 +66,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     loadFarmerSprites();
     loadShooterSprites();
     loadEffectSprites();
+    loadFireRainSprites();
     createWaveButton();
     createPauseButton();
     createPlacementRange();
@@ -454,6 +455,7 @@ void GameView::tick()
     updateShooters(dt);
     syncProjectiles();
     updateEffects(dt);
+    updateFireRain(dt);
     updateWaveButton();
     updateSpellBar();
     updateHud();

@@ -70,7 +70,7 @@ bool GameView::castFireball(const QPointF& scenePos)
     if (!m_timer.isActive() || !m_game.castFireball({scenePos.x(), scenePos.y()})) {
         return false;
     }
-    showFireball(scenePos);
+    startFireRain(scenePos);
     return true;
 }
 

@@ -274,6 +274,17 @@
         <file>assets/hud/Hud-SpellFarmers.png</file>
         <file>assets/hud/Hud-SpellFireball.png</file>
         <file>assets/hud/Hud-Spells.png</file>
+        <file>assets/fire/Fire-Ball01.png</file>
+        <file>assets/fire/Fire-Ball02.png</file>
+        <file>assets/fire/Fire-Ball03.png</file>
+        <file>assets/fire/Fire-Ball04.png</file>
+        <file>assets/fire/Fire-Impact01.png</file>
+        <file>assets/fire/Fire-Impact02.png</file>
+        <file>assets/fire/Fire-Impact03.png</file>
+        <file>assets/fire/Fire-Impact04.png</file>
+        <file>assets/fire/Fire-Impact05.png</file>
+        <file>assets/fire/Fire-Impact06.png</file>
+        <file>assets/fire/Fire-Scorch01.png</file>
         <file>assets/explosions/Explosion-Arrow01.png</file>
         <file>assets/explosions/Explosion-Cannonball01.png</file>
         <file>assets/explosions/Explosion-Mage01.png</file>

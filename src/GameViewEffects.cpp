@@ -12,7 +12,6 @@ constexpr double kStartSize = 0.6;      // een explosie begint op 60% van haar g
 constexpr double kGrowPart = 0.35;      // ... en is volgroeid na 35% van haar duur
 constexpr double kFadePart = 0.6;       // vanaf 60% van haar duur vervaagt ze
 constexpr double kHitLift = 8.0;        // een kogel mikt op de voeten; de inslag tonen we op het lichaam
-constexpr double kFireballTime = 0.5;
 
 // Hoe de inslag van een kogel eruitziet: breedte in sceneruimte, duur in seconden en dekking (1 = niet doorzichtig).
 struct HitStyle {
@@ -61,12 +60,6 @@ void GameView::showHit(TowerType source, const QPointF& position)
     if (hitStyle(source, style)) {
         addEffect(source, position - QPointF(0, kHitLift), style.width, style.duration, style.opacity);
     }
-}
-
-
-void GameView::showFireball(const QPointF& center)
-{
-    addEffect(TowerType::Artillery, center, 2 * Fireball::kRadius, kFireballTime, 1.0);   // zo breed als het gebied dat schade krijgt
 }
 
 
