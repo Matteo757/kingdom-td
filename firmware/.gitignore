@@ -1,0 +1,21 @@
+# Bibliotheken: "make getlibs" haalt ze op (de versies staan in deps/)
+libs/
+mtb_shared/
+
+# Gebouwde en gegenereerde bestanden
+build/
+GeneratedSource/
+*.lock
+*.log
+.mtbqueryapi
+.mtb-prefs.json
+.ninja_*
+
+# Persoonlijke instellingen van Eclipse, clangd en VS Code
+.cproject
+.project
+.settings/
+.metadata/
+.mtbLaunchConfigs/
+.vscode/
+.clangd

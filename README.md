@@ -520,12 +520,21 @@ Het bord en het spel praten via UART over de USB-kabel (115200 baud, 8N1). Elk b
 
 Het spel zoekt het bord zelf, ook als je het pas tijdens het spelen insteekt. Sluit een seriële monitor eerst af, want maar één programma tegelijk kan de poort gebruiken.
 
-**Het bord programmeren** (één keer nodig):
+**Het bord programmeren** (één keer nodig). De map [`firmware/`](firmware) is het volledige ModusToolbox-project. Alleen de bibliotheken van Infineon zitten er niet in: die haalt `make getlibs` op, in de versies die in `firmware/deps/` staan.
 
-1. Maak in ModusToolbox een *Empty Application* voor de `CY8CKIT-062-WIFI-BT`.
-2. Voeg in de *Library Manager* de bibliotheek **capsense** toe. De versie moet passen bij de CAPSENSE Configurator van je ModusToolbox: met ModusToolbox 3.7 is dat `release-v9.10.0`.
-3. Vervang `main.c` van het project door [`firmware/main.c`](firmware/main.c).
-4. Kies *Build Project* en daarna *Program (KitProg3_MiniProg4)*.
+1. Installeer [ModusToolbox](https://www.infineon.com/modustoolbox) 3.7.
+2. Kopieer de map `firmware` naar een pad **zonder spaties**, bijvoorbeeld `C:\Users\<naam>\mtw\firmware`. In een pad met spaties bouwt ModusToolbox niet.
+3. Sluit het bord aan met de USB-kabel, op de poort van KitProg3.
+4. Open *modus-shell*, ga met `cd` naar die map en voer uit:
+
+   ```bash
+   make getlibs
+   make program
+   ```
+
+   `make getlibs` heeft internet nodig en zet de bibliotheken in `mtb_shared/`, naast de map. `make program` bouwt het programma en zet het op het bord. De led wordt daarna ongeveer drie seconden wit.
+
+Werk je liever in Eclipse, voer dan na `make getlibs` ook `make eclipse` uit en importeer de map als bestaand project.
 
 ## Projectstructuur
 
@@ -536,7 +545,7 @@ kingdom-td/
 ├── include/ktd/            # headers
 ├── src/                    # implementatie
 ├── tests/                  # unit tests (Qt Test)
-├── firmware/               # main.c: het programma voor het PSoC-bord
+├── firmware/               # ModusToolbox-project voor het PSoC-bord; ons programma is main.c
 ├── assets/
 │   ├── levels/             # level1.json, level3.json (route, bouwplekken, goud, levens)
 │   ├── maps/               # kaartafbeeldingen
