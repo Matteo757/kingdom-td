@@ -118,6 +118,7 @@ public:
     const Smith* smith() const;                     // nullptr zonder Smid
     bool canMoveSmith(const Vec2& point) const;     // alleen naar een plek op de weg
     bool moveSmith(const Vec2& point);
+    bool steerSmith(double part);                   // 0 = het begin van de weg op de kaart, 1 = het einde
     bool slamSmith();                               // de hamerslag
 
     // --- Vlag van een Barracks ---

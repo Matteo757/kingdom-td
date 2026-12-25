@@ -471,6 +471,7 @@ void GameView::tick()
     updateSoldiers(dt);
     updateFarmers(dt);
     updateSmith(dt);
+    updateBoardLight();
     updateFlags(dt);
     updateShooters(dt);
     syncProjectiles();

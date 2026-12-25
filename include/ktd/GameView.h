@@ -22,6 +22,7 @@
 #include <QTransform>
 #include <unordered_map>
 #include <vector>
+#include "ktd/BoardProtocol.h"
 #include "ktd/Game.h"
 #include "ktd/RangeSelection.h"
 #include "ktd/RouteBounds.h"
@@ -45,12 +46,16 @@ public:
 
 public slots:
     void togglePause();   // pauzeknop, spatiebalk en "Hervatten" in het pauzemenu
+    void steerSmith(double part);   // de slider en knoppen van het PSoC-bord
+    void slamSmith();
+    void callNextWave();
 
 signals:
     void goldChanged(int gold);
     void pauseChanged(bool paused);   // het pauzemenu moet verschijnen of verdwijnen
     void gameOver();
     void gameWon();
+    void boardLightChanged(BoardLight light);   // de led op het bord moet een andere kleur krijgen
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
@@ -264,6 +269,8 @@ private:
     void updateSlamWave(double dt);
     void updateStars(EnemyAnim& anim, bool stunned, double dt);
 
+    void updateBoardLight();
+
     void loadEffectSprites();
     void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
 
@@ -348,6 +355,8 @@ private:
     std::size_t m_slamsSeen = 0;                        // Smith::slamCount() bij de vorige tick
     QGraphicsEllipseItem* m_slamWave = nullptr;         // de schokgolf over de grond
     double m_slamWaveTime = 0.0;
+
+    std::optional<BoardLight> m_boardLight;             // de laatst gemelde kleur; leeg tot de eerste tick
 
     // Een rechtsklik op de weg kan het begin van een dubbelklik zijn. Daarom wacht de vuurbal dan heel even.
     QTimer m_fireballDelay;

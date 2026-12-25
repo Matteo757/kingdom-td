@@ -47,6 +47,7 @@ MainWindow::MainWindow(QWidget* parent)
 void MainWindow::showStartScreen()
 {
     m_music.play(musicFolder(), "Menu soundtrack");
+    m_board.setLight(BoardLight::Off);
     auto* start = new StartScreen(this);
     connect(start, &StartScreen::levelChosen, this, &MainWindow::loadLevel);
     setCentralWidget(start);   // vervangt (en verwijdert) een eventueel vorig spel
@@ -113,6 +114,11 @@ void MainWindow::startGame()
             m_pauseMenu->deleteLater();   // pas later: we kunnen hier nog in de klik op "Hervatten" zitten
         }
     });
+
+    connect(&m_board, &ControlBoard::smithMoved, view, &GameView::steerSmith);
+    connect(&m_board, &ControlBoard::slamPressed, view, &GameView::slamSmith);
+    connect(&m_board, &ControlBoard::wavePressed, view, &GameView::callNextWave);
+    connect(view, &GameView::boardLightChanged, &m_board, &ControlBoard::setLight);
 
     setCentralWidget(central);   // vervangt (en verwijdert) het startscherm of het vorige spel
     view->setFocus();            // zodat de toetsen (pauze, route) meteen werken

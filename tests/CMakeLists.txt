@@ -74,6 +74,10 @@ add_executable(test_smith test_smith.cpp)
 target_link_libraries(test_smith PRIVATE ktd_core Qt6::Test)
 add_test(NAME test_smith COMMAND test_smith)
 
+add_executable(test_board test_board.cpp)
+target_link_libraries(test_board PRIVATE ktd_core Qt6::Test)
+add_test(NAME test_board COMMAND test_board)
+
 add_executable(test_sell test_sell.cpp)
 target_link_libraries(test_sell PRIVATE ktd_core Qt6::Test)
 add_test(NAME test_sell COMMAND test_sell)

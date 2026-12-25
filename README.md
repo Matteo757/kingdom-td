@@ -9,11 +9,12 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 1. [Spelen](#spelen)
 2. [Build-handleiding](#build-handleiding)
 3. [UML-diagram](#uml-diagram)
-4. [Projectstructuur](#projectstructuur)
-5. [Levels aanpassen](#levels-aanpassen)
-6. [Tests](#tests)
-7. [Bug tickets](#bug-tickets)
-8. [Credits en licenties](#credits-en-licenties)
+4. [Het PSoC-bord](#het-psoc-bord)
+5. [Projectstructuur](#projectstructuur)
+6. [Levels aanpassen](#levels-aanpassen)
+7. [Tests](#tests)
+8. [Bug tickets](#bug-tickets)
+9. [Credits en licenties](#credits-en-licenties)
 
 ## Spelen
 
@@ -26,6 +27,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
 | De Smid verplaatsen | Klik op de Smid (of op zijn portret linksonder) en daarna op een plek op de weg. Rechtermuisknop of `Esc` annuleert |
 | Hamerslag van de Smid | Klik linksonder op het vakje met de hamer |
+| Spelen met het PSoC-bord (hoeft niet) | De slider zet de Smid op de weg, knop 1 is de hamerslag en knop 2 start de volgende wave. Zie [Het PSoC-bord](#het-psoc-bord) |
 | Gekozen spreuk annuleren | Klik nog eens op het vakje, of gebruik de rechtermuisknop of `Esc` |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Klik op het vakje met de vlag in de ring rond de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
@@ -56,16 +58,16 @@ Het project is te bouwen op een schone pc met alleen de onderstaande programma's
 |---|---|
 | C++-compiler met C++20 (GCC 11+, Clang 14+ of MinGW/MSVC met C++20) | |
 | CMake | 3.21 of nieuwer |
-| Qt | 6.x, met de modules **Widgets**, **OpenGLWidgets** (voor het 3D-zwaard, zit in de basisinstallatie), **Multimedia** (voor de muziek) en **Test** |
+| Qt | 6.x, met de modules **Widgets**, **OpenGLWidgets** (voor het 3D-zwaard, zit in de basisinstallatie), **Multimedia** (voor de muziek), **SerialPort** (voor het PSoC-bord) en **Test** |
 | Git | om te klonen |
 
 Qt installeer je op elk systeem op een eigen manier:
 
-- **Windows:** download de *Qt Online Installer* van <https://www.qt.io/download-qt-installer>. Kies bij "Qt 6.x" de kit **MinGW 64-bit**, onder "Additional Libraries" ook **Qt Multimedia**, en onder "Developer and Designer Tools" ook **CMake** en **MinGW**. Dit is ook de omgeving waarin het project ontwikkeld is (Qt 6.12 met MinGW 64-bit).
+- **Windows:** download de *Qt Online Installer* van <https://www.qt.io/download-qt-installer>. Kies bij "Qt 6.x" de kit **MinGW 64-bit**, onder "Additional Libraries" ook **Qt Multimedia** en **Qt Serial Port**, en onder "Developer and Designer Tools" ook **CMake** en **MinGW**. Dit is ook de omgeving waarin het project ontwikkeld is (Qt 6.12 met MinGW 64-bit).
 - **Ubuntu/Debian:**
   ```bash
   sudo apt update
-  sudo apt install build-essential cmake git qt6-base-dev qt6-multimedia-dev libgl1-mesa-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+  sudo apt install build-essential cmake git qt6-base-dev qt6-multimedia-dev qt6-serialport-dev libgl1-mesa-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good
   ```
 - **macOS:**
   ```bash
@@ -116,6 +118,7 @@ Op Linux of macOS is dat bijvoorbeeld `-DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.0/gcc_6
 |---|---|
 | `Could not find a package configuration file provided by "Qt6"` | Geef `-DCMAKE_PREFIX_PATH=<pad naar Qt>` mee (zie hierboven). |
 | `Qt6Multimedia` niet gevonden | Windows: open de *Qt Maintenance Tool* en voeg onder "Additional Libraries" **Qt Multimedia** toe. Linux: installeer `qt6-multimedia-dev`. |
+| `Qt6SerialPort` niet gevonden | Windows: open de *Qt Maintenance Tool* en voeg onder "Additional Libraries" **Qt Serial Port** toe. Linux: installeer `qt6-serialport-dev`. |
 | `Qt6Test` niet gevonden (Linux) | Installeer `qt6-base-dev` (bevat Qt Test) in plaats van alleen losse runtime-pakketten. |
 | Het programma start maar toont niets / geen levels | Start vanuit de build-map, of kopieer `assets/levels` naar `levels/` naast het programma. |
 | Aanpassing aan een afbeelding of `resources.qrc` verschijnt niet | *Build → Clean All* en daarna opnieuw bouwen. |
@@ -362,12 +365,17 @@ classDiagram
         -QTimer m_pollTimer
         -optional~LevelData~ m_level
         -MusicPlayer m_music
+        -ControlBoard m_board
         -showStartScreen()
         -loadLevel(int number)
         -checkLevelLoaded()
         -startGame()
         -showPauseMenu(GameView view)
         -showEndScreen(title, message, banner)
+    }
+    class ControlBoard {
+        -QSerialPort m_port
+        +setLight(BoardLight light)
     }
     class MenuPanel {
         -vector~PictureButton~ m_buttons
@@ -456,6 +464,7 @@ classDiagram
     QMainWindow <|-- MainWindow
     QGraphicsView <|-- GameView
     QObject <|-- MusicPlayer
+    QObject <|-- ControlBoard
     runtime_error <|-- LevelError
     runtime_error <|-- ModelError
     QWidget <|-- StartScreen
@@ -471,6 +480,9 @@ classDiagram
     ObjModel ..> ModelError : gooit
     MainWindow --> GameView : maakt
     MainWindow *-- MusicPlayer
+    MainWindow *-- ControlBoard
+    ControlBoard ..> GameView : signals smithMoved, slamPressed, wavePressed
+    GameView ..> ControlBoard : signal boardLightChanged
     MainWindow --> MenuPanel : maakt
     MenuPanel *-- PictureButton
     AsyncLevelLoader ..> LevelData : leest JSON
@@ -488,6 +500,33 @@ classDiagram
 4. Pauzeert de speler, dan stuurt `GameView` het signal `pauseChanged` en toont `MainWindow` het pauzemenu.
 5. Is het spel gedaan, dan stuurt `GameView` het signal `gameWon` of `gameOver`. `MainWindow` toont dan het eindscherm; de knop "Opnieuw spelen" start hetzelfde level opnieuw en "Ander level kiezen" gaat terug naar het `StartScreen`.
 
+## Het PSoC-bord
+
+Je kunt de Smid ook besturen met een PSoC 6-bord, de CY8CKIT-062-WIFI-BT van Infineon. Het bord is niet nodig om te spelen: zonder bord werkt alles met de muis.
+
+| Op het bord | In het spel |
+|---|---|
+| Aanraakslider | De Smid loopt naar die plek: links is het begin van de weg, rechts het einde |
+| Aanraakknop 1 | De hamerslag |
+| Aanraakknop 2 | De volgende wave starten |
+| RGB-led | Groen: de hamerslag is klaar. Rood: hij herlaadt. Blauw: de Smid is gesneuveld. Uit: er is geen spel bezig |
+
+Het bord en het spel praten via UART over de USB-kabel (115200 baud, 8N1). Elk bericht is een regel tekst:
+
+| Richting | Berichten |
+|---|---|
+| Bord naar spel | `SLIDER 0` tot `SLIDER 100`, `BUTTON 1`, `BUTTON 2` |
+| Spel naar bord | `LED G`, `LED R`, `LED B`, `LED O` (uit). Het spel herhaalt dit elke seconde; hoort het bord drie seconden niets, dan gaat de led uit |
+
+Het spel zoekt het bord zelf, ook als je het pas tijdens het spelen insteekt. Sluit een seriële monitor eerst af, want maar één programma tegelijk kan de poort gebruiken.
+
+**Het bord programmeren** (één keer nodig):
+
+1. Maak in ModusToolbox een *Empty Application* voor de `CY8CKIT-062-WIFI-BT`.
+2. Voeg in de *Library Manager* de bibliotheek **capsense** toe. De versie moet passen bij de CAPSENSE Configurator van je ModusToolbox: met ModusToolbox 3.7 is dat `release-v9.10.0`.
+3. Vervang `main.c` van het project door [`firmware/main.c`](firmware/main.c).
+4. Kies *Build Project* en daarna *Program (KitProg3_MiniProg4)*.
+
 ## Projectstructuur
 
 ```
@@ -497,6 +536,7 @@ kingdom-td/
 ├── include/ktd/            # headers
 ├── src/                    # implementatie
 ├── tests/                  # unit tests (Qt Test)
+├── firmware/               # main.c: het programma voor het PSoC-bord
 ├── assets/
 │   ├── levels/             # level1.json, level3.json (route, bouwplekken, goud, levens)
 │   ├── maps/               # kaartafbeeldingen
@@ -551,6 +591,7 @@ ctest --test-dir build --output-on-failure
 | `test_spell` | vuurbal en cooldown |
 | `test_farmers` | boeren plaatsen, vechten, vertrekken en wachttijd |
 | `test_smith` | de Smid: lopen, vechten, hamerslag en verdoving, opstaan en snellere torens |
+| `test_board` | berichten van en naar het PSoC-bord, de slider en de kleur van de led |
 | `test_wave` | wavetiming en spawnen |
 | `test_game` | het spel als geheel |
 | `test_level` | de ingebouwde levels |

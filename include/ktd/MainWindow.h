@@ -7,6 +7,7 @@
 #include <QTimer>
 #include <memory>
 #include <optional>
+#include "ktd/ControlBoard.h"
 #include "ktd/LevelData.h"
 #include "ktd/LevelLoader.h"
 #include "ktd/MenuPanel.h"
@@ -47,6 +48,7 @@ private:
     std::optional<LevelData> m_level;   // leeg = het bestand werkte niet, gebruik het ingebouwde level
     QPointer<MenuPanel> m_pauseMenu;       // alleen tijdens de pauze; wordt vanzelf leeg als het spel verwijderd wordt
     MusicPlayer m_music;
+    ControlBoard m_board;                  // blijft verbonden, ook tussen twee spellen
 };
 
 }

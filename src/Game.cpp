@@ -348,6 +348,20 @@ bool Game::moveSmith(const Vec2& point)
     return canMoveSmith(point) && m_smith->moveTo(point);
 }
 
+bool Game::steerSmith(double part)
+{
+    // De route begint en eindigt soms net buiten de kaart. We zoeken het stuk dat te zien is.
+    double first = 0.0;
+    double last = m_path.length();
+    while (first < last && !isRoadOnMap(m_path.pointAt(first))) {
+        first += 1.0;
+    }
+    while (last > first && !isRoadOnMap(m_path.pointAt(last))) {
+        last -= 1.0;
+    }
+    return moveSmith(m_path.pointAt(first + std::clamp(part, 0.0, 1.0) * (last - first)));
+}
+
 bool Game::slamSmith()
 {
     return isPlayable() && m_smith.has_value() && m_smith->slam();
