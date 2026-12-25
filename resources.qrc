@@ -334,5 +334,6 @@
         <file>assets/explosions/Explosion-Rocket01.png</file>
         <file>assets/explosions/Explosion-Rocket02.png</file>
         <file>assets/explosions/Explosion-Rocket03.png</file>
+        <file>assets/fonts/GrenzeGotischKD.ttf</file>
     </qresource>
 </RCC>

@@ -69,7 +69,7 @@ void Smith::update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies
     if (m_body.target() != nullptr && !m_body.targetStillExists(enemies)) {
         m_body.release();
     }
-    if (m_walkGoal.has_value() && m_body.alive() && m_body.distance() != *m_walkGoal) {
+    if (m_walkGoal.has_value() && m_body.alive()) {
         m_post = *m_walkGoal;
         m_moving = true;
     }
@@ -99,8 +99,8 @@ void Smith::update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies
         m_body.place(m_post);
     }
 
-    const Enemy* engaged = m_body.target();
-    m_body.walkTo(engaged != nullptr ? engaged->distance() + kFightGap : m_post, dt);
+    healOutOfFight(dt);
+    m_body.walkTo(placeToBe(enemies), dt);
     if (m_body.distance() == m_post) {
         m_moving = false;
     }
@@ -125,6 +125,35 @@ void Smith::engageEnemy(const std::vector<std::unique_ptr<Enemy>>& enemies)
     if (found != enemies.end()) {
         m_body.engage(found->get());
         (*found)->setBlocked(true);
+    }
+}
+
+// Wie vecht, staat vlak voor zijn vijand. Anders stapt hij af op de dichtste vrije vijand die in de buurt van zijn plek
+// komt, en is er geen, dan gaat hij terug naar die plek. Een bevel van de speler gaat altijd voor.
+double Smith::placeToBe(const std::vector<std::unique_ptr<Enemy>>& enemies) const
+{
+    if (m_body.target() != nullptr) {
+        return m_body.target()->distance() + kFightGap;
+    }
+    if (m_moving) {
+        return m_post;
+    }
+    const Enemy* closest = nullptr;
+    const auto gap = [this](const Enemy& enemy) { return std::abs(enemy.distance() - m_body.distance()); };
+    for (const auto& enemy : enemies) {
+        const bool near = std::abs(enemy->distance() - m_post) <= kSight;
+        if (near && !enemy->isDead() && !enemy->isBlocked() && (closest == nullptr || gap(*enemy) < gap(*closest))) {
+            closest = enemy.get();
+        }
+    }
+    return closest != nullptr ? closest->distance() + kFightGap : m_post;
+}
+
+void Smith::healOutOfFight(double dt)
+{
+    m_restTime = m_body.target() != nullptr ? 0.0 : m_restTime + dt;
+    if (m_restTime >= kHealDelay) {
+        m_body.heal(kHealRate * dt);
     }
 }
 

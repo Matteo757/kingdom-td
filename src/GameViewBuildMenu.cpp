@@ -1,9 +1,9 @@
 #include "ktd/GameView.h"
 
 #include <QDebug>
-#include <QFont>
 #include <QPen>
 #include <algorithm>
+#include "ktd/GameFont.h"
 #include "ktd/SlotMenu.h"
 
 namespace ktd {
@@ -92,11 +92,8 @@ void GameView::createMenuButton(MenuButton& button, QGraphicsItem* menu, const Q
     button.icon->setOffset(-picture.width() / 2.0, -picture.height() / 2.0);
     button.icon->setPos(center);
 
-    QFont priceFont("Arial");
-    priceFont.setPixelSize(priceSize);
-    priceFont.setBold(true);
     button.price = new QGraphicsSimpleTextItem(menu);
-    button.price->setFont(priceFont);
+    button.price->setFont(gameFont(priceSize));
 }
 
 

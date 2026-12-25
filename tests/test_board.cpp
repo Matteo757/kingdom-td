@@ -115,7 +115,9 @@ private slots:
         Game plain(Path({{0, 100}, {1000, 100}}), Player(0, 5), WaveManager(std::vector<Wave>{}, 0.0));
         plain.walkSmith(1);
         plain.walkSmith(0);
+        QVERIFY(!plain.slamSmith());
         QVERIFY(plain.smith() == nullptr);
+        QVERIFY(boardLightFor(plain) == BoardLight::Off);
     }
 
     void lightFollowsTheSmith() {

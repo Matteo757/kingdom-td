@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QPushButton>
+#include <QToolTip>
 #include <QVBoxLayout>
 #include <exception>
 #include <filesystem>
@@ -10,6 +11,7 @@
 #include <string>
 #include <utility>
 #include <QScreen>
+#include "ktd/GameFont.h"
 #include "ktd/GameView.h"
 #include "ktd/StartScreen.h"
 
@@ -37,6 +39,7 @@ MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle("Kingdom Defense");
+    QToolTip::setFont(gameFont(13));   // de uitleg bij het aanwijzen van een knop
 
     showStartScreen();
     fitWindowToMap();

@@ -5,6 +5,7 @@
 #include <QPushButton>
 #include <algorithm>
 #include "ktd/Game.h"
+#include "ktd/GameFont.h"
 #include "ktd/MenuPanel.h"
 #include "ktd/SwordView.h"
 
@@ -87,7 +88,7 @@ protected:
         if (!m_picture.isNull()) {
             painter.drawPixmap(fitted(m_picture, area), m_picture, QRectF(m_picture.rect()));
         }
-        painter.setFont(menuFont(height() * 0.42));
+        painter.setFont(gameFont(height() * 0.42));
         drawMenuText(painter, area, text(), isEnabled() ? kGold : kLockedColor);
         if (!m_lock.isNull()) {
             const QRectF corner(area.width() * 0.56, area.height() * 0.52, area.width() * 0.42, area.height() * 0.46);

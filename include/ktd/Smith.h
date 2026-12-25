@@ -13,18 +13,22 @@
 
 namespace ktd {
 
-// De Smid: de hero van de speler, een sterke maar trage dwerg met een hamer. Hij staat vanaf het begin op de weg, gaat
-// waar de speler hem stuurt en houdt daar één vijand tegen. Zijn hamerslag raakt en verdooft alle vijanden rond hem, en
+// De Smid: de hero van de speler, een sterke maar trage dwerg met een hamer. De speler koopt hem één keer per spel; daarna
+// gaat hij waar de speler hem stuurt, stapt hij af op vijanden in de buurt en houdt hij er één tegen. Zijn hamerslag raakt en verdooft alle vijanden rond hem, en
 // torens in zijn buurt schieten sneller. Sneuvelt hij, dan staat hij na een tijdje op dezelfde plek weer op.
 class Smith {
 public:
     // Alle waarden van de Smid staan hier bij elkaar. Afstanden in px, tijden in seconden.
+    static constexpr int kPrice = 200;               // in goud, één keer per spel
     static constexpr double kHealth = 220.0;         // een soldaat heeft 40
     static constexpr double kDamage = 18.0;          // per slag
     static constexpr double kHitInterval = 1.5;
     static constexpr double kSpeed = 40.0;           // een soldaat loopt 90
     static constexpr double kReach = 28.0;           // zo dichtbij (langs de weg) houdt hij een vijand tegen
+    static constexpr double kSight = 80.0;           // zo ver van zijn plek (langs de weg) stapt hij op een vijand af
     static constexpr double kRespawnTime = 15.0;
+    static constexpr double kHealDelay = 2.0;        // zo lang na zijn laatste gevecht begint hij te genezen ...
+    static constexpr double kHealRate = 22.0;        // ... met zoveel health per seconde
 
     static constexpr double kSlamCooldown = 20.0;
     static constexpr double kSlamRadius = 75.0;
@@ -59,6 +63,8 @@ public:
 private:
     void letGo(const std::vector<std::unique_ptr<Enemy>>& enemies);
     void engageEnemy(const std::vector<std::unique_ptr<Enemy>>& enemies);
+    double placeToBe(const std::vector<std::unique_ptr<Enemy>>& enemies) const;   // waar hij nu naartoe loopt
+    void healOutOfFight(double dt);
     void updateSlam(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies);
 
     Path m_path;
@@ -70,6 +76,7 @@ private:
     double m_slamTime = 0.0;     // sinds het begin van de beweging
     std::size_t m_slamCount = 0;
     double m_deadTime = 0.0;
+    double m_restTime = 0.0;     // sinds zijn laatste gevecht
     Cooldown<double> m_slamCooldown{kSlamCooldown};
 };
 

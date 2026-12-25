@@ -113,9 +113,11 @@ public:
     const Farmers& farmers() const;
 
     // --- De Smid (hero) ---
-    // Hij zit alleen in het spel na addSmith(); de levels doen dat zelf.
-    void addSmith();
-    const Smith* smith() const;                     // nullptr zonder Smid
+    // De speler koopt hem één keer per spel. Sneuvelt hij, dan staat hij later gratis weer op.
+    bool canBuySmith() const;
+    bool buySmith();
+    void addSmith();                                // voor tests: zet hem gratis in het spel
+    const Smith* smith() const;                     // nullptr zolang hij niet gekocht is
     bool canMoveSmith(const Vec2& point) const;     // alleen naar een plek op de weg
     bool moveSmith(const Vec2& point);
     void walkSmith(int direction);                  // blijven lopen: -1 = naar het begin van de weg, 1 = naar het einde, 0 = stop

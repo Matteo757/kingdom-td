@@ -3,7 +3,6 @@
 #include <QCursor>
 #include <QDebug>
 #include <utility>
-#include <QFont>
 #include <QGraphicsLineItem>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsTextItem>
@@ -16,6 +15,7 @@
 #include <numbers>
 #include <optional>
 #include <unordered_set>
+#include "ktd/GameFont.h"
 #include "ktd/LaunchPoints.h"
 #include "ktd/Prices.h"
 #include "ktd/SlotMenu.h"
@@ -129,9 +129,9 @@ void GameView::startNextWave()
 
 void GameView::showBonusText(int bonus)
 {
-    QGraphicsSimpleTextItem* text = m_scene->addSimpleText(QString("+%1 goud").arg(bonus), QFont("Arial", 16, QFont::Bold));
+    QGraphicsSimpleTextItem* text = m_scene->addSimpleText(QString("+%1 goud").arg(bonus), gameFont(20));
     text->setBrush(QColor(255, 225, 90));
-    text->setPen(QPen(Qt::black, 1));
+    text->setPen(QPen(Qt::black, 0.6));
     // Onder de knop, maar niet voorbij de linkerrand.
     text->setPos(std::max(4.0, m_waveButton->x() - text->boundingRect().width() / 2), m_waveButton->y() + kWaveButtonSize / 2 + 4);
     text->setZValue(20);
@@ -198,11 +198,8 @@ void GameView::addHudIcon(const QString& name, double centerX)
 
 QGraphicsSimpleTextItem* GameView::addHudText(double x, int pixelSize, const QColor& color)
 {
-    QFont font("Arial");
-    font.setPixelSize(pixelSize);
-    font.setBold(true);
     auto* text = new QGraphicsSimpleTextItem("0", m_hud);   // met een cijfer erin is de hoogte al gekend
-    text->setFont(font);
+    text->setFont(gameFont(pixelSize));
     text->setBrush(color);
     text->setPos(x, kHudMiddle - text->boundingRect().height() / 2.0);
     return text;
@@ -215,7 +212,7 @@ void GameView::updateHud()
     }
     m_hudLives->setText(QString::number(int(m_game.player().lives())));
     m_hudGold->setText(QString::number(m_game.player().gold()));
-    m_hudWave->setText(QString("WAVE %1/%2").arg(static_cast<int>(m_game.waves().currentWave())).arg(totalWaves()));
+    m_hudWave->setText(QString("Wave %1/%2").arg(static_cast<int>(m_game.waves().currentWave())).arg(totalWaves()));
 }
 
 } // namespace ktd

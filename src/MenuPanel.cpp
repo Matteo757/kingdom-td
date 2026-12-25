@@ -2,11 +2,11 @@
 
 #include <QDebug>
 #include <QEvent>
-#include <QFont>
 #include <QPainter>
 #include <algorithm>
 #include <cmath>
 #include "ktd/Game.h"
+#include "ktd/GameFont.h"
 
 namespace ktd {
 
@@ -76,14 +76,6 @@ QPixmap loadMenuPicture(const QString& name)
     return picture;
 }
 
-QFont menuFont(double pixelSize)
-{
-    QFont font("Arial");
-    font.setPixelSize(std::max(1, static_cast<int>(pixelSize)));
-    font.setBold(true);
-    return font;
-}
-
 void drawMenuText(QPainter& painter, const QRectF& area, const QString& text, const QColor& color)
 {
     painter.setPen(QColor(30, 15, 8));
@@ -112,7 +104,7 @@ void PictureButton::setPicture(const QString& picture)
 
 void PictureButton::setTextSize(int pixelSize)
 {
-    setFont(menuFont(pixelSize));
+    setFont(gameFont(pixelSize));
 }
 
 void PictureButton::paintEvent(QPaintEvent*)
@@ -233,14 +225,14 @@ void MenuPanel::paintEvent(QPaintEvent*)
     };
     if (m_banner.isNull()) {
         const double woodHeight = m_wood.isNull() ? 0.0 : m_panelRect.width() * m_wood.height() / m_wood.width();
-        painter.setFont(menuFont(21 * m_scale));
+        painter.setFont(gameFont(21 * m_scale));
         drawMenuText(painter, lineAt(m_panelRect, woodHeight, kTitleMiddle), m_title, kTitleColor);
     } else {
         painter.drawPixmap(m_bannerRect, m_banner, QRectF(m_banner.rect()));
-        painter.setFont(menuFont(25 * m_scale));
+        painter.setFont(gameFont(25 * m_scale));
         drawMenuText(painter, lineAt(m_bannerRect, m_bannerRect.height(), kBannerTextMiddle), m_title, kTextColor);
     }
-    painter.setFont(menuFont(14 * m_scale));
+    painter.setFont(gameFont(14 * m_scale));
     drawMenuText(painter, m_messageRect, m_message, kTextColor);
 }
 

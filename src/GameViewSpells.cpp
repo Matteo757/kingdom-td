@@ -61,6 +61,7 @@ QGraphicsRectItem* GameView::createSlotBar(double left, std::array<SpellButton, 
             item->setTransform(QTransform::fromScale(area.width() / picture.width(), area.height() / picture.height()));
             item->setPos(area.topLeft());
             item->setToolTip(hints[i]);
+            button.picture = item;
         }
         button.shade = new QGraphicsPathItem(bar);
         button.shade->setPen(Qt::NoPen);

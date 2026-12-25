@@ -22,9 +22,10 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 |---|---|
 | Level kiezen | Klik op het startscherm op een vakje met een nummer. Een grijs vakje met een slot is nog niet speelbaar. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
 | Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
-| Toren upgraden of verkopen | Linkermuisknop op een toren opent een ring rond die toren: bovenaan upgrade je, onderaan verkoop je. Grijs met een rode prijs is te duur, `MAX` is het hoogste level. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
+| Toren upgraden of verkopen | Linkermuisknop op een toren opent een ring rond die toren: bovenaan upgrade je, onderaan verkoop je. Grijs met een rode prijs is te duur, `Max` is het hoogste level. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Vuurbal gooien | Klik linksonder op het vakje met de vuurbal en daarna op de kaart, of klik meteen met de rechtermuisknop op de kaart |
 | Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
+| De Smid kopen | Klik linksonder op zijn portret. Hij kost 200 goud; heb je te weinig, dan is het portret donker en de prijs rood |
 | De Smid verplaatsen | Klik op de Smid (of op zijn portret linksonder) en daarna op een plek op de weg. Rechtermuisknop of `Esc` annuleert |
 | Hamerslag van de Smid | Klik linksonder op het vakje met de hamer |
 | Spelen met het PSoC-bord (hoeft niet) | Hou `BTN0` of `BTN1` ingedrukt om de Smid te laten lopen; `SW2` is de hamerslag. Zie [Het PSoC-bord](#het-psoc-bord) |
@@ -37,7 +38,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
 - **Boeren:** je zet gratis twee boeren op een plek naar keuze op de weg. Ze houden vijanden tegen zoals de soldaten van een barracks, maar zijn zwakker en komen niet terug als ze sneuvelen. Na 20 seconden vertrekken ze. Zijn ze weg, dan duurt het 15 seconden voor er nieuwe klaarstaan.
-- **De Smid (hero):** een sterke maar trage dwerg die vanaf het begin op de weg staat. Hij houdt één vijand tegelijk tegen, en zijn levensbalk hangt boven zijn hoofd. Zijn hamerslag raakt alle vijanden rond hem en verdooft ze twee seconden (herladen: 20 seconden). Torens binnen de gouden cirkel, die je ziet als je hem kiest, schieten 20% sneller. Sneuvelt hij, dan staat hij na 15 seconden weer op.
+- **De Smid (hero):** een sterke maar trage dwerg die je één keer per spel koopt voor 200 goud. Hij stapt uit zichzelf af op vijanden in zijn buurt, houdt er één tegelijk tegen en gaat daarna terug naar zijn plek. Zijn levensbalk hangt boven zijn hoofd. Vecht hij twee seconden niet, dan geneest hij: van bijna dood tot helemaal vol duurt tien seconden. Zijn hamerslag raakt alle vijanden rond hem en verdooft ze twee seconden (herladen: 20 seconden). Torens binnen de gouden cirkel, die je ziet als je hem kiest, schieten 20% sneller. Sneuvelt hij, dan staat hij na 15 seconden gratis weer op.
 - **Spreukenbalk:** linksonder staan de vuurbal en de boeren. Een gekozen vakje krijgt een gele rand, en een cirkel onder de muis toont waar de spreuk komt. Voor de boeren is die groen op de weg en rood ernaast; een klik naast de weg kost niets. Een gebruikt vakje wordt donker en klaart met de klok mee weer op tot de spreuk klaar is.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
@@ -108,7 +109,7 @@ Op Linux of macOS is dat bijvoorbeeld `-DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.0/gcc_6
 
 ### Belangrijk om te weten
 
-- **Start het programma vanuit de build-map.** Tijdens het bouwen worden de levelbestanden (`assets/levels/*.json`) automatisch naast het programma gezet, in een map `levels/`. Het spel leest ze bij het starten. De afbeeldingen zitten in het programma zelf (Qt-resources), dus daarvoor hoef je niets te kopiëren.
+- **Start het programma vanuit de build-map.** Tijdens het bouwen worden de levelbestanden (`assets/levels/*.json`) automatisch naast het programma gezet, in een map `levels/`. Het spel leest ze bij het starten. De afbeeldingen en het lettertype zitten in het programma zelf (Qt-resources), dus daarvoor hoef je niets te kopiëren.
 - **Ontbreekt of is een levelbestand ongeldig?** Dan meldt het spel dat in de console en valt het terug op het ingebouwde level. Het stopt dus niet.
 - **Windows buiten Qt Creator:** zorg dat de `bin`-map van Qt en van MinGW in je `PATH` staat, of voer `windeployqt build\kingdom-td.exe` uit om de benodigde DLL's naast het programma te zetten.
 
@@ -509,7 +510,7 @@ Je kunt de Smid ook besturen met een PSoC 6-bord, de CY8CKIT-062-WIFI-BT van Inf
 | Aanraakknop links (`BTN0`) | Zolang je hem ingedrukt houdt, loopt de Smid terug over de weg, naar het begin. Bij loslaten stopt hij |
 | Aanraakknop rechts (`BTN1`) | Hetzelfde, maar vooruit, naar het einde van de weg |
 | Drukknop `SW2` (naast de reset) | De hamerslag |
-| RGB-led | Groen: de hamerslag is klaar. Rood: hij herlaadt. Blauw: de Smid is gesneuveld. Uit: er is geen spel bezig |
+| RGB-led | Groen: de hamerslag is klaar. Rood: hij herlaadt. Blauw: de Smid is gesneuveld. Uit: er is geen spel bezig of je hebt de Smid nog niet gekocht |
 
 Het bord en het spel praten via UART over de USB-kabel (115200 baud, 8N1). Elk bericht is een regel tekst:
 
@@ -560,6 +561,7 @@ kingdom-td/
 │   ├── menu/               # afbeeldingen van alle menu's en het startscherm
 │   ├── places/             # sprite van een lege bouwplek
 │   ├── music/              # menumuziek en gevechtsmuziek (zie README.txt in die map)
+│   ├── fonts/              # lettertype van het spel, met zijn licentie
 │   └── hud/                # statusbalk, pauzeknop en wave-knop
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
 ```
@@ -571,7 +573,7 @@ Een level is een JSON-bestand in `assets/levels/`. Alle coördinaten staan in sc
 ```json
 {
     "number": 1,
-    "gold": 1000,
+    "gold": 300,
     "lives": 20,
     "waves": 10,
     "route": [[0, 239], [101, 241], [225, 252]],
@@ -599,7 +601,7 @@ ctest --test-dir build --output-on-failure
 | `test_build` | bouwen op bouwplekken en kosten |
 | `test_spell` | vuurbal en cooldown |
 | `test_farmers` | boeren plaatsen, vechten, vertrekken en wachttijd |
-| `test_smith` | de Smid: lopen, vechten, hamerslag en verdoving, opstaan en snellere torens |
+| `test_smith` | de Smid: kopen, op vijanden afstappen, genezen, lopen, vechten, hamerslag en verdoving, opstaan en snellere torens |
 | `test_board` | berichten van en naar het PSoC-bord, lopen met de knoppen en de kleur van de led |
 | `test_wave` | wavetiming en spawnen |
 | `test_game` | het spel als geheel |
@@ -631,6 +633,7 @@ ctest --test-dir build --output-on-failure
 - Eigen code: MIT-licentie, zie [LICENSE](LICENSE).
 - [nlohmann/json](https://github.com/nlohmann/json) (MIT) voor het lezen van de levelbestanden.
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
+- Lettertype (`assets/fonts/`): [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch) van Omnibus-Type, gewicht SemiBold, onder de [SIL Open Font License 1.1](assets/fonts/OFL.txt). Aangepast voor dit spel: de cijfers zijn standaard even hoog en het lettertype heet hier *Grenze Gotisch KD*.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
 - Muziek (`assets/music/`): `Battle soundtrack I` is *A Wizard's Worst Nightmare* van Ari Pulkkinen. `Battle soundtrack II`, `Battle soundtrack III` en `Menu soundtrack`: `<vul hier de bron, maker en licentie in>`
 - Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu, statusbalk en knoppen): `<vul hier de bron of maker in>`

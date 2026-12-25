@@ -34,7 +34,7 @@ Game makeLevelOne()
     std::vector<Vec2> slots = {
         {277, 173}, {348, 296}, {492, 411}, {495, 173}, {726, 204}, {809, 341}, {874, 426}
     };
-    return Game(Path(std::move(route)), Player(1000, 20), WaveManager(buildWaves(10), 3.0, kWaveDelay, StartMode::Manual), std::move(slots));
+    return Game(Path(std::move(route)), Player(300, 20), WaveManager(buildWaves(10), 3.0, kWaveDelay, StartMode::Manual), std::move(slots));
 }
 
 // Level 3: van het kasteel linksboven over de brug naar de uitgang rechtsonder.
@@ -87,12 +87,10 @@ Game Game::level(int number)
 Game Game::fromLevel(const LevelData& data)
 {
     // Path gooit std::invalid_argument bij minder dan twee waypoints.
-    Game game(Path(data.route),
-              Player(data.startGold, static_cast<std::uint8_t>(data.startLives)),
-              WaveManager(buildWaves(data.waveCount), 3.0, kWaveDelay, StartMode::Manual),
-              data.slotPositions);
-    game.addSmith();
-    return game;
+    return Game(Path(data.route),
+                Player(data.startGold, static_cast<std::uint8_t>(data.startLives)),
+                WaveManager(buildWaves(data.waveCount), 3.0, kWaveDelay, StartMode::Manual),
+                data.slotPositions);
 }
 
 void Game::addTower(std::unique_ptr<Tower> tower)
@@ -328,6 +326,20 @@ bool Game::placeFarmers(const Vec2& point)
 const Farmers& Game::farmers() const { return m_farmers; }
 
 // --- De Smid ---
+bool Game::canBuySmith() const
+{
+    return isPlayable() && !m_smith.has_value() && m_player.gold() >= Smith::kPrice;
+}
+
+bool Game::buySmith()
+{
+    if (!canBuySmith() || !m_player.spend(Smith::kPrice)) {
+        return false;
+    }
+    addSmith();
+    return true;
+}
+
 void Game::addSmith()
 {
     m_smith.emplace(m_path);

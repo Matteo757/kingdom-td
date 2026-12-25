@@ -2,10 +2,10 @@
 
 #include <QBrush>
 #include <QDebug>
-#include <QFont>
 #include <QPainterPath>
 #include <QPen>
 #include <algorithm>
+#include "ktd/GameFont.h"
 #include "ktd/SlotMenu.h"
 #include "ktd/SpriteFrames.h"
 
@@ -70,10 +70,7 @@ void GameView::createTowerMenu()
     m_towerHint->setZValue(kMenuLayer);
     m_towerHint->setVisible(false);
     m_towerHintText = new QGraphicsSimpleTextItem(m_towerHint);
-    QFont hintFont("Arial");
-    hintFont.setPixelSize(12);
-    hintFont.setBold(true);
-    m_towerHintText->setFont(hintFont);
+    m_towerHintText->setFont(gameFont(12));
     m_towerHintText->setBrush(QColor(255, 235, 200));
     m_towerHintText->setPos(kHintPadding, kHintPadding);
 }
@@ -150,7 +147,7 @@ void GameView::refreshTowerMenu()
         showMenuButton(button, m_towerHover == action, kIconSize);
 
         const bool maxLevel = entry.action == MenuAction::MaxLevel;
-        button.price->setText(maxLevel ? "MAX" : (sell ? "+" : "") + QString::number(entry.price));
+        button.price->setText(maxLevel ? "Max" : (sell ? "+" : "") + QString::number(entry.price));
         if (maxLevel) {
             button.price->setBrush(QColor(200, 190, 175));   // niet rood: meer goud helpt hier niet
         }

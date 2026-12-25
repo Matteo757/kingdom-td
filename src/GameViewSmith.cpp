@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include "ktd/GameFont.h"
 #include "ktd/Smith.h"
 
 namespace ktd {
@@ -24,10 +25,14 @@ constexpr double kGrabMargin = 4.0;          // je mag een beetje naast hem klik
 constexpr double kWaveTime = 0.4;            // zo lang duurt de schokgolf van de hamerslag
 constexpr double kFlatten = 0.5;             // een cirkel die op de grond ligt, zie je schuin
 
+constexpr double kPriceSize = 12.0;
+constexpr double kPriceLift = 8.0;           // het midden van de prijs boven de onderkant van het portret
+
 constexpr int kStarCount = 3;
 constexpr double kStarTurn = 5.0;            // hoe snel de sterren draaien (radialen per seconde)
 
 const QColor kGold(255, 215, 90);
+const QColor kTooExpensive(255, 125, 110);
 const QColor kHealthy(90, 210, 70);
 const QColor kWounded(240, 170, 40);
 const QColor kCritical(225, 50, 40);
@@ -54,10 +59,6 @@ QPainterPath star(const QPointF& center, double radius)
 
 void GameView::createSmith()
 {
-    const Smith* smith = m_game.smith();
-    if (smith == nullptr) {
-        return;
-    }
     m_smithFrames = loadUnitFrames(":/assets/smith/Smith-", kSmithScale);
     m_slamFrames = loadFrames(":/assets/smith/Smith-SlamRight", kSmithScale);
     const UnitFrames& f = m_smithFrames;
@@ -65,7 +66,8 @@ void GameView::createSmith()
         qWarning() << "Sprites van de Smid niet gevonden: hij is onzichtbaar en kan niet gekozen worden";
         return;
     }
-    createSoldierSprite(m_smithAnim, m_smithFrames, smith->body().distance());
+    createSoldierSprite(m_smithAnim, m_smithFrames, 0.0);
+    m_smithAnim.sprite->setVisible(false);   // tot de speler hem koopt
     m_smithAnim.framesPerBlow = static_cast<int>(std::lround(Smith::kHitInterval * kUnitFps));
 
     const double ringHeight = kRingWidth * kFlatten;
@@ -84,18 +86,34 @@ void GameView::createSmith()
 
     m_smithHealth = m_scene->addRect(0, 0, kHealthWidth, kHealthHeight, QPen(QColor(40, 20, 10), 1), QColor(70, 30, 25));
     m_smithHealth->setZValue(6);
+    m_smithHealth->setVisible(false);
     m_smithHealthFill = new QGraphicsRectItem(m_smithHealth);
     m_smithHealthFill->setPen(Qt::NoPen);
 
     m_smithBar = createSlotBar(kBarLeft, m_smithButtons, {":/assets/hud/Hud-SmithPortrait.png", ":/assets/hud/Hud-SmithSlam.png"},
-                               {"De Smid: klik op hem en daarna op de weg", "Hamerslag: verdooft alle vijanden rond de Smid"});
-    updateSmith(0.0);
+                               {QString("De Smid kopen voor %1 goud").arg(Smith::kPrice), "Hamerslag: verdooft alle vijanden rond de Smid"});
+    m_smithPrice = new QGraphicsSimpleTextItem(QString::number(Smith::kPrice), m_smithBar);
+    m_smithPrice->setFont(gameFont(kPriceSize));
+    const QRectF portrait = m_smithButtons[0].slot;
+    centerText(m_smithPrice, {portrait.center().x(), portrait.bottom() - kPriceLift});
+    // Een donker plaatje erachter, anders valt de prijs weg op zijn baard. Het verdwijnt samen met de prijs.
+    QPainterPath plate;
+    plate.addRoundedRect(m_smithPrice->boundingRect().adjusted(-4, 1, 4, -1), 4, 4);
+    auto* plateItem = new QGraphicsPathItem(plate, m_smithPrice);
+    plateItem->setFlag(QGraphicsItem::ItemStacksBehindParent);
+    plateItem->setPen(Qt::NoPen);
+    plateItem->setBrush(QColor(35, 18, 10, 215));
+    updateSmithBar();
 }
 
 
 void GameView::updateSmith(double dt)
 {
     if (m_smithAnim.sprite == nullptr || m_game.isPaused()) {
+        return;
+    }
+    if (m_game.smith() == nullptr) {
+        updateSmithBar();
         return;
     }
     const Smith& smith = *m_game.smith();
@@ -128,9 +146,33 @@ void GameView::updateSmith(double dt)
 
 void GameView::updateSmithBar()
 {
+    if (m_game.smith() == nullptr) {
+        // Zolang hij niet gekocht is, is zijn hamerslag donker, en zijn portret ook als er te weinig goud is.
+        const bool affordable = m_game.canBuySmith();
+        m_smithPrice->setBrush(affordable ? kGold : kTooExpensive);
+        showCharge(m_smithButtons[0], affordable ? 1.0 : 0.0);
+        showCharge(m_smithButtons[1], 0.0);
+        return;
+    }
     const Smith& smith = *m_game.smith();
     showCharge(m_smithButtons[0], smith.respawnCharge());
     showCharge(m_smithButtons[1], smith.body().alive() ? smith.slamCharge() : 0.0);
+}
+
+
+void GameView::buySmith()
+{
+    if (!m_game.buySmith()) {
+        return;
+    }
+    m_smithAnim.distance = m_game.smith()->body().distance();
+    m_smithAnim.sprite->setVisible(true);
+    m_smithPrice->setVisible(false);
+    if (m_smithButtons[0].picture != nullptr) {
+        m_smithButtons[0].picture->setToolTip("De Smid: klik op hem en daarna op de weg");
+    }
+    updateSmith(0.0);
+    emit goldChanged(m_game.player().gold());
 }
 
 
@@ -165,12 +207,17 @@ bool GameView::clickSmith(const QPointF& scenePos)
     }
     if (m_smithBar->contains(m_smithBar->mapFromScene(scenePos))) {
         const QPointF pos = m_smithBar->mapFromScene(scenePos);
-        if (m_smithButtons[0].slot.contains(pos)) {
+        if (m_smithButtons[0].slot.contains(pos) && m_game.smith() == nullptr) {
+            buySmith();
+        } else if (m_smithButtons[0].slot.contains(pos)) {
             selectSmith(!m_smithSelected);
         } else if (m_smithButtons[1].slot.contains(pos)) {
             m_game.slamSmith();
         }
         return true;
+    }
+    if (m_game.smith() == nullptr) {
+        return false;
     }
     const QRectF body = m_smithAnim.sprite->sceneBoundingRect().adjusted(-kGrabMargin, -kGrabMargin, kGrabMargin, kGrabMargin);
     if (m_game.smith()->body().alive() && body.contains(scenePos)) {
@@ -189,7 +236,7 @@ bool GameView::clickSmith(const QPointF& scenePos)
 
 void GameView::selectSmith(bool selected)
 {
-    if (m_smithAnim.sprite == nullptr || selected == m_smithSelected || (selected && !m_game.smith()->body().alive())) {
+    if (m_smithAnim.sprite == nullptr || selected == m_smithSelected || (selected && (m_game.smith() == nullptr || !m_game.smith()->body().alive()))) {
         return;
     }
     if (selected) {

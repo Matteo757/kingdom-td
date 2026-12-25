@@ -58,6 +58,13 @@ void Soldier::takeDamage(double amount)
     }
 }
 
+void Soldier::heal(double amount)
+{
+    if (alive()) {
+        m_health = std::min(m_maxHealth, m_health + amount);
+    }
+}
+
 void Soldier::engage(Enemy* enemy)
 {
     m_target = enemy;

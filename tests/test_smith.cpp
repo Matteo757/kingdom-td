@@ -47,14 +47,27 @@ class TestSmith : public QObject {
     Q_OBJECT
 
 private slots:
-    void levelsHaveASmithButAPlainGameDoesNot() {
+    void isBoughtOnceForGold() {
         LevelData data;
         data.route = {{0, 100}, {1000, 100}};
         data.waveCount = 1;
         data.startLives = 5;
-        QVERIFY(Game::fromLevel(data).smith() != nullptr);
-        const Game plain(Path({{0, 100}, {1000, 100}}), Player(0, 5), WaveManager(std::vector<Wave>{}, 0.0));
-        QVERIFY(plain.smith() == nullptr);
+        data.startGold = Smith::kPrice - 1;
+        Game poor = Game::fromLevel(data);
+        QVERIFY(poor.smith() == nullptr);
+        QVERIFY(!poor.buySmith());
+        QCOMPARE(poor.player().gold(), Smith::kPrice - 1);
+
+        data.startGold = 3 * Smith::kPrice;
+        Game game = Game::fromLevel(data);
+        game.setPaused(true);
+        QVERIFY(!game.buySmith());
+        game.setPaused(false);
+        QVERIFY(game.buySmith());
+        QVERIFY(game.smith() != nullptr);
+        QCOMPARE(game.player().gold(), 2 * Smith::kPrice);
+        QVERIFY(!game.buySmith());   // hij is er al
+        QCOMPARE(game.player().gold(), 2 * Smith::kPrice);
     }
 
     void walksSlowlyToTheChosenPlace() {
@@ -84,6 +97,50 @@ private slots:
         QVERIFY(game.enemies().front()->isBlocked());
         QVERIFY(game.enemies().front()->health() < health);
         QVERIFY(game.smith()->body().health() < Smith::kHealth);
+    }
+
+    void stepsTowardsAnEnemyInSightAndReturns() {
+        Game game = makeGame();
+        game.addEnemy(enemyAt<Skeleton>(kMiddle - 70));
+        run(game, 0.3);
+        QVERIFY(game.smith()->position().x < kMiddle - 10);
+        QVERIFY(!game.enemies().front()->isBlocked());   // hij houdt pas tegen als hij er is
+
+        Game far = makeGame();
+        far.addEnemy(enemyAt<Orc>(kMiddle + Smith::kSight + 1));
+        run(far, 1.0);
+        QCOMPARE(far.smith()->position().x, kMiddle);
+
+        run(game, 40.0);
+        QVERIFY(game.enemies().empty());
+        QCOMPARE(game.smith()->position().x, kMiddle);
+    }
+
+    void anOrderOrABoardButtonGoesBeforeAnEnemyInSight() {
+        Game game = makeGame();
+        game.addEnemy(enemyAt<Orc>(kMiddle + 60));
+        game.walkSmith(-1);
+        run(game, 1.0);
+        QVERIFY(std::abs(game.smith()->position().x - (kMiddle - Smith::kSpeed)) < 1.0);
+        QVERIFY(game.moveSmith({300, 100}));
+        run(game, 1.0);
+        QVERIFY(std::abs(game.smith()->position().x - (kMiddle - 2 * Smith::kSpeed)) < 1.0);
+    }
+
+    void healsWhenHeIsNotFighting() {
+        Game game = makeGame();
+        game.addEnemy(enemyAt<Skeleton>(kMiddle - 20));
+        while (!game.enemies().empty()) {
+            game.update(kStep);
+        }
+        const double hurt = game.smith()->body().health();
+        QVERIFY(hurt < Smith::kHealth);
+        run(game, Smith::kHealDelay - 0.2);
+        QCOMPARE(game.smith()->body().health(), hurt);
+        run(game, 1.0);
+        QVERIFY(game.smith()->body().health() > hurt);
+        run(game, Smith::kHealth / Smith::kHealRate);
+        QCOMPARE(game.smith()->body().health(), Smith::kHealth);   // nooit meer dan vol
     }
 
     void letsHisEnemyGoWhenHeIsSentAway() {

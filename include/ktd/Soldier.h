@@ -18,6 +18,7 @@ public:
 
     void update(double dt);
     void takeDamage(double amount);
+    void heal(double amount);                        // nooit boven zijn volle health; wie dood is, geneest niet
     void engage(Enemy* enemy);
     void release();
     void upgrade();

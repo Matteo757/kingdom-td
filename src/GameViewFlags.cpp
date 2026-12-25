@@ -3,7 +3,6 @@
 #include <QCursor>
 #include <QDebug>
 #include <utility>
-#include <QFont>
 #include <QGraphicsLineItem>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsTextItem>
@@ -15,6 +14,7 @@
 #include <cmath>
 #include <optional>
 #include <unordered_set>
+#include "ktd/GameFont.h"
 #include "ktd/LaunchPoints.h"
 #include "ktd/Prices.h"
 #include "ktd/SlotMenu.h"
@@ -136,7 +136,7 @@ void GameView::createFlagGhost()
     m_flagHint = m_scene->addRect(0, 0, 10, 10, QPen(Qt::NoPen), QBrush(QColor(0, 0, 0, 190)));
     m_flagHint->setZValue(13);
     m_flagHintText = new QGraphicsSimpleTextItem("Alleen op de weg!", m_flagHint);
-    m_flagHintText->setFont(QFont("Arial", 10, QFont::Bold));
+    m_flagHintText->setFont(gameFont(13));
     m_flagHintText->setBrush(QColor(255, 120, 120));
     const QRectF text = m_flagHintText->boundingRect();
     m_flagHintText->setPos(5, 3);

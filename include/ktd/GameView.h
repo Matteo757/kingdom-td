@@ -126,6 +126,7 @@ private:
 
     struct SpellButton {
         QRectF slot;                              // in de coördinaten van de balk
+        QGraphicsPixmapItem* picture = nullptr;
         QGraphicsPathItem* shade = nullptr;       // het donkere deel: hoeveel er nog herladen moet worden
         QGraphicsRectItem* glow = nullptr;        // licht op als deze spreuk gekozen is
     };
@@ -263,6 +264,7 @@ private:
     void createSmith();
     void updateSmith(double dt);
     void updateSmithBar();
+    void buySmith();                                // een klik op zijn portret, zolang hij nog niet in het spel is
     bool clickSmith(const QPointF& scenePos);       // true als de klik voor de Smid was
     void selectSmith(bool selected);
     void updateSlamWave(double dt);
@@ -350,6 +352,7 @@ private:
     QGraphicsRectItem* m_smithHealth = nullptr;         // de levensbalk boven zijn hoofd ...
     QGraphicsRectItem* m_smithHealthFill = nullptr;     // ... en het gekleurde deel
     QGraphicsRectItem* m_smithBar = nullptr;
+    QGraphicsSimpleTextItem* m_smithPrice = nullptr;    // op zijn portret, tot hij gekocht is
     std::array<SpellButton, 2> m_smithButtons;          // portret en hamerslag
     std::size_t m_slamsSeen = 0;                        // Smith::slamCount() bij de vorige tick
     QGraphicsEllipseItem* m_slamWave = nullptr;         // de schokgolf over de grond
