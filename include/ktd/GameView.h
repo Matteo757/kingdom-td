@@ -131,6 +131,7 @@ private:
         const UnitFrames* frames = nullptr;
         double time = 0.0;
         bool facingLeft = false;
+        QGraphicsPathItem* stars = nullptr;   // draaien boven zijn hoofd zolang hij verdoofd is
     };
 
     struct SoldierAnim {
@@ -142,6 +143,7 @@ private:
         double distance = 0.0;     // plaats op de route in de vorige tick; zo weten we of hij loopt en in welke richting
         bool facingLeft = false;
         bool dying = false;
+        int framesPerBlow = 8;     // één slag per seconde (kUnitFps): na het slaan houdt hij zijn wapen even klaar
     };
 
     struct ProjectileView {
@@ -241,6 +243,9 @@ private:
     bool castFireball(const QPointF& scenePos);
 
     // --- Spreukenbalk linksonder: een vakje kiezen, daarna op de kaart klikken ---
+    QGraphicsRectItem* createSlotBar(double left, std::array<SpellButton, 2>& buttons, const std::array<QString, 2>& pictures,
+                                     const std::array<QString, 2>& hints);   // twee vakjes in een kader, onderaan het scherm
+    static void showCharge(SpellButton& button, double charge);              // 0 = net gebruikt (donker), 1 = klaar
     void createSpellBar();
     void updateSpellBar();
     bool spellReady(Spells spell) const;
@@ -249,6 +254,15 @@ private:
     void disarmSpell();
     void updateSpellAim(const QPointF& scenePos);   // de cirkel onder de muis toont waar de spreuk komt
     void useArmedSpell(const QPointF& scenePos);
+
+    // --- De Smid (hero): klik op hem en daarna op de weg. De balk naast de spreuken toont zijn portret en hamerslag ---
+    void createSmith();
+    void updateSmith(double dt);
+    void updateSmithBar();
+    bool clickSmith(const QPointF& scenePos);       // true als de klik voor de Smid was
+    void selectSmith(bool selected);
+    void updateSlamWave(double dt);
+    void updateStars(EnemyAnim& anim, bool stunned, double dt);
 
     void loadEffectSprites();
     void showHit(TowerType source, const QPointF& position);   // de inslag van een kogel
@@ -320,6 +334,20 @@ private:
     std::array<SpellButton, 2> m_spellButtons;          // in de volgorde van Spells
     std::optional<Spells> m_armedSpell;                 // de gekozen spreuk, tot de volgende klik op de kaart
     QGraphicsEllipseItem* m_spellAim = nullptr;
+
+    UnitFrames m_smithFrames;
+    std::vector<QPixmap> m_slamFrames;
+    SoldierAnim m_smithAnim;                            // sprite is nullptr als er geen Smid of geen afbeelding is
+    bool m_smithSelected = false;
+    QGraphicsEllipseItem* m_smithRing = nullptr;        // onder zijn voeten als hij gekozen is
+    QGraphicsEllipseItem* m_smithAura = nullptr;        // hier schieten torens sneller
+    QGraphicsRectItem* m_smithHealth = nullptr;         // de levensbalk boven zijn hoofd ...
+    QGraphicsRectItem* m_smithHealthFill = nullptr;     // ... en het gekleurde deel
+    QGraphicsRectItem* m_smithBar = nullptr;
+    std::array<SpellButton, 2> m_smithButtons;          // portret en hamerslag
+    std::size_t m_slamsSeen = 0;                        // Smith::slamCount() bij de vorige tick
+    QGraphicsEllipseItem* m_slamWave = nullptr;         // de schokgolf over de grond
+    double m_slamWaveTime = 0.0;
 
     // Een rechtsklik op de weg kan het begin van een dubbelklik zijn. Daarom wacht de vuurbal dan heel even.
     QTimer m_fireballDelay;

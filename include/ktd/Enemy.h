@@ -52,6 +52,11 @@ public:
     void setBlocked(bool blocked);
     bool isBlocked() const;
 
+    // Verdoofd: de vijand staat stil en doet geen schade. recover() laat de verdoving uitwerken; Game roept het elke tick op.
+    void stun(double seconds);
+    bool isStunned() const;
+    void recover(double dt);
+
     // Beweging met botsing: Game bepaalt hoever een vijand vooruit en zijwaarts gaat (zie Game::moveEnemies).
     void advance(double distance);   // loopt zo ver langs de route (niet als hij dood is of tegengehouden wordt)
     double lateral() const;          // zijwaartse afstand tot het midden van de weg in px (zie Game::enemyPosition)
@@ -69,6 +74,7 @@ private:
     std::uint8_t m_magicResist;
     double m_distance = 0.0;
     bool m_blocked = false;
+    double m_stunTime = 0.0;    // hoe lang hij nog verdoofd is (s)
     double m_lateral = 0.0;
     std::uint64_t m_id;
 };

@@ -276,6 +276,43 @@
         <file>assets/hud/Hud-Pause.png</file>
         <file>assets/hud/Hud-Skull.png</file>
         <file>assets/hud/Hud-Wave.png</file>
+        <file>assets/hud/Hud-SmithPortrait.png</file>
+        <file>assets/hud/Hud-SmithSlam.png</file>
+        <file>assets/smith/Smith-AttackRight01.png</file>
+        <file>assets/smith/Smith-AttackRight02.png</file>
+        <file>assets/smith/Smith-AttackRight03.png</file>
+        <file>assets/smith/Smith-AttackRight04.png</file>
+        <file>assets/smith/Smith-AttackRight05.png</file>
+        <file>assets/smith/Smith-DeathRight01.png</file>
+        <file>assets/smith/Smith-DeathRight02.png</file>
+        <file>assets/smith/Smith-DeathRight03.png</file>
+        <file>assets/smith/Smith-DeathRight04.png</file>
+        <file>assets/smith/Smith-DeathRight05.png</file>
+        <file>assets/smith/Smith-DeathRight06.png</file>
+        <file>assets/smith/Smith-SlamRight01.png</file>
+        <file>assets/smith/Smith-SlamRight02.png</file>
+        <file>assets/smith/Smith-SlamRight03.png</file>
+        <file>assets/smith/Smith-SlamRight04.png</file>
+        <file>assets/smith/Smith-SlamRight05.png</file>
+        <file>assets/smith/Smith-SlamRight06.png</file>
+        <file>assets/smith/Smith-WalkDown01.png</file>
+        <file>assets/smith/Smith-WalkDown02.png</file>
+        <file>assets/smith/Smith-WalkDown03.png</file>
+        <file>assets/smith/Smith-WalkDown04.png</file>
+        <file>assets/smith/Smith-WalkDown05.png</file>
+        <file>assets/smith/Smith-WalkDown06.png</file>
+        <file>assets/smith/Smith-WalkRight01.png</file>
+        <file>assets/smith/Smith-WalkRight02.png</file>
+        <file>assets/smith/Smith-WalkRight03.png</file>
+        <file>assets/smith/Smith-WalkRight04.png</file>
+        <file>assets/smith/Smith-WalkRight05.png</file>
+        <file>assets/smith/Smith-WalkRight06.png</file>
+        <file>assets/smith/Smith-WalkUp01.png</file>
+        <file>assets/smith/Smith-WalkUp02.png</file>
+        <file>assets/smith/Smith-WalkUp03.png</file>
+        <file>assets/smith/Smith-WalkUp04.png</file>
+        <file>assets/smith/Smith-WalkUp05.png</file>
+        <file>assets/smith/Smith-WalkUp06.png</file>
         <file>assets/hud/Hud-SpellFarmers.png</file>
         <file>assets/hud/Hud-SpellFireball.png</file>
         <file>assets/hud/Hud-Spells.png</file>

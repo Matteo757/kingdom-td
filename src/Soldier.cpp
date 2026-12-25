@@ -4,11 +4,12 @@
 
 namespace ktd {
 
-Soldier::Soldier(double health, double damage, double interval, double respawnTime)
+Soldier::Soldier(double health, double damage, double interval, double respawnTime, double speed)
     : m_maxHealth(health)
     , m_health(health)
     , m_damage(damage)
     , m_respawnTime(respawnTime)
+    , m_speed(speed)
     , m_cooldown(interval)
 {
 }
@@ -33,6 +34,9 @@ void Soldier::update(double dt)
     if (m_target->isDead()) {
         release();
         return;
+    }
+    if (m_target->isStunned()) {
+        return;   // een verdoofde vijand slaat niet terug
     }
     // Vereiste 27: 27. useful proven (dynamic) polymorphism
     // m_target is een Enemy*, dus pas tijdens het spelen is bekend welk type vijand de soldaat tegenhoudt. De virtuele
@@ -94,7 +98,7 @@ void Soldier::walkTo(double targetDistance, double dt)
     if (!alive() || dt <= 0.0) {
         return;
     }
-    const double maxStep = kSpeed * dt;
+    const double maxStep = m_speed * dt;
     m_distance += std::clamp(targetDistance - m_distance, -maxStep, maxStep);
 }
 

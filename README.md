@@ -24,6 +24,8 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Toren upgraden of verkopen | Linkermuisknop op een toren opent een ring rond die toren: bovenaan upgrade je, onderaan verkoop je. Grijs met een rode prijs is te duur, `MAX` is het hoogste level. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Vuurbal gooien | Klik linksonder op het vakje met de vuurbal en daarna op de kaart, of klik meteen met de rechtermuisknop op de kaart |
 | Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
+| De Smid verplaatsen | Klik op de Smid (of op zijn portret linksonder) en daarna op een plek op de weg. Rechtermuisknop of `Esc` annuleert |
+| Hamerslag van de Smid | Klik linksonder op het vakje met de hamer |
 | Gekozen spreuk annuleren | Klik nog eens op het vakje, of gebruik de rechtermuisknop of `Esc` |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Klik op het vakje met de vlag in de ring rond de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
@@ -33,6 +35,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
 - **Boeren:** je zet gratis twee boeren op een plek naar keuze op de weg. Ze houden vijanden tegen zoals de soldaten van een barracks, maar zijn zwakker en komen niet terug als ze sneuvelen. Na 20 seconden vertrekken ze. Zijn ze weg, dan duurt het 15 seconden voor er nieuwe klaarstaan.
+- **De Smid (hero):** een sterke maar trage dwerg die vanaf het begin op de weg staat. Hij houdt één vijand tegelijk tegen, en zijn levensbalk hangt boven zijn hoofd. Zijn hamerslag raakt alle vijanden rond hem en verdooft ze twee seconden (herladen: 20 seconden). Torens binnen de gouden cirkel, die je ziet als je hem kiest, schieten 20% sneller. Sneuvelt hij, dan staat hij na 15 seconden weer op.
 - **Spreukenbalk:** linksonder staan de vuurbal en de boeren. Een gekozen vakje krijgt een gele rand, en een cirkel onder de muis toont waar de spreuk komt. Voor de boeren is die groen op de weg en rood ernaast; een klik naast de weg kost niets. Een gebruikt vakje wordt donker en klaart met de klok mee weer op tot de spreuk klaar is.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
 - **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
@@ -145,6 +148,8 @@ classDiagram
         +upgradeTower(slot) bool
         +castFireball(Vec2) bool
         +placeFarmers(Vec2) bool
+        +moveSmith(Vec2) bool
+        +slamSmith() bool
         +canPlaceFlag(Vec2) bool
         +placeFlag(slot, Vec2) bool
         +flagPosition(slot) optional~Vec2~
@@ -246,6 +251,12 @@ classDiagram
         +alive() bool
     }
 
+    class Smith {
+        +moveTo(Vec2) bool
+        +slam() bool
+        +helps(Vec2 tower) bool
+        +update(dt, enemies)
+    }
     class Farmers {
         -double m_timeLeft
         -vector~Soldier~ m_members
@@ -303,7 +314,9 @@ classDiagram
 
     Spell <|-- Fireball
     Game *-- Farmers
+    Game *-- Smith
     Farmers *-- Soldier
+    Smith *-- Soldier
 
     Game *-- Path
     Game *-- Player
@@ -490,6 +503,7 @@ kingdom-td/
 │   ├── models/             # 3D-zwaard van het startscherm (sword.obj, kleuren in sword.mtl)
 │   ├── buildings/          # gebouwsprites
 │   ├── soldiers/           # sprites van de soldaten (lopen, aanvallen, sterven)
+│   ├── smith/              # sprites van de Smid (lopen, aanvallen, hamerslag, sneuvelen)
 │   ├── explosions/         # explosies bij de inslag van kogels
 │   ├── fire/               # vuurregen: vallende bal, inslag en brandplek
 │   ├── archers/            # sprites van de boogschutters op de archer tower (rusten, schieten)
@@ -536,6 +550,7 @@ ctest --test-dir build --output-on-failure
 | `test_build` | bouwen op bouwplekken en kosten |
 | `test_spell` | vuurbal en cooldown |
 | `test_farmers` | boeren plaatsen, vechten, vertrekken en wachttijd |
+| `test_smith` | de Smid: lopen, vechten, hamerslag en verdoving, opstaan en snellere torens |
 | `test_wave` | wavetiming en spawnen |
 | `test_game` | het spel als geheel |
 | `test_level` | de ingebouwde levels |

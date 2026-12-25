@@ -123,7 +123,10 @@ void GameView::updateEnemyItems(double dt)
         }
         EnemyAnim& anim = found->second;
         if (!paused) {
-            anim.time += dt;
+            if (!enemy->isStunned()) {
+                anim.time += dt;   // een verdoofde vijand verroert niet
+            }
+            updateStars(anim, enemy->isStunned(), dt);
         }
         item->setZValue(4.0 + p.y / 1000.0);   // lager op het scherm staat voor wie erboven staat
 

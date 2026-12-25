@@ -76,6 +76,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     createHud();
     updateHud();
     createSpellBar();
+    createSmith();
     setMouseTracking(true);              // de vlag moet meebewegen zonder dat er een knop ingedrukt is
     viewport()->setMouseTracking(true);
 
@@ -141,6 +142,12 @@ void GameView::mousePressEvent(QMouseEvent* event)
         }
         return;
     }
+    if (m_smithBar != nullptr && m_smithBar->contains(m_smithBar->mapFromScene(scenePos))) {
+        if (event->button() == Qt::LeftButton) {
+            clickSmith(scenePos);
+        }
+        return;
+    }
     // Er is een spreuk gekozen: links gebruikt hem, rechts annuleert. Een bouwplek of toren gaat dan niet open.
     if (m_armedSpell.has_value()) {
         if (event->button() == Qt::LeftButton) {
@@ -162,7 +169,11 @@ void GameView::mousePressEvent(QMouseEvent* event)
     }
 
     if (event->button() == Qt::RightButton) {
-        rightClick(scenePos);
+        if (m_smithSelected) {
+            selectSmith(false);   // rechts annuleert
+        } else {
+            rightClick(scenePos);
+        }
         return;
     }
 
@@ -170,6 +181,9 @@ void GameView::mousePressEvent(QMouseEvent* event)
         if (m_waveButton != nullptr && m_waveButton->isVisible()
             && m_waveButton->contains(m_waveButton->mapFromScene(scenePos))) {
             startNextWave();
+            return;
+        }
+        if (clickSmith(scenePos)) {
             return;
         }
         // Op een bestaande vlag klikken pakt hem op, zodat hij verplaatst kan worden.
@@ -251,6 +265,10 @@ void GameView::keyPressEvent(QKeyEvent* event)
         disarmSpell();
         return;
     }
+    if (event->key() == Qt::Key_Escape && m_smithSelected) {
+        selectSmith(false);
+        return;
+    }
     if (event->key() == Qt::Key_Escape && m_flagSlot.has_value()) {
         endFlagPlacement();   // Esc annuleert het plaatsen van de vlag
         return;
@@ -283,6 +301,7 @@ void GameView::togglePause()
     if (m_game.isPaused()) {
         endFlagPlacement();
         disarmSpell();
+        selectSmith(false);
         closeBuildMenu();
         m_fireballDelay.stop();
         m_farmerClick = false;
@@ -451,6 +470,7 @@ void GameView::tick()
     updateDyingEnemies(dt);
     updateSoldiers(dt);
     updateFarmers(dt);
+    updateSmith(dt);
     updateFlags(dt);
     updateShooters(dt);
     syncProjectiles();
@@ -465,6 +485,7 @@ void GameView::tick()
         m_pauseButton->setVisible(false);
         endFlagPlacement();
         disarmSpell();
+        selectSmith(false);
         closeBuildMenu();
         closeTowerMenu();
         emit gameOver();
@@ -473,6 +494,7 @@ void GameView::tick()
         m_pauseButton->setVisible(false);
         endFlagPlacement();
         disarmSpell();
+        selectSmith(false);
         closeBuildMenu();
         closeTowerMenu();
         emit gameWon();

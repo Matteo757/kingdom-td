@@ -14,7 +14,6 @@ constexpr double kSoldierScale = 0.14;       // de frames zijn ca. 200 px hoog; 
 constexpr double kShadowWidth = 0.6;         // breedte van de schaduw, als deel van de hoogte van het frame
 constexpr double kFootMargin = 0.1;          // de voeten staan zo ver boven de onderkant van het frame
 constexpr double kLookDistance = 6.0;        // px verderop op de route, om de kijkrichting te bepalen
-constexpr int kFramesPerBlow = 8;            // één slag per seconde (kUnitFps): na de 5 beelden houdt hij zijn zwaard even klaar
 
 } // namespace
 
@@ -132,7 +131,7 @@ void GameView::showLivingSoldier(SoldierAnim& anim, const Soldier& soldier, cons
     bool sideView = true;
     if (fighting) {
         frames = &anim.frames->attack;
-        index = std::min<std::size_t>(tick % kFramesPerBlow, frames->size() - 1);
+        index = std::min<std::size_t>(tick % anim.framesPerBlow, frames->size() - 1);
     } else {
         if (std::abs(look.y) > 1.3 * std::abs(look.x)) {
             frames = look.y > 0.0 ? &anim.frames->walkDown : &anim.frames->walkUp;

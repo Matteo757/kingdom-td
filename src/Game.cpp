@@ -87,10 +87,12 @@ Game Game::level(int number)
 Game Game::fromLevel(const LevelData& data)
 {
     // Path gooit std::invalid_argument bij minder dan twee waypoints.
-    return Game(Path(data.route),
-                Player(data.startGold, static_cast<std::uint8_t>(data.startLives)),
-                WaveManager(buildWaves(data.waveCount), 3.0, kWaveDelay, StartMode::Manual),
-                data.slotPositions);
+    Game game(Path(data.route),
+              Player(data.startGold, static_cast<std::uint8_t>(data.startLives)),
+              WaveManager(buildWaves(data.waveCount), 3.0, kWaveDelay, StartMode::Manual),
+              data.slotPositions);
+    game.addSmith();
+    return game;
 }
 
 void Game::addTower(std::unique_ptr<Tower> tower)
@@ -235,12 +237,13 @@ FrameEvents Game::update(double dt)
     // elk vijandtype loopt met zijn eigen snelheid, en removeFinishedEnemies() krijgt per type de juiste reward().
     // Deze code kent geen enkel concreet type; een nieuw type toevoegen vraagt geen aanpassing van Game.
     for (const auto& enemy : m_enemies) {
+        enemy->recover(dt);
         enemy->update(dt * kEnemySpeedFactor);
     }
 
     // Een toren schiet een kogel af; de schade volgt pas als die kogel zijn doel bereikt.
     for (const auto& tower : m_towers) {
-        std::optional<Projectile> shot = tower->update(dt, m_enemies, m_path);
+        std::optional<Projectile> shot = tower->update(dt * shootingSpeed(*tower), m_enemies, m_path);
         if (shot) {
             shot->setId(m_nextProjectileId++);
             m_projectiles.push_back(std::move(*shot));
@@ -248,6 +251,9 @@ FrameEvents Game::update(double dt)
     }
 
     m_farmers.update(dt, m_enemies);
+    if (m_smith.has_value()) {
+        m_smith->update(dt, m_enemies);
+    }
 
     for (auto it = m_projectiles.begin(); it != m_projectiles.end();) {
         if (it->update(dt, m_enemies, m_path)) {
@@ -300,8 +306,18 @@ Vec2 Game::enemyPosition(const Enemy& enemy) const
 // --- Boeren ---
 bool Game::canPlaceFarmers(const Vec2& point) const
 {
+    return isPlayable() && m_farmers.ready() && isRoadOnMap(point);
+}
+
+bool Game::isPlayable() const
+{
+    return !m_paused && !isGameOver() && !isWon();
+}
+
+bool Game::isRoadOnMap(const Vec2& point) const
+{
     const bool onMap = point.x >= 0.0 && point.x <= kMapWidth && point.y >= 0.0 && point.y <= kMapHeight;
-    return !m_paused && !isGameOver() && !isWon() && m_farmers.ready() && onMap && m_bounds.contains(point);
+    return onMap && m_bounds.contains(point);
 }
 
 bool Game::placeFarmers(const Vec2& point)
@@ -310,6 +326,39 @@ bool Game::placeFarmers(const Vec2& point)
 }
 
 const Farmers& Game::farmers() const { return m_farmers; }
+
+// --- De Smid ---
+void Game::addSmith()
+{
+    m_smith.emplace(m_path);
+}
+
+const Smith* Game::smith() const
+{
+    return m_smith.has_value() ? &*m_smith : nullptr;
+}
+
+bool Game::canMoveSmith(const Vec2& point) const
+{
+    return isPlayable() && m_smith.has_value() && m_smith->body().alive() && isRoadOnMap(point);
+}
+
+bool Game::moveSmith(const Vec2& point)
+{
+    return canMoveSmith(point) && m_smith->moveTo(point);
+}
+
+bool Game::slamSmith()
+{
+    return isPlayable() && m_smith.has_value() && m_smith->slam();
+}
+
+double Game::shootingSpeed(const Tower& tower) const
+{
+    // De barracks schiet niet: met meer tijd per tick zouden haar soldaten ook sneller lopen en sneller gewond raken.
+    const bool faster = m_smith.has_value() && tower.type() != TowerType::Barracks && m_smith->helps(tower.position());
+    return faster ? Smith::kAuraSpeed : 1.0;
+}
 
 // --- Vlag van een Barracks ---
 bool Game::canPlaceFlag(const Vec2& point) const

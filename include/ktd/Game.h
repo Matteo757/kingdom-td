@@ -18,6 +18,7 @@
 #include "ktd/Projectile.h"
 #include "ktd/RouteBounds.h"
 #include "ktd/Prices.h"
+#include "ktd/Smith.h"
 #include "ktd/Tower.h"
 #include "ktd/TowerFactory.h"
 #include "ktd/Vec2.h"
@@ -111,6 +112,14 @@ public:
     bool placeFarmers(const Vec2& point);
     const Farmers& farmers() const;
 
+    // --- De Smid (hero) ---
+    // Hij zit alleen in het spel na addSmith(); de levels doen dat zelf.
+    void addSmith();
+    const Smith* smith() const;                     // nullptr zonder Smid
+    bool canMoveSmith(const Vec2& point) const;     // alleen naar een plek op de weg
+    bool moveSmith(const Vec2& point);
+    bool slamSmith();                               // de hamerslag
+
     // --- Vlag van een Barracks ---
     // Een vlag mag alleen op de begaanbare weg (RouteBounds), binnen de kaart en niet op een bouwplek.
     bool canPlaceFlag(const Vec2& point) const;
@@ -150,6 +159,9 @@ private:
     // vijanden, verdiend goud, verloren levens). Bij een kopie zou update() die gegevens niet terugkrijgen en zou de GUI
     // gesneuvelde vijanden nooit weghalen. De tweede staat in Tower.h: attack(Enemy& target, ...).
     void removeFinishedEnemies(FrameEvents& events);
+    bool isPlayable() const;                        // loopt het spel nu (geen pauze en nog niet afgelopen)?
+    bool isRoadOnMap(const Vec2& point) const;
+    double shootingSpeed(const Tower& tower) const;   // 1.0, of sneller als de Smid in de buurt staat
 
     Path m_path;
     RouteBounds m_bounds;   // moet na m_path komen: wordt daaruit opgebouwd
@@ -166,6 +178,7 @@ private:
     std::uint64_t m_nextProjectileId = 1;
     std::unique_ptr<Spell> m_fireball = std::make_unique<Fireball>();
     Farmers m_farmers;      // moet ook na m_path komen
+    std::optional<Smith> m_smith;
     bool m_paused = false;
     std::mt19937 m_rng{std::random_device{}()};   // bepaalt waar een nieuwe vijand op de breedte van de weg loopt
 };

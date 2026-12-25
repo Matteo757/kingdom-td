@@ -55,10 +55,25 @@ void Enemy::update(double dt)
 
 void Enemy::advance(double distance)
 {
-    if (isDead() || m_blocked) {
+    if (isDead() || m_blocked || isStunned()) {
         return;
     }
     m_distance += distance;
+}
+
+void Enemy::stun(double seconds)
+{
+    m_stunTime = std::max(m_stunTime, seconds);
+}
+
+bool Enemy::isStunned() const
+{
+    return m_stunTime > 0.0;
+}
+
+void Enemy::recover(double dt)
+{
+    m_stunTime = std::max(0.0, m_stunTime - dt);
 }
 
 double Enemy::lateral() const { return m_lateral; }

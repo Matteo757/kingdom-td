@@ -1,0 +1,146 @@
+#include "ktd/Smith.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace ktd {
+
+namespace {
+
+constexpr double kFightGap = 24.0;     // hij staat zo ver voor de vijand waarmee hij vecht
+
+}
+
+Smith::Smith(const Path& path)
+    : m_path(path)
+    , m_post(m_path.length() / 2.0)
+    , m_body(kHealth, kDamage, kHitInterval, kRespawnTime, kSpeed)
+{
+    m_body.place(m_post);
+}
+
+bool Smith::moveTo(const Vec2& point)
+{
+    if (!m_body.alive()) {
+        return false;
+    }
+    m_post = m_path.closestDistance(point);
+    m_moving = true;
+    return true;
+}
+
+bool Smith::canSlam() const
+{
+    return m_body.alive() && !m_slamming && m_slamCooldown.ready();
+}
+
+bool Smith::slam()
+{
+    if (!canSlam()) {
+        return false;
+    }
+    m_slamming = true;
+    m_slamTime = 0.0;
+    m_slamCooldown.reset();
+    return true;
+}
+
+void Smith::update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies)
+{
+    m_slamCooldown.update(dt);
+
+    // Een vijand kan intussen door een toren gedood en verwijderd zijn: laat hem los voor iemand de pointer gebruikt.
+    if (m_body.target() != nullptr && !m_body.targetStillExists(enemies)) {
+        m_body.release();
+    }
+    if (m_moving) {
+        letGo(enemies);   // dit gebeurt hier en niet in moveTo(), omdat pas hier zeker is dat de vijand nog bestaat
+    }
+    if (m_slamming) {
+        updateSlam(dt, enemies);   // hij staat stil en slaat; gewone slagen wachten tot hij klaar is
+        return;
+    }
+    if (!m_moving) {
+        engageEnemy(enemies);
+    }
+
+    Enemy* target = m_body.target();
+    const bool wasAlive = m_body.alive();
+    m_body.update(dt);
+    if (!m_body.alive()) {
+        m_deadTime = wasAlive ? 0.0 : m_deadTime + dt;
+        m_moving = false;
+        if (target != nullptr) {
+            target->setBlocked(false);   // net gesneuveld: zijn vijand loopt door
+        }
+        return;
+    }
+    if (!wasAlive) {
+        m_body.place(m_post);
+    }
+
+    const Enemy* engaged = m_body.target();
+    m_body.walkTo(engaged != nullptr ? engaged->distance() + kFightGap : m_post, dt);
+    if (m_body.distance() == m_post) {
+        m_moving = false;
+    }
+}
+
+void Smith::letGo(const std::vector<std::unique_ptr<Enemy>>& enemies)
+{
+    if (m_body.targetStillExists(enemies)) {
+        m_body.target()->setBlocked(false);
+    }
+    m_body.release();
+}
+
+void Smith::engageEnemy(const std::vector<std::unique_ptr<Enemy>>& enemies)
+{
+    if (!m_body.alive() || m_body.target() != nullptr) {
+        return;
+    }
+    const auto found = std::find_if(enemies.begin(), enemies.end(), [this](const std::unique_ptr<Enemy>& enemy) {
+        return !enemy->isDead() && !enemy->isBlocked() && std::abs(enemy->distance() - m_body.distance()) <= kReach;
+    });
+    if (found != enemies.end()) {
+        m_body.engage(found->get());
+        (*found)->setBlocked(true);
+    }
+}
+
+void Smith::updateSlam(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies)
+{
+    const bool hitBefore = m_slamTime >= kSlamHitTime;
+    m_slamTime += dt;
+    if (!hitBefore && m_slamTime >= kSlamHitTime) {
+        ++m_slamCount;
+        for (const auto& enemy : enemies) {
+            const Vec2 d = m_path.pointAt(enemy->distance()) - position();
+            if (!enemy->isDead() && std::hypot(d.x, d.y) <= kSlamRadius) {
+                enemy->takeDamage({kSlamDamage, DamageType::Physical});
+                enemy->stun(kStunTime);
+            }
+        }
+    }
+    m_slamming = m_slamTime < kSlamDuration;
+}
+
+const Soldier& Smith::body() const { return m_body; }
+Vec2 Smith::position() const { return m_path.pointAt(m_body.distance()); }
+bool Smith::isSlamming() const { return m_slamming; }
+double Smith::slamProgress() const { return std::min(1.0, m_slamTime / kSlamDuration); }
+std::size_t Smith::slamCount() const { return m_slamCount; }
+double Smith::slamCharge() const { return m_slamCooldown.progress(); }
+
+bool Smith::helps(const Vec2& tower) const
+{
+    const Vec2 d = tower - position();
+    return m_body.alive() && std::hypot(d.x, d.y) <= kAuraRadius;
+}
+
+double Smith::respawnCharge() const
+{
+    return m_body.alive() ? 1.0 : std::min(1.0, m_deadTime / kRespawnTime);
+}
+
+}

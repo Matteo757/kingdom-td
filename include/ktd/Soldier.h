@@ -11,10 +11,10 @@ namespace ktd {
 
 class Soldier {
 public:
-    // Loopsnelheid langs de weg in px per seconde.
+    // Gewone loopsnelheid langs de weg in px per seconde.
     static constexpr double kSpeed = 90.0;
 
-    Soldier(double health, double damage, double interval, double respawnTime);
+    Soldier(double health, double damage, double interval, double respawnTime, double speed = kSpeed);
 
     void update(double dt);
     void takeDamage(double amount);
@@ -24,7 +24,7 @@ public:
 
     // Positie op de route, als afstand langs het Path (net als bij Enemy). De soldaat loopt dus altijd langs de weg.
     void place(double distance);
-    void walkTo(double targetDistance, double dt);   // stapt met kSpeed naar targetDistance, zonder te overschieten
+    void walkTo(double targetDistance, double dt);   // stapt met zijn snelheid naar targetDistance, zonder te overschieten
 
     bool alive() const;
     double health() const;
@@ -39,6 +39,7 @@ private:
     double m_health;
     double m_damage;
     double m_respawnTime;
+    double m_speed;
     double m_respawn = 0.0;
     double m_distance = 0.0;
     Enemy* m_target = nullptr;        // niet-bezittend; alleen aanraken als het doel nog bestaat (controle via m_targetId)

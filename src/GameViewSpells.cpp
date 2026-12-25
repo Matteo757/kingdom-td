@@ -33,23 +33,22 @@ const QColor kInvalidColor(230, 40, 40);
 } // namespace
 
 
-void GameView::createSpellBar()
+QGraphicsRectItem* GameView::createSlotBar(double left, std::array<SpellButton, 2>& buttons, const std::array<QString, 2>& pictures,
+                                           const std::array<QString, 2>& hints)
 {
     const QPixmap frame(":/assets/hud/Hud-Spells.png");
     if (frame.isNull()) {
         qWarning() << "Spreukenbalk niet gevonden";
     }
     const double height = frame.isNull() ? 57.0 : frame.height() * kPixel;
-    m_spellBar = m_scene->addRect(0, 0, kBarWidth, height, Qt::NoPen);   // het onzichtbare vak vangt de klikken op
-    m_spellBar->setPos(kBarMargin, m_scene->height() - kBarMargin - height);
-    m_spellBar->setZValue(30);
-    m_spellBar->setCursor(Qt::PointingHandCursor);
+    QGraphicsRectItem* bar = m_scene->addRect(0, 0, kBarWidth, height, Qt::NoPen);   // het onzichtbare vak vangt de klikken op
+    bar->setPos(left, m_scene->height() - kBarMargin - height);
+    bar->setZValue(30);
+    bar->setCursor(Qt::PointingHandCursor);
 
     // Van achter naar voor: afbeelding, donker deel, de gouden rand van een gekozen vakje en het kader.
-    const QString pictures[] = {":/assets/hud/Hud-SpellFireball.png", ":/assets/hud/Hud-SpellFarmers.png"};
-    const QString hints[] = {"Vuurbal: klik hier en daarna op de kaart", "Boeren: klik hier en daarna op de weg"};
-    for (std::size_t i = 0; i < m_spellButtons.size(); ++i) {
-        SpellButton& button = m_spellButtons[i];
+    for (std::size_t i = 0; i < buttons.size(); ++i) {
+        SpellButton& button = buttons[i];
         button.slot = QRectF(kSlotLeft[i], kSlotTop, kSlotWidth, kSlotHeight);
         const QRectF area = button.slot.adjusted(-kPictureOverlap, -kPictureOverlap, kPictureOverlap, kPictureOverlap);
 
@@ -57,24 +56,33 @@ void GameView::createSpellBar()
         if (picture.isNull()) {
             qWarning() << "Afbeelding van de spreuk niet gevonden:" << pictures[i];
         } else {
-            auto* item = new QGraphicsPixmapItem(picture, m_spellBar);
+            auto* item = new QGraphicsPixmapItem(picture, bar);
             item->setTransformationMode(Qt::SmoothTransformation);
             item->setTransform(QTransform::fromScale(area.width() / picture.width(), area.height() / picture.height()));
             item->setPos(area.topLeft());
             item->setToolTip(hints[i]);
         }
-        button.shade = new QGraphicsPathItem(m_spellBar);
+        button.shade = new QGraphicsPathItem(bar);
         button.shade->setPen(Qt::NoPen);
         button.shade->setBrush(kShadeColor);
 
-        button.glow = new QGraphicsRectItem(button.slot, m_spellBar);
+        button.glow = new QGraphicsRectItem(button.slot, bar);
         button.glow->setPen(QPen(kGlowColor, kGlowWidth));
         button.glow->setVisible(false);
     }
-    auto* frameItem = new QGraphicsPixmapItem(frame, m_spellBar);
+    auto* frameItem = new QGraphicsPixmapItem(frame, bar);
     frameItem->setTransformationMode(Qt::SmoothTransformation);
     frameItem->setScale(kPixel);
     frameItem->setShapeMode(QGraphicsPixmapItem::MaskShape);   // door de open vakken heen werkt de tooltip van de afbeelding
+    return bar;
+}
+
+
+void GameView::createSpellBar()
+{
+    m_spellBar = createSlotBar(kBarMargin, m_spellButtons,
+                               {":/assets/hud/Hud-SpellFireball.png", ":/assets/hud/Hud-SpellFarmers.png"},
+                               {"Vuurbal: klik hier en daarna op de kaart", "Boeren: klik hier en daarna op de weg"});
 
     m_spellAim = m_scene->addEllipse(0, 0, 0, 0);
     m_spellAim->setZValue(14);
@@ -89,27 +97,31 @@ bool GameView::spellReady(Spells spell) const
 }
 
 
+// Een gebruikt vakje wordt donker en klaart met de klok mee weer op, tot de spreuk klaar is.
+void GameView::showCharge(SpellButton& button, double charge)
+{
+    const QRectF area = button.slot.adjusted(-kPictureOverlap, -kPictureOverlap, kPictureOverlap, kPictureOverlap);
+    const double left = std::clamp(1.0 - charge, 0.0, 1.0);
+    QPainterPath shade;
+    if (left >= 1.0) {
+        shade.addRect(area);
+    } else if (left > 0.0) {
+        const double reach = area.width() + area.height();   // ruim genoeg om ook de hoeken te bedekken
+        QPainterPath sector(area.center());
+        sector.arcTo(QRectF(area.center().x() - reach, area.center().y() - reach, 2 * reach, 2 * reach), 90.0, 360.0 * left);
+        sector.closeSubpath();
+        QPainterPath square;
+        square.addRect(area);
+        shade = sector.intersected(square);
+    }
+    button.shade->setPath(shade);
+}
+
+
 void GameView::updateSpellBar()
 {
-    // Een gebruikt vakje wordt donker en klaart met de klok mee weer op, tot de spreuk klaar is.
-    const double charges[] = {m_game.fireballCharge(), m_game.farmers().charge()};
-    for (std::size_t i = 0; i < m_spellButtons.size(); ++i) {
-        const QRectF area = m_spellButtons[i].slot.adjusted(-kPictureOverlap, -kPictureOverlap, kPictureOverlap, kPictureOverlap);
-        const double left = std::clamp(1.0 - charges[i], 0.0, 1.0);
-        QPainterPath shade;
-        if (left >= 1.0) {
-            shade.addRect(area);
-        } else if (left > 0.0) {
-            const double reach = area.width() + area.height();   // ruim genoeg om ook de hoeken te bedekken
-            QPainterPath sector(area.center());
-            sector.arcTo(QRectF(area.center().x() - reach, area.center().y() - reach, 2 * reach, 2 * reach), 90.0, 360.0 * left);
-            sector.closeSubpath();
-            QPainterPath square;
-            square.addRect(area);
-            shade = sector.intersected(square);
-        }
-        m_spellButtons[i].shade->setPath(shade);
-    }
+    showCharge(m_spellButtons[0], m_game.fireballCharge());
+    showCharge(m_spellButtons[1], m_game.farmers().charge());
     if (m_armedSpell.has_value() && !spellReady(*m_armedSpell)) {
         disarmSpell();   // intussen al op een andere manier gebruikt
     }
@@ -137,6 +149,7 @@ void GameView::clickSpellBar(const QPointF& scenePos)
 void GameView::armSpell(Spells spell)
 {
     endFlagPlacement();
+    selectSmith(false);
     disarmSpell();
     m_armedSpell = spell;
     m_spellButtons[static_cast<std::size_t>(spell)].glow->setVisible(true);
