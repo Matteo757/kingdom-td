@@ -1,6 +1,5 @@
 #include "ktd/GameView.h"
 
-#include <QAction>
 #include <QCursor>
 #include <QDebug>
 #include <utility>
@@ -8,7 +7,6 @@
 #include <QGraphicsLineItem>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsTextItem>
-#include <QMenu>
 #include <QMouseEvent>
 #include <QPainterPath>
 #include <QPen>
@@ -128,43 +126,6 @@ void GameView::refreshSprite(std::size_t index)
     placeShooters(index);
 }
 
-void GameView::openMenu(std::size_t index, const QPoint& globalPos)
-{
-    QMenu menu(this);
-    m_openMenu = &menu;
-    m_openMenuSlot = index;
-    m_openMenuActions.clear();
-
-    // Deze toren is nu geselecteerd: zijn bereik verschijnt en een eerdere selectie verdwijnt.
-    m_ranges.select(index);
-    applyRangeDisplay();
-
-    // De regels komen uit slotMenuEntries(): dezelfde functie die refreshOpenMenu() bij elke goudwijziging gebruikt.
-    for (const MenuEntry& entry : slotMenuEntries(m_game, index)) {
-        QAction* action = menu.addAction(QString::fromStdString(entry.text));
-        action->setEnabled(entry.enabled);
-        m_openMenuActions.push_back(action);
-
-        if (entry.action == MenuAction::Upgrade) {
-            connect(action, &QAction::triggered, this, [this, index]() { upgrade(index); });
-        } else if (entry.action == MenuAction::Sell) {
-            connect(action, &QAction::triggered, this, [this, index]() { sell(index); });
-        }
-    }
-    // De vlag van een Barracks verplaats je ook hier: het menu kiest alleen, de vlag zelf volgt daarna de muis.
-    const Tower* tower = m_game.buildSlots()[index].tower;
-    if (tower != nullptr && tower->type() == TowerType::Barracks) {
-        menu.addSeparator();
-        QAction* flagAction = menu.addAction("Vlag plaatsen / verplaatsen");
-        connect(flagAction, &QAction::triggered, this, [this, index]() { beginFlagPlacement(index); });
-    }
-    menu.exec(globalPos);
-
-    m_openMenuActions.clear();
-    m_openMenu.clear();
-}
-
-
 void GameView::build(std::size_t index, TowerType type)
 {
     if (!m_game.buildTower(index, type)) {
@@ -212,7 +173,7 @@ void GameView::clearTowerView(std::size_t index)
 
     // Vereiste 42: 42. dynamic memory removing (delete or kill children)
     // Bij het verkopen worden de tekeningen van de toren met delete verwijderd. delete view.body ruimt ook zijn kinderen op
-    // (de boogschutters of de magiër) en delete view.flag.root ook de paal, de ring en het kruis. Die kinderen krijgen dus geen
+    // (de boogschutters of de magiër) en delete view.flag.root ook de wapperende vlag en het kruis. Die kinderen krijgen dus geen
     // eigen delete, want dat zou dubbel zijn. Daarna gaan de pointers op nullptr, zodat niemand ze nog gebruikt.
     // Een item uit de scene halen = het verwijderen: QGraphicsItem haalt zichzelf en zijn kinderen uit de scene.
     delete view.body;               // de boogschutters en de magiër zijn kinderen van de body
@@ -220,7 +181,7 @@ void GameView::clearTowerView(std::size_t index)
     view.shooters = {};
     delete view.range;
     view.range = nullptr;
-    delete view.flag.root;          // de ring en het rode kruis zijn kinderen van de vlag
+    delete view.flag.root;          // de wapperende vlag en het rode kruis zijn kinderen van de ring
     view.flag = FlagView{};
 
     view.marker->setVisible(true);  // de bouwplek is weer leeg en bouwbaar

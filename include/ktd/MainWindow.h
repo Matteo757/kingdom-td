@@ -1,17 +1,15 @@
 #ifndef KTD_MAINWINDOW_H
 #define KTD_MAINWINDOW_H
 
-#include <QFrame>
-#include <QGridLayout>
 #include <QMainWindow>
 #include <QPointer>
 #include <QString>
 #include <QTimer>
-#include <QVBoxLayout>
 #include <memory>
 #include <optional>
 #include "ktd/LevelData.h"
 #include "ktd/LevelLoader.h"
+#include "ktd/MenuPanel.h"
 #include "ktd/MusicPlayer.h"
 
 namespace ktd {
@@ -38,18 +36,16 @@ private slots:
     void startGame();   // begint (opnieuw) aan het geladen level; ook de knoppen "Opnieuw spelen" en "Opnieuw beginnen"
 
 private:
-    QVBoxLayout* openPanel(const QString& title);   // donker paneel met een titel, midden op het speelveld
     void showPauseMenu(GameView* view);
-    void addSoundButton(QVBoxLayout* content);   // zet het geluid aan of uit; blijft zo bij een nieuw spel of level
-    void showEndScreen(const QString& title, const QString& message);
+    void addSoundButton(MenuPanel* panel);   // zet het geluid aan of uit; blijft zo bij een nieuw spel of level
+    void showEndScreen(const QString& title, const QString& message, const QString& banner);
     void fitWindowToMap();
 
     std::unique_ptr<AsyncLevelLoader> m_loader;   // een loader leest één bestand, dus elk level krijgt een nieuwe
     QTimer m_pollTimer;
     int m_levelNumber = 1;              // het gekozen level
     std::optional<LevelData> m_level;   // leeg = het bestand werkte niet, gebruik het ingebouwde level
-    QGridLayout* m_layout = nullptr;    // van het huidige spel; het eindscherm komt in dezelfde cel als het speelveld
-    QPointer<QFrame> m_pauseMenu;       // alleen tijdens de pauze; wordt vanzelf leeg als het spel verwijderd wordt
+    QPointer<MenuPanel> m_pauseMenu;       // alleen tijdens de pauze; wordt vanzelf leeg als het spel verwijderd wordt
     MusicPlayer m_music;
 };
 

@@ -248,6 +248,21 @@
         <file>assets/menu/BuildMenu-Barracks.png</file>
         <file>assets/menu/BuildMenu-Frame.png</file>
         <file>assets/menu/BuildMenu-Mage.png</file>
+        <file>assets/menu/Banner-Lost.png</file>
+        <file>assets/menu/Banner-Won.png</file>
+        <file>assets/menu/Button.png</file>
+        <file>assets/menu/Panel.png</file>
+        <file>assets/menu/Sound-Off.png</file>
+        <file>assets/menu/Sound-On.png</file>
+        <file>assets/menu/TowerMenu-Flag.png</file>
+        <file>assets/menu/TowerMenu-Ring.png</file>
+        <file>assets/menu/TowerMenu-Sell.png</file>
+        <file>assets/menu/TowerMenu-Slot.png</file>
+        <file>assets/menu/TowerMenu-Upgrade.png</file>
+        <file>assets/flags/Flag-Wave01.png</file>
+        <file>assets/flags/Flag-Wave02.png</file>
+        <file>assets/flags/Flag-Wave03.png</file>
+        <file>assets/flags/Flag-Wave04.png</file>
         <file>assets/places/BuildPlace.png</file>
         <file>assets/hud/Hud-Arrow.png</file>
         <file>assets/hud/Hud-Bar.png</file>

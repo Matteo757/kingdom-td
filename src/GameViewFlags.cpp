@@ -1,6 +1,5 @@
 #include "ktd/GameView.h"
 
-#include <QAction>
 #include <QCursor>
 #include <QDebug>
 #include <utility>
@@ -8,7 +7,6 @@
 #include <QGraphicsLineItem>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsTextItem>
-#include <QMenu>
 #include <QMouseEvent>
 #include <QPainterPath>
 #include <QPen>
@@ -26,40 +24,79 @@ namespace ktd {
 
 namespace {
 
-constexpr double kFlagPoleHeight = 30.0;      // hoogte van de vlagpaal in sceneruimte
-constexpr double kFlagBannerWidth = 20.0;
+constexpr double kFlagHeight = 40.0;          // hoogte van de hele vlag in sceneruimte
+constexpr double kFootDrop = 4.0;             // de stenen rond de paal steken een beetje onder het midden van de ring uit
+constexpr double kFlagFps = 6.0;              // snelheid van het wapperen
+constexpr double kRingOpacity = 0.5;          // de ring onder een geplaatste vlag is zacht
 constexpr double kUnitLayer = 4.0;            // zelfde laag als vijanden en soldaten: wie lager staat, staat vooraan
-constexpr double kFlagGrabWidth = 22.0;       // zo dicht bij een vlag klikken pakt hem op om te verplaatsen
 const QColor kPlacedFlagColor(40, 110, 235);  // blauw: de kleur van jouw kant (het blauwe kasteel)
 const QColor kValidFlagColor(60, 200, 80);    // groen: hier mag de vlag staan
 const QColor kInvalidFlagColor(230, 40, 40);  // rood: hier niet
 
+// Geeft het blauwe doek een andere kleur; de paal, de stenen en het schild blijven zoals ze zijn.
+QPixmap recolorCloth(const QPixmap& frame, const QColor& color)
+{
+    QImage image = frame.toImage().convertToFormat(QImage::Format_ARGB32);
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            QColor pixel = image.pixelColor(x, y);
+            if (pixel.alpha() > 0 && pixel.blue() > pixel.red() + 40) {
+                pixel.setHsv(color.hue(), pixel.saturation(), pixel.value(), pixel.alpha());
+                image.setPixelColor(x, y, pixel);
+            }
+        }
+    }
+    return QPixmap::fromImage(image);
+}
+
 } // namespace
+
+void GameView::loadFlagSprites()
+{
+    // De beelden zijn 161 px hoog, met de paal in het midden.
+    m_flagFrames.placed = loadFrames(":/assets/flags/Flag-Wave", kFlagHeight / 161.0);
+    if (m_flagFrames.placed.empty()) {
+        qWarning() << "Sprites van de vlag niet gevonden: alleen de ring op de grond is te zien";
+    }
+    for (const QPixmap& frame : m_flagFrames.placed) {
+        m_flagFrames.valid.push_back(recolorCloth(frame, kValidFlagColor));
+        m_flagFrames.invalid.push_back(recolorCloth(frame, kInvalidFlagColor));
+    }
+}
+
+
+// Laat de vlaggen wapperen: die van elke Barracks en de vlag die de muis volgt.
+void GameView::updateFlags(double dt)
+{
+    if (m_flagFrames.placed.empty() || m_game.isPaused()) {
+        return;
+    }
+    m_flagTime += dt;
+    const std::size_t index = static_cast<std::size_t>(m_flagTime * kFlagFps) % m_flagFrames.placed.size();
+    for (const SlotView& view : m_slotViews) {
+        if (view.flag.root != nullptr) {
+            showFrame(view.flag.sprite, m_flagFrames.placed[index], false);
+        }
+    }
+    const bool valid = !m_ghostFlag.cross->isVisible();
+    showFrame(m_ghostFlag.sprite, valid ? m_flagFrames.valid[index] : m_flagFrames.invalid[index], false);
+}
+
 
 GameView::FlagView GameView::makeFlagView(const QColor& color)
 {
     FlagView view;
 
-    // De voet van de vlag ligt op (0, 0): de paal gaat omhoog en de wimpel wappert naar rechts.
-    QPainterPath banner;
-    banner.moveTo(0, -kFlagPoleHeight);
-    banner.lineTo(kFlagBannerWidth, -kFlagPoleHeight + 7);
-    banner.lineTo(0, -kFlagPoleHeight + 14);
-    banner.closeSubpath();
-
     // Vereiste 41: 41. dynamic memory allocation (new)
     // De vlag moet blijven bestaan nadat deze functie klaar is, tot de barracks verkocht wordt. Een gewone lokale variabele
-    // zou meteen verdwijnen, daarom new. De paal, de ring en het kruis krijgen view.root als ouder: die ouder is eigenaar en
+    // zou meteen verdwijnen, daarom new. De wapperende vlag en het kruis krijgen view.root als ouder: die ouder is eigenaar en
     // ruimt ze op. addItem() maakt daarna de scene eigenaar van view.root, dus ook bij het afsluiten lekt er niets.
-    view.root = new QGraphicsPathItem(banner);
-    view.root->setPen(QPen(Qt::white, 2));
+    // De root is een ring op de grond: de plek waar de soldaten verzamelen. De voet van de paal staat in het midden ervan.
+    view.root = new QGraphicsEllipseItem(-15, -7, 30, 14);
 
-    auto* pole = new QGraphicsLineItem(0, 0, 0, -kFlagPoleHeight, view.root);
-    pole->setPen(QPen(QColor(70, 45, 20), 3));
-
-    // Een ring op de grond: de plek waar de soldaten verzamelen, ook goed te zien als de wimpel klein is.
-    view.ring = new QGraphicsEllipseItem(-15, -7, 30, 14, view.root);
-    view.ring->setZValue(-1);
+    view.sprite = new QGraphicsPixmapItem(view.root);
+    prepareSprite(view.sprite);
+    view.sprite->setPos(0, kFootDrop);
 
     // Een rood kruis, alleen zichtbaar bij een ongeldige plek (zie updateFlagGhost).
     QPainterPath cross;
@@ -71,17 +108,20 @@ GameView::FlagView GameView::makeFlagView(const QColor& color)
     view.cross->setPen(QPen(QColor(220, 30, 30), 4, Qt::SolidLine, Qt::RoundCap));
     view.cross->setVisible(false);
 
-    setFlagColor(view, color);
+    setFlagColor(view, color, kRingOpacity);
     m_scene->addItem(view.root);
     return view;
 }
 
 
-void GameView::setFlagColor(const FlagView& view, const QColor& color)
+void GameView::setFlagColor(const FlagView& view, const QColor& color, double opacity)
 {
-    view.root->setBrush(color);
-    view.ring->setBrush(QColor(color.red(), color.green(), color.blue(), 90));
-    view.ring->setPen(QPen(color.lighter(130), 2));
+    QColor fill = color;
+    fill.setAlphaF(0.35 * opacity);
+    QColor edge = color.lighter(130);
+    edge.setAlphaF(opacity);
+    view.root->setBrush(fill);
+    view.root->setPen(QPen(edge, 1.5));
 }
 
 
@@ -147,10 +187,10 @@ void GameView::updateFlagGhost(const QPointF& scenePos)
     // Barracks); de view toont alleen het antwoord.
     const bool valid = m_game.canPlaceFlag(*m_flagSlot, {scenePos.x(), scenePos.y()});
     m_ghostFlag.root->setPos(scenePos);
-    setFlagColor(m_ghostFlag, valid ? kValidFlagColor : kInvalidFlagColor);
+    setFlagColor(m_ghostFlag, valid ? kValidFlagColor : kInvalidFlagColor, 1.0);
     m_ghostFlag.cross->setVisible(!valid);
     m_flagHint->setVisible(!valid);
-    m_flagHint->setPos(scenePos.x() + 16.0, scenePos.y() - kFlagPoleHeight - 18.0);
+    m_flagHint->setPos(scenePos.x() + 16.0, scenePos.y() - kFlagHeight - 18.0);
     viewport()->setCursor(valid ? Qt::CrossCursor : Qt::ForbiddenCursor);
     m_scene->setBackgroundBrush(QColor(90, 140, 70));   // wordt:
     m_scene->setBackgroundBrush(Qt::black);

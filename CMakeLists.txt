@@ -41,11 +41,13 @@ add_executable(kingdom-td
     src/main.cpp
     resources.qrc
     src/MainWindow.cpp
+    src/MenuPanel.cpp
     src/StartScreen.cpp
     src/SwordView.cpp
     ${GAMEVIEW_SOURCES}
     src/MusicPlayer.cpp
     include/ktd/MainWindow.h
+    include/ktd/MenuPanel.h
     include/ktd/StartScreen.h
     include/ktd/SwordView.h
     include/ktd/GameView.h

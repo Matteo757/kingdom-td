@@ -11,10 +11,6 @@
 #include <QGraphicsSimpleTextItem>
 #include <QGraphicsView>
 #include <QKeyEvent>
-#include <QAction>
-#include <QMenu>
-#include <QPoint>
-#include <QPointer>
 #include <QString>
 #include <QTimer>
 #include <array>
@@ -68,11 +64,11 @@ private slots:
     void refreshOpenMenu();   // werkt een geopend bouw- of upgrademenu bij zodra het goud verandert
 
 private:
-    // Een vlag op de kaart: de wimpel met paal (root), de ring op de grond waar de soldaten verzamelen, en een
+    // Een vlag op de kaart: de ring op de grond waar de soldaten verzamelen (root), de wapperende vlag zelf en een
     // rood kruis dat alleen bij een ongeldige plek getoond wordt.
     struct FlagView {
-        QGraphicsPathItem* root = nullptr;
-        QGraphicsEllipseItem* ring = nullptr;
+        QGraphicsEllipseItem* root = nullptr;
+        QGraphicsPixmapItem* sprite = nullptr;
         QGraphicsPathItem* cross = nullptr;
     };
 
@@ -104,16 +100,22 @@ private:
         std::size_t shotsSeen = 0;                               // Tower::shotCount() bij de vorige tick
     };
 
-    // Een vakje van het bouwmenu.
-    struct BuildButton {
-        TowerType type = TowerType::Archer;
-        bool enabled = false;                       // genoeg goud?
+    // Een vakje van het bouwmenu of van het menu van een toren.
+    struct MenuButton {
+        QRectF area;                                // hier kun je klikken
+        bool enabled = false;                       // mag het, en is er genoeg goud?
         QPixmap picture;
         QPixmap greyPicture;                        // te weinig goud
         QGraphicsRectItem* glow = nullptr;          // licht op als je het vakje aanwijst
         QGraphicsPixmapItem* icon = nullptr;
         QGraphicsSimpleTextItem* price = nullptr;
     };
+
+    struct BuildButton : MenuButton {
+        TowerType type = TowerType::Archer;
+    };
+
+    enum class TowerAction { Upgrade, Sell, Flag };
 
     // Wat er in de spreukenbalk zit, van links naar rechts.
     enum class Spells { Fireball, Farmers };
@@ -178,7 +180,23 @@ private:
     void aimShooter(ShooterView& figure, const Tower& tower, const Enemy& target);
     void showShooter(ShooterView& figure, const ShooterFrames& f);
     QPointF crystalOffset(const Projectile& bolt) const;
-    void openMenu(std::size_t index, const QPoint& globalPos);   // menu van een toren die er al staat
+
+    // --- De vakjes van beide menu's ---
+    void createMenuButton(MenuButton& button, QGraphicsItem* menu, const QPixmap& picture, const QPointF& center,
+                          const QSizeF& inside, int priceSize);
+    void showMenuButton(MenuButton& button, bool hovered, double iconSize);   // kleur en grootte: aangewezen, te duur, ...
+    static void centerText(QGraphicsSimpleTextItem* text, const QPointF& center);
+
+    // --- Menu rond een toren die er al staat ---
+    void createTowerMenu();
+    void openTowerMenu(std::size_t index);
+    void closeTowerMenu();
+    void refreshTowerMenu();
+    void showTowerHint(const QString& hint);
+    MenuButton& towerButton(TowerAction action);
+    std::optional<TowerAction> towerActionAt(const QPointF& scenePos) const;
+    void hoverTowerMenu(const QPointF& scenePos);
+    bool clickTowerMenu(const QPointF& scenePos, Qt::MouseButton mouseButton);
 
     // --- Bouwmenu rond een lege bouwplek ---
     void createBuildMenu();
@@ -245,7 +263,9 @@ private:
 
     // --- Vlag van een Barracks ---
     FlagView makeFlagView(const QColor& color);
-    void setFlagColor(const FlagView& view, const QColor& color);
+    void setFlagColor(const FlagView& view, const QColor& color, double opacity);
+    void loadFlagSprites();
+    void updateFlags(double dt);
     void createFlagGhost();
     void showFlag(std::size_t index);                    // de vlag van een net gebouwde Barracks
     void beginFlagPlacement(std::size_t slot);           // de vlag volgt nu de muis tot er geklikt wordt
@@ -304,16 +324,26 @@ private:
     std::optional<std::size_t> m_buildSlot;
     std::optional<std::size_t> m_buildHover;
 
-    // Het menu van een toren dat nu openstaat (als er een is). De regels worden bij elke goudwijziging opnieuw uit Game afgeleid.
-    QPointer<QMenu> m_openMenu;
-    std::size_t m_openMenuSlot = 0;
-    std::vector<QAction*> m_openMenuActions;
+    // Het menu rond een toren. m_towerMenuSlot is leeg als het dicht is. Alles wat het toont, komt bij elke goudwijziging
+    // opnieuw uit Game.
+    QGraphicsRectItem* m_towerMenu = nullptr;
+    QGraphicsPixmapItem* m_flagSlotFrame = nullptr;    // alleen zichtbaar bij een Barracks
+    std::array<MenuButton, 3> m_towerButtons;          // in de volgorde van TowerAction
+    std::optional<std::size_t> m_towerMenuSlot;
+    std::optional<TowerAction> m_towerHover;
+    QGraphicsRectItem* m_towerHint = nullptr;          // uitleg bij het vakje onder de muis
+    QGraphicsSimpleTextItem* m_towerHintText = nullptr;
 
     // Plaatsen van een vlag: de bouwplek van de Barracks waarvan de vlag nu verplaatst wordt (als dat gebeurt).
     std::optional<std::size_t> m_flagSlot;
     RangeSelection m_ranges;                       // welke bereikzone zichtbaar is (de logica staat in de kern)
     QGraphicsEllipseItem* m_placementRange = nullptr;   // het bouwvoorbeeld: bereik van de toren die je zou bouwen
 
+    struct FlagFrames {
+        std::vector<QPixmap> placed, valid, invalid;   // blauw, groen en rood
+    };
+    FlagFrames m_flagFrames;
+    double m_flagTime = 0.0;
     FlagView m_ghostFlag;                         // de vlag die met de muis meebeweegt
     QGraphicsRectItem* m_flagHint = nullptr;      // "Alleen op de weg!" naast de muis bij een ongeldige plek
     QGraphicsSimpleTextItem* m_flagHintText = nullptr;

@@ -1,6 +1,5 @@
 #include "ktd/GameView.h"
 
-#include <QAction>
 #include <QCursor>
 #include <QDebug>
 #include <utility>
@@ -8,7 +7,6 @@
 #include <QGraphicsLineItem>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsTextItem>
-#include <QMenu>
 #include <QMouseEvent>
 #include <QPainterPath>
 #include <QPen>
@@ -28,9 +26,8 @@ namespace {
 
 constexpr double kSlotRadius = 22.0;
 // Nodig voor het herkennen van een klik op een bestaande vlag in mousePressEvent().
-// Dezelfde waarden staan lokaal in GameViewFlags.cpp voor het tekenen van de vlag.
-constexpr double kFlagPoleHeight = 30.0;
-constexpr double kFlagGrabWidth = 22.0;
+// De paal staat links in dit vak en het doek wappert naar rechts (kFlagHeight in GameViewFlags.cpp is de hoogte van de vlag).
+const QRectF kFlagGrabArea(-12.0, -40.0, 44.0, 50.0);
 
 constexpr double kBuildPlaceWidth = 82.0;   // breedte van een lege bouwplek op de kaart
 constexpr double kBuildPlaceDrop = 21.0;    // hoeveel px de onderkant onder het midden van de bouwplek ligt (groter = lager)
@@ -65,6 +62,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     loadProjectileSprites();
     loadEnemySprites();
     loadSoldierSprites();
+    loadFlagSprites();
     loadFarmerSprites();
     loadShooterSprites();
     loadEffectSprites();
@@ -72,6 +70,7 @@ GameView::GameView(Game game, int level, QWidget* parent)
     createPauseButton();
     createPlacementRange();
     createBuildMenu();
+    createTowerMenu();
     createFlagGhost();
     createHud();
     updateHud();
@@ -121,6 +120,9 @@ void GameView::mousePressEvent(QMouseEvent* event)
     m_farmerClick = false;
 
     if (m_buildSlot.has_value() && clickBuildMenu(scenePos, event->button())) {
+        return;
+    }
+    if (m_towerMenuSlot.has_value() && clickTowerMenu(scenePos, event->button())) {
         return;
     }
     if (event->button() == Qt::LeftButton && m_pauseButton->contains(m_pauseButton->mapFromScene(scenePos))) {
@@ -175,9 +177,7 @@ void GameView::mousePressEvent(QMouseEvent* event)
             if (flag.root == nullptr) {
                 continue;
             }
-            const QPointF base = flag.root->pos();
-            if (std::abs(scenePos.x() - base.x()) <= kFlagGrabWidth
-                && scenePos.y() >= base.y() - kFlagPoleHeight - 6.0 && scenePos.y() <= base.y() + 10.0) {
+            if (kFlagGrabArea.contains(scenePos - flag.root->pos())) {
                 beginFlagPlacement(i);
                 return;
             }
@@ -187,7 +187,7 @@ void GameView::mousePressEvent(QMouseEvent* event)
             if (m_game.buildSlots()[*hit].tower == nullptr) {
                 openBuildMenu(*hit);
             } else {
-                openMenu(*hit, event->globalPosition().toPoint());
+                openTowerMenu(*hit);
             }
             return;
         }
@@ -225,6 +225,9 @@ void GameView::mouseMoveEvent(QMouseEvent* event)
     if (m_buildSlot.has_value()) {
         hoverBuildMenu(mapToScene(event->position().toPoint()));
     }
+    if (m_towerMenuSlot.has_value()) {
+        hoverTowerMenu(mapToScene(event->position().toPoint()));
+    }
     QGraphicsView::mouseMoveEvent(event);
 }
 
@@ -237,6 +240,10 @@ void GameView::keyPressEvent(QKeyEvent* event)
     }
     if (event->key() == Qt::Key_Escape && m_buildSlot.has_value()) {
         closeBuildMenu();
+        return;
+    }
+    if (event->key() == Qt::Key_Escape && m_towerMenuSlot.has_value()) {
+        closeTowerMenu();
         return;
     }
     if (event->key() == Qt::Key_Escape && m_armedSpell.has_value()) {
@@ -278,9 +285,7 @@ void GameView::togglePause()
         closeBuildMenu();
         m_fireballDelay.stop();
         m_farmerClick = false;
-        if (!m_openMenu.isNull()) {
-            m_openMenu->close();
-        }
+        closeTowerMenu();
     }
     emit pauseChanged(m_game.isPaused());
 }
@@ -408,18 +413,7 @@ std::optional<std::size_t> GameView::slotAt(const QPointF& scenePos) const
 void GameView::refreshOpenMenu()
 {
     refreshBuildMenu();
-    if (m_openMenu.isNull()) {
-        return;
-    }
-    const std::vector<MenuEntry> entries = slotMenuEntries(m_game, m_openMenuSlot);
-    if (entries.size() != m_openMenuActions.size()) {
-        m_openMenu->close();   // de bouwplek is veranderd (bijvoorbeeld net bebouwd): het menu klopt niet meer
-        return;
-    }
-    for (std::size_t i = 0; i < entries.size(); ++i) {
-        m_openMenuActions[i]->setText(QString::fromStdString(entries[i].text));
-        m_openMenuActions[i]->setEnabled(entries[i].enabled);
-    }
+    refreshTowerMenu();
 }
 
 
@@ -456,6 +450,7 @@ void GameView::tick()
     updateDyingEnemies(dt);
     updateSoldiers(dt);
     updateFarmers(dt);
+    updateFlags(dt);
     updateShooters(dt);
     syncProjectiles();
     updateEffects(dt);
@@ -469,9 +464,7 @@ void GameView::tick()
         endFlagPlacement();
         disarmSpell();
         closeBuildMenu();
-        if (!m_openMenu.isNull()) {
-            m_openMenu->close();   // na het einde van het spel mag er niet meer gebouwd worden
-        }
+        closeTowerMenu();
         emit gameOver();
     } else if (m_game.isWon()) {
         m_timer.stop();
@@ -479,9 +472,7 @@ void GameView::tick()
         endFlagPlacement();
         disarmSpell();
         closeBuildMenu();
-        if (!m_openMenu.isNull()) {
-            m_openMenu->close();
-        }
+        closeTowerMenu();
         emit gameWon();
     }
 }

@@ -21,14 +21,14 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 |---|---|
 | Level kiezen | Klik op het startscherm op **Level 1** of **Level 3**. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
 | Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
-| Toren upgraden of verkopen | Linkermuisknop op een toren opent zijn menu |
+| Toren upgraden of verkopen | Linkermuisknop op een toren opent een ring rond die toren: bovenaan upgrade je, onderaan verkoop je. Grijs met een rode prijs is te duur, `MAX` is het hoogste level. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Vuurbal gooien | Klik linksonder op het vakje met de vuurbal en daarna op de kaart, of klik meteen met de rechtermuisknop op de kaart |
 | Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
 | Gekozen spreuk annuleren | Klik nog eens op het vakje, of gebruik de rechtermuisknop of `Esc` |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
-| Vlag van een barracks plaatsen of verplaatsen | Kies "Vlag plaatsen / verplaatsen" in het menu van de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
+| Vlag van een barracks plaatsen of verplaatsen | Klik op het vakje met de vlag in de ring rond de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
 | Route tonen of verbergen | Toets `P` (handig om de waypoints te controleren) |
-| Pauzeren of hervatten | Klik op de pauzeknop rechtsboven of druk op `Spatie`. Alles staat stil, ook de wavetimer, en een menu toont **Hervatten**, **Opnieuw beginnen** (zelfde level vanaf het begin), **Geluid: aan/uit** (blijft zo tot je het programma sluit) en **Verlaten** (terug naar het startscherm). `Esc` hervat ook |
+| Pauzeren of hervatten | Klik op de pauzeknop rechtsboven of druk op `Spatie`. Alles staat stil, ook de wavetimer, en een menu toont **Hervatten**, **Opnieuw beginnen** (zelfde level vanaf het begin), **Verlaten** (terug naar het startscherm) en een luidspreker die het geluid aan of uit zet (blijft zo tot je het programma sluit). `Esc` hervat ook |
 
 - **Torens:** boogschutter (fysieke schade), mage (magische schade), kanon, artillerie en barracks (soldaten die vijanden tegenhouden). Elke toren kan tot level 3 geüpgraded worden.
 - **De vlag van een barracks:** de soldaten lopen langs de weg naar hun vlag en houden vijanden bij de vlag tegen. Tijdens het plaatsen volgt een vlag de muis: groen betekent dat het mag, rood met een kruis en "Alleen op de weg!" betekent dat het niet mag. Een vlag kan alleen op de weg staan, binnen de kaart en niet op een bouwplek. Verplaats je de vlag, dan laten vechtende soldaten hun vijand los en lopen ze naar de nieuwe plek.
@@ -354,7 +354,18 @@ classDiagram
         -checkLevelLoaded()
         -startGame()
         -showPauseMenu(GameView view)
-        -showEndScreen(title, message)
+        -showEndScreen(title, message, banner)
+    }
+    class MenuPanel {
+        -vector~PictureButton~ m_buttons
+        +setBanner(picture)
+        +setMessage(message)
+        +addTextButton(text) PictureButton
+        +addPictureButton(picture) PictureButton
+    }
+    class PictureButton {
+        -QPixmap m_picture
+        +setPicture(picture)
     }
     class AsyncLevelLoader {
         -thread m_thread
@@ -422,6 +433,7 @@ classDiagram
     }
     class QMainWindow
     class QWidget
+    class QPushButton
     class QOpenGLWidget
     class QGraphicsView
     class QObject
@@ -433,6 +445,8 @@ classDiagram
     runtime_error <|-- LevelError
     runtime_error <|-- ModelError
     QWidget <|-- StartScreen
+    QWidget <|-- MenuPanel
+    QPushButton <|-- PictureButton
     QOpenGLWidget <|-- SwordView
 
     MainWindow *-- AsyncLevelLoader
@@ -443,6 +457,8 @@ classDiagram
     ObjModel ..> ModelError : gooit
     MainWindow --> GameView : maakt
     MainWindow *-- MusicPlayer
+    MainWindow --> MenuPanel : maakt
+    MenuPanel *-- PictureButton
     AsyncLevelLoader ..> LevelData : leest JSON
     AsyncLevelLoader ..> LevelError : gooit
     MainWindow ..> Game : fromLevel(LevelData)

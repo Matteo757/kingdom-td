@@ -32,12 +32,6 @@ const std::array<ButtonPlace, 4> kPlaces = {{
     {TowerType::Artillery, "Artillery", {52.8, 51.3},   {53.0, 78.7}},
 }};
 
-// Het hele vakje met zijn prijsplaatje is aanklikbaar.
-QRectF buttonArea(const QPointF& icon)
-{
-    return {icon.x() - 33.0, icon.y() - 30.0, 66.0, 73.0};
-}
-
 QPixmap greyVersion(const QPixmap& icon)
 {
     QImage image = icon.toImage().convertToFormat(QImage::Format_ARGB32);
@@ -49,11 +43,6 @@ QPixmap greyVersion(const QPixmap& icon)
         }
     }
     return QPixmap::fromImage(image);
-}
-
-void centerText(QGraphicsSimpleTextItem* text, const QPointF& center)
-{
-    text->setPos(center - text->boundingRect().center());
 }
 
 } // namespace
@@ -76,28 +65,57 @@ void GameView::createBuildMenu()
     wood->setOffset(-frame.width() / 2.0, -frame.height() / 2.0);
     wood->setScale(frame.isNull() ? 1.0 : kFrameSize / frame.width());
 
-    QFont priceFont("Arial");
-    priceFont.setPixelSize(11);
-    priceFont.setBold(true);
     for (std::size_t i = 0; i < kPlaces.size(); ++i) {
         const ButtonPlace& place = kPlaces[i];
         BuildButton& button = m_buildButtons[i];
         button.type = place.type;
-        button.picture = QPixmap(QString(":/assets/menu/BuildMenu-%1.png").arg(place.image));
-        button.greyPicture = greyVersion(button.picture);
-
-        button.glow = new QGraphicsRectItem(place.icon.x() - 21.0, place.icon.y() - 19.0, 42.0, 38.0, m_buildMenu);
-        button.glow->setPen(Qt::NoPen);
-        button.glow->setBrush(QColor(255, 205, 90, 95));
-
-        button.icon = new QGraphicsPixmapItem(button.picture, m_buildMenu);
-        button.icon->setTransformationMode(Qt::SmoothTransformation);
-        button.icon->setOffset(-button.picture.width() / 2.0, -button.picture.height() / 2.0);
-        button.icon->setPos(place.icon);
-
-        button.price = new QGraphicsSimpleTextItem(m_buildMenu);
-        button.price->setFont(priceFont);
+        createMenuButton(button, m_buildMenu, QPixmap(QString(":/assets/menu/BuildMenu-%1.png").arg(place.image)), place.icon,
+                         QSizeF(42.0, 38.0), 11);
+        button.area = QRectF(place.icon.x() - 33.0, place.icon.y() - 30.0, 66.0, 73.0);   // het vakje met zijn prijsplaatje
     }
+}
+
+
+void GameView::createMenuButton(MenuButton& button, QGraphicsItem* menu, const QPixmap& picture, const QPointF& center,
+                                const QSizeF& inside, int priceSize)
+{
+    button.picture = picture;
+    button.greyPicture = greyVersion(picture);
+
+    button.glow = new QGraphicsRectItem(-inside.width() / 2, -inside.height() / 2, inside.width(), inside.height(), menu);
+    button.glow->setPen(Qt::NoPen);
+    button.glow->setBrush(QColor(255, 205, 90, 95));
+    button.glow->setPos(center);
+
+    button.icon = new QGraphicsPixmapItem(picture, menu);
+    button.icon->setTransformationMode(Qt::SmoothTransformation);
+    button.icon->setOffset(-picture.width() / 2.0, -picture.height() / 2.0);
+    button.icon->setPos(center);
+
+    QFont priceFont("Arial");
+    priceFont.setPixelSize(priceSize);
+    priceFont.setBold(true);
+    button.price = new QGraphicsSimpleTextItem(menu);
+    button.price->setFont(priceFont);
+}
+
+
+// Een aangewezen vakje licht op. Kan het niet, dan is het icoon grijs en de prijs rood.
+void GameView::showMenuButton(MenuButton& button, bool hovered, double iconSize)
+{
+    const bool active = hovered && button.enabled;
+    const QPixmap& picture = button.enabled ? button.picture : button.greyPicture;
+    button.glow->setVisible(active);
+    button.icon->setPixmap(picture);
+    button.icon->setOpacity(button.enabled ? 1.0 : 0.55);
+    button.icon->setScale(iconSize / std::max({picture.width(), picture.height(), 1}) * (active ? kIconGrow : 1.0));
+    button.price->setBrush(button.enabled ? QColor(255, 225, 90) : QColor(225, 95, 80));
+}
+
+
+void GameView::centerText(QGraphicsSimpleTextItem* text, const QPointF& center)
+{
+    text->setPos(center - text->boundingRect().center());
 }
 
 
@@ -150,17 +168,13 @@ void GameView::refreshBuildMenu()
         button.enabled = offered && entry->enabled;
         button.icon->setVisible(offered);
         button.price->setVisible(offered);
-        button.glow->setVisible(hovered && button.enabled);
         if (!offered) {
+            button.glow->setVisible(false);
             continue;
         }
 
-        const QPixmap& picture = button.enabled ? button.picture : button.greyPicture;
-        button.icon->setPixmap(picture);
-        button.icon->setOpacity(button.enabled ? 1.0 : 0.55);
-        button.icon->setScale(kIconSize / std::max(picture.width(), 1) * (hovered && button.enabled ? kIconGrow : 1.0));
+        showMenuButton(button, hovered, kIconSize);
         button.price->setText(QString::number(entry->price));
-        button.price->setBrush(button.enabled ? QColor(255, 225, 90) : QColor(225, 95, 80));
         centerText(button.price, kPlaces[i].price);
     }
 }
@@ -170,7 +184,7 @@ std::optional<std::size_t> GameView::buildButtonAt(const QPointF& scenePos) cons
 {
     const QPointF pos = m_buildMenu->mapFromScene(scenePos);
     for (std::size_t i = 0; i < kPlaces.size(); ++i) {
-        if (m_buildButtons[i].icon->isVisible() && buttonArea(kPlaces[i].icon).contains(pos)) {
+        if (m_buildButtons[i].icon->isVisible() && m_buildButtons[i].area.contains(pos)) {
             return i;
         }
     }

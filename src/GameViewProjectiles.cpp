@@ -1,6 +1,5 @@
 #include "ktd/GameView.h"
 
-#include <QAction>
 #include <QCursor>
 #include <QDebug>
 #include <utility>
@@ -8,7 +7,6 @@
 #include <QGraphicsLineItem>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsTextItem>
-#include <QMenu>
 #include <QMouseEvent>
 #include <QPainterPath>
 #include <QPen>

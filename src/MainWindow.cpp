@@ -2,9 +2,6 @@
 
 #include <QCoreApplication>
 #include <QDebug>
-#include <QFont>
-#include <QFrame>
-#include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <exception>
@@ -26,15 +23,6 @@ std::filesystem::path levelFile(int number)
 {
     const std::filesystem::path folder(QCoreApplication::applicationDirPath().toStdWString());
     return folder / "levels" / ("level" + std::to_string(number) + ".json");
-}
-
-QPushButton* addButton(QVBoxLayout* content, const QString& text, int fontSize, bool bold)
-{
-    auto* button = new QPushButton(text);
-    button->setFont(QFont("Arial", fontSize, bold ? QFont::Bold : QFont::Normal));
-    button->setFocusPolicy(Qt::NoFocus);   // de toetsen blijven voor het speelveld: spatie hervat het spel
-    content->addWidget(button, 0, Qt::AlignCenter);
-    return button;
 }
 
 }
@@ -94,20 +82,20 @@ void MainWindow::startGame()
     const int level = m_level.has_value() ? m_level->number : m_levelNumber;
 
     auto* central = new QWidget(this);
-    m_layout = new QGridLayout(central);
-    m_layout->setContentsMargins(0, 0, 0, 0);   // het speelveld vult het hele venster
+    auto* layout = new QVBoxLayout(central);
+    layout->setContentsMargins(0, 0, 0, 0);   // het speelveld vult het hele venster
     auto* view = new GameView(std::move(game), level, central);
-    m_layout->addWidget(view, 0, 0);
+    layout->addWidget(view);
 
     // Vereiste 52: 52. useful usage of signals/slots
     // GameView meldt met een signal alleen dat het spel gewonnen of verloren is en weet niet wie daarop reageert. MainWindow
     // luistert en toont het eindscherm. Zo kan het eindscherm veranderen zonder dat GameView aangepast moet worden.
     // De knop op dat eindscherm werkt op dezelfde manier: haar signal clicked start de slot startGame().
     connect(view, &GameView::gameWon, this, [this]() {
-        showEndScreen("Gewonnen!", "Je hebt alle waves overleefd.");
+        showEndScreen("Gewonnen!", "Je hebt alle waves overleefd.", "Banner-Won");
     });
     connect(view, &GameView::gameOver, this, [this]() {
-        showEndScreen("Verloren", "Er zijn te veel vijanden doorgekomen.");
+        showEndScreen("Verloren", "Er zijn te veel vijanden doorgekomen.", "Banner-Lost");
     });
 
     connect(view, &GameView::pauseChanged, this, [this, view](bool paused) {
@@ -123,63 +111,37 @@ void MainWindow::startGame()
     view->setFocus();            // zodat de toetsen (pauze, route) meteen werken
 }
 
-QVBoxLayout* MainWindow::openPanel(const QString& title)
-{
-    auto* panel = new QFrame(centralWidget());
-    panel->setObjectName("panel");
-    panel->setStyleSheet("#panel { background: rgba(0, 0, 0, 200); border-radius: 12px; }"
-                         "QLabel { color: white; }");
-
-    auto* titleLabel = new QLabel(title, panel);
-    titleLabel->setFont(QFont("Arial", 36, QFont::Bold));
-    titleLabel->setAlignment(Qt::AlignCenter);
-
-    auto* content = new QVBoxLayout(panel);
-    content->setContentsMargins(40, 24, 40, 28);
-    content->setSpacing(14);
-    content->addWidget(titleLabel);
-
-    // Zelfde cel als het speelveld: het paneel ligt er in het midden bovenop, ook als het venster van grootte verandert.
-    m_layout->addWidget(panel, 0, 0, Qt::AlignCenter);
-    panel->raise();
-    return content;
-}
-
 void MainWindow::showPauseMenu(GameView* view)
 {
-    QVBoxLayout* content = openPanel("Pauze");
-    m_pauseMenu = qobject_cast<QFrame*>(content->parentWidget());
+    auto* panel = new MenuPanel("Pauze", centralWidget());
+    m_pauseMenu = panel;
 
-    connect(addButton(content, "Hervatten", 14, true), &QPushButton::clicked, view, &GameView::togglePause);
-    connect(addButton(content, "Opnieuw beginnen", 12, false), &QPushButton::clicked, this, &MainWindow::startGame);
-    addSoundButton(content);
-    connect(addButton(content, "Verlaten", 12, false), &QPushButton::clicked, this, &MainWindow::showStartScreen);
+    connect(panel->addTextButton("Hervatten"), &QPushButton::clicked, view, &GameView::togglePause);
+    connect(panel->addTextButton("Opnieuw beginnen"), &QPushButton::clicked, this, &MainWindow::startGame);
+    connect(panel->addTextButton("Verlaten"), &QPushButton::clicked, this, &MainWindow::showStartScreen);
+    addSoundButton(panel);
+    panel->show();
 }
 
-void MainWindow::addSoundButton(QVBoxLayout* content)
+void MainWindow::addSoundButton(MenuPanel* panel)
 {
-    QPushButton* button = addButton(content, "", 12, false);
-    const auto showState = [this, button]() {
-        button->setText(m_music.isMuted() ? "Geluid: uit" : "Geluid: aan");
-    };
-    showState();
-    connect(button, &QPushButton::clicked, this, [this, showState]() {
+    const auto picture = [this]() { return m_music.isMuted() ? "Sound-Off" : "Sound-On"; };
+    PictureButton* button = panel->addPictureButton(picture());
+    button->setToolTip("Geluid aan of uit");
+    connect(button, &QPushButton::clicked, this, [this, button, picture]() {
         m_music.setMuted(!m_music.isMuted());
-        showState();
+        button->setPicture(picture());
     });
 }
 
-void MainWindow::showEndScreen(const QString& title, const QString& message)
+void MainWindow::showEndScreen(const QString& title, const QString& message, const QString& banner)
 {
-    QVBoxLayout* content = openPanel(title);
-
-    auto* messageLabel = new QLabel(message);
-    messageLabel->setFont(QFont("Arial", 14));
-    messageLabel->setAlignment(Qt::AlignCenter);
-    content->addWidget(messageLabel);
-
-    connect(addButton(content, "Opnieuw spelen", 14, true), &QPushButton::clicked, this, &MainWindow::startGame);
-    connect(addButton(content, "Ander level kiezen", 12, false), &QPushButton::clicked, this, &MainWindow::showStartScreen);
+    auto* panel = new MenuPanel(title, centralWidget());
+    panel->setBanner(banner);
+    panel->setMessage(message);
+    connect(panel->addTextButton("Opnieuw spelen"), &QPushButton::clicked, this, &MainWindow::startGame);
+    connect(panel->addTextButton("Ander level kiezen"), &QPushButton::clicked, this, &MainWindow::showStartScreen);
+    panel->show();
 }
 
 void MainWindow::fitWindowToMap()
