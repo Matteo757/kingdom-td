@@ -46,9 +46,8 @@ public:
 
 public slots:
     void togglePause();   // pauzeknop, spatiebalk en "Hervatten" in het pauzemenu
-    void steerSmith(double part);   // de slider en knoppen van het PSoC-bord
+    void walkSmith(int direction);   // de knoppen van het PSoC-bord
     void slamSmith();
-    void callNextWave();
 
 signals:
     void goldChanged(int gold);

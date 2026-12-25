@@ -4,23 +4,15 @@ namespace ktd {
 
 // Wat de speler op het PSoC-bord doet. Game controleert zelf of het mag (niet in pauze, de Smid leeft nog, ...).
 
-void GameView::steerSmith(double part)
+void GameView::walkSmith(int direction)
 {
-    m_game.steerSmith(part);
+    m_game.walkSmith(direction);
 }
 
 
 void GameView::slamSmith()
 {
     m_game.slamSmith();
-}
-
-
-void GameView::callNextWave()
-{
-    if (m_timer.isActive() && !m_game.isPaused()) {
-        startNextWave();
-    }
 }
 
 

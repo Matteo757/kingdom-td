@@ -1,35 +1,24 @@
 #include "ktd/BoardProtocol.h"
 
-#include <charconv>
 #include "ktd/Game.h"
 
 namespace ktd {
 
-namespace {
-
-const std::string kSlider = "SLIDER ";
-constexpr int kSliderMax = 100;
-
-}
-
 std::optional<BoardCommand> parseBoardLine(const std::string& line)
 {
-    if (line == "BUTTON 1") {
+    if (line == "SLAM") {
         return BoardCommand{BoardCommand::Type::Slam};
     }
-    if (line == "BUTTON 2") {
-        return BoardCommand{BoardCommand::Type::NextWave};
+    if (line == "WALK -1") {
+        return BoardCommand{BoardCommand::Type::Walk, -1};
     }
-    if (line.rfind(kSlider, 0) != 0) {
-        return std::nullopt;
+    if (line == "WALK 0") {
+        return BoardCommand{BoardCommand::Type::Walk, 0};
     }
-    int place = 0;
-    const char* end = line.data() + line.size();
-    const auto [stop, error] = std::from_chars(line.data() + kSlider.size(), end, place);
-    if (error != std::errc() || stop != end || place < 0 || place > kSliderMax) {
-        return std::nullopt;
+    if (line == "WALK 1") {
+        return BoardCommand{BoardCommand::Type::Walk, 1};
     }
-    return BoardCommand{BoardCommand::Type::MoveSmith, static_cast<double>(place) / kSliderMax};
+    return std::nullopt;
 }
 
 std::string boardLightLine(BoardLight light)

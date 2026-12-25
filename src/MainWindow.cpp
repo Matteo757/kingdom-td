@@ -115,9 +115,8 @@ void MainWindow::startGame()
         }
     });
 
-    connect(&m_board, &ControlBoard::smithMoved, view, &GameView::steerSmith);
+    connect(&m_board, &ControlBoard::walkChanged, view, &GameView::walkSmith);
     connect(&m_board, &ControlBoard::slamPressed, view, &GameView::slamSmith);
-    connect(&m_board, &ControlBoard::wavePressed, view, &GameView::callNextWave);
     connect(view, &GameView::boardLightChanged, &m_board, &ControlBoard::setLight);
 
     setCentralWidget(central);   // vervangt (en verwijdert) het startscherm of het vorige spel

@@ -14,6 +14,7 @@ namespace {
 constexpr quint16 kCypressVendor = 0x04B4;   // de maker van KitProg3, de USB-chip op het bord
 constexpr int kSearchMs = 3000;              // zo dikwijls zoeken we een bord
 constexpr int kKeepAliveMs = 1000;           // het bord dooft zijn led als het 3 s niets hoort
+constexpr int kWalkTimeoutMs = 600;          // het bord herhaalt "WALK" ongeveer elke 0,15 s zolang een knop ingedrukt is
 constexpr qint64 kLongestLine = 64;
 
 }
@@ -25,6 +26,9 @@ ControlBoard::ControlBoard(QObject* parent)
     // Pas na de fout zelf afhandelen: de poort sluiten terwijl ze nog bezig is, mag niet.
     connect(&m_port, &QSerialPort::errorOccurred, this, &ControlBoard::handleError, Qt::QueuedConnection);
     connect(&m_timer, &QTimer::timeout, this, &ControlBoard::checkConnection);
+    m_walkTimeout.setSingleShot(true);
+    m_walkTimeout.setInterval(kWalkTimeoutMs);
+    connect(&m_walkTimeout, &QTimer::timeout, this, [this]() { setWalk(0); });
     m_timer.start(kSearchMs);
     checkConnection();
 }
@@ -81,14 +85,11 @@ void ControlBoard::readLines()
             continue;
         }
         switch (command->type) {
-        case BoardCommand::Type::MoveSmith:
-            emit smithMoved(command->part);
+        case BoardCommand::Type::Walk:
+            setWalk(command->direction);
             break;
         case BoardCommand::Type::Slam:
             emit slamPressed();
-            break;
-        case BoardCommand::Type::NextWave:
-            emit wavePressed();
             break;
         }
     }
@@ -106,6 +107,19 @@ void ControlBoard::handleError()
     qWarning() << "Verbinding met het bord verbroken:" << m_port.errorString();
     m_port.close();
     m_timer.start(kSearchMs);
+}
+
+void ControlBoard::setWalk(int direction)
+{
+    if (direction == 0) {
+        m_walkTimeout.stop();
+    } else {
+        m_walkTimeout.start();   // begint bij elke herhaling opnieuw
+    }
+    if (m_walk != direction) {
+        m_walk = direction;
+        emit walkChanged(direction);
+    }
 }
 
 void ControlBoard::sendLight()

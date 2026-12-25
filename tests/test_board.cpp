@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <cmath>
+#include <string>
 #include <vector>
 #include "ktd/BoardProtocol.h"
 #include "ktd/Game.h"
@@ -34,41 +35,87 @@ class TestBoard : public QObject {
     Q_OBJECT
 
 private slots:
-    void readsButtonsAndSlider() {
-        QVERIFY(parseBoardLine("BUTTON 1")->type == BoardCommand::Type::Slam);
-        QVERIFY(parseBoardLine("BUTTON 2")->type == BoardCommand::Type::NextWave);
-        const auto slider = parseBoardLine("SLIDER 25");
-        QVERIFY(slider.has_value() && slider->type == BoardCommand::Type::MoveSmith);
-        QCOMPARE(slider->part, 0.25);
-        QCOMPARE(parseBoardLine("SLIDER 0")->part, 0.0);
-        QCOMPARE(parseBoardLine("SLIDER 100")->part, 1.0);
+    void readsButtons() {
+        QVERIFY(parseBoardLine("SLAM")->type == BoardCommand::Type::Slam);
+        for (int direction : {-1, 0, 1}) {
+            const auto walk = parseBoardLine("WALK " + std::to_string(direction));
+            QVERIFY(walk.has_value() && walk->type == BoardCommand::Type::Walk);
+            QCOMPARE(walk->direction, direction);
+        }
     }
 
     void ignoresBrokenLines() {
-        for (const char* line : {"", "BUTTON", "BUTTON 3", "TTON 1", "SLIDER", "SLIDER ", "SLIDER 101", "SLIDER -1", "SLIDER 5x", "LED G"}) {
+        for (const char* line : {"", "WALK", "WALK ", "WALK 2", "WALK -", "WALK 1x", "ALK 1", "SLA", "SLIDER 50", "BUTTON 1", "LED G"}) {
             QVERIFY2(!parseBoardLine(line).has_value(), line);
         }
     }
 
-    void sliderEndsAreTheVisibleEndsOfTheRoad() {
+    void smithWalksWhileTheButtonIsHeldAndStopsAtOnce() {
         Game game = makeGame();
-        QVERIFY(game.steerSmith(0.0));
+        const double start = game.smith()->position().x;
+        game.walkSmith(1);
+        run(game, 2.0);
+        const double right = game.smith()->position().x;
+        QVERIFY(std::abs(right - start - 2.0 * Smith::kSpeed) <= 0.01);
+        game.walkSmith(0);
+        run(game, 1.0);
+        QCOMPARE(game.smith()->position().x, right);
+        game.walkSmith(-1);
+        run(game, 1.0);
+        QVERIFY(std::abs(right - game.smith()->position().x - Smith::kSpeed) <= 0.01);
+    }
+
+    void smithStaysOnTheVisibleRoad() {
+        Game game = makeGame();
+        game.walkSmith(-1);
         run(game, 40.0);
         QVERIFY(std::abs(game.smith()->position().x) <= 1.0);
-        QVERIFY(game.steerSmith(0.5));
-        run(game, 40.0);
-        QVERIFY(std::abs(game.smith()->position().x - kMapWidth / 2) <= 1.0);
-        QVERIFY(game.steerSmith(1.0));
+        game.walkSmith(1);
         run(game, 40.0);
         QVERIFY(std::abs(game.smith()->position().x - kMapWidth) <= 1.0);
     }
 
-    void sliderDoesNothingDuringPauseOrWithoutSmith() {
+    void releasingDuringPauseStopsHim() {
         Game game = makeGame();
+        game.walkSmith(1);
+        run(game, 1.0);
+        const double x = game.smith()->position().x;
         game.setPaused(true);
-        QVERIFY(!game.steerSmith(0.2));
+        run(game, 1.0);
+        QCOMPARE(game.smith()->position().x, x);
+        game.walkSmith(0);
+        game.setPaused(false);
+        run(game, 1.0);
+        QCOMPARE(game.smith()->position().x, x);
+    }
+
+    void releasingDuringTheSlamStopsHim() {
+        Game game = makeGame();
+        game.walkSmith(1);
+        run(game, 1.0);
+        QVERIFY(game.slamSmith());
+        run(game, 0.2);
+        const double x = game.smith()->position().x;
+        game.walkSmith(0);
+        run(game, 2.0);
+        QCOMPARE(game.smith()->position().x, x);
+    }
+
+    void mouseOrderSurvivesReleasingTheButton() {
+        Game game = makeGame();
+        game.walkSmith(1);
+        run(game, 1.0);
+        QVERIFY(game.moveSmith({450.0, 100.0}));
+        game.walkSmith(0);
+        run(game, 10.0);
+        QVERIFY(std::abs(game.smith()->position().x - 450.0) <= 1.0);
+    }
+
+    void walkingWithoutSmithIsHarmless() {
         Game plain(Path({{0, 100}, {1000, 100}}), Player(0, 5), WaveManager(std::vector<Wave>{}, 0.0));
-        QVERIFY(!plain.steerSmith(0.2));
+        plain.walkSmith(1);
+        plain.walkSmith(0);
+        QVERIFY(plain.smith() == nullptr);
     }
 
     void lightFollowsTheSmith() {

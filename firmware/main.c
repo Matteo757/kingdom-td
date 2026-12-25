@@ -3,17 +3,17 @@
  *
  * Vereiste 59: 59. project that communicates (e.g. UART, BT) with hardware
  * Dit programma draait op het bord en praat via UART (over de USB-kabel, 115200 baud) met het spel. Het bord stuurt wat de
- * speler aanraakt: de slider bepaalt waar de Smid gaat staan, knop 1 is de hamerslag en knop 2 start de volgende wave. Het
- * spel stuurt terug hoe het met de Smid gaat en het bord toont dat met de RGB-led. De andere kant staat in ControlBoard.h.
+ * speler doet: zolang aanraakknop BTN0 of BTN1 ingedrukt is, loopt de Smid terug of vooruit over de weg, en drukknop SW2
+ * (naast de reset) is zijn hamerslag. Het spel stuurt terug hoe het met de Smid gaat en het bord toont dat met de RGB-led.
+ * De andere kant staat in ControlBoard.h.
  *
  * Elk bericht is een regel tekst, zodat je het ook in een seriële monitor kunt volgen:
- *   bord -> spel:  "SLIDER 0" tot "SLIDER 100", "BUTTON 1", "BUTTON 2"
+ *   bord -> spel:  "WALK -1" (terug), "WALK 1" (vooruit), "WALK 0" (stop), "SLAM"
  *   spel -> bord:  "LED G" (hamerslag klaar), "LED R" (herladen), "LED B" (Smid gesneuveld), "LED O" (geen spel bezig)
  */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "cy_pdl.h"
 #include "cyhal.h"
@@ -23,7 +23,7 @@
 #define BAUD_RATE             (115200u)
 #define CAPSENSE_PRIORITY     (7u)
 #define LOOP_DELAY_MS         (10u)
-#define SLIDER_STEP           (3)       /* pas bij zoveel procent verschil een nieuw bericht: je vinger trilt altijd wat */
+#define REPEAT_LOOPS          (15u)     /* ca. 0,15 s: zo dikwijls herhalen we "WALK" zolang een knop ingedrukt is */
 #define SILENCE_LOOPS         (300u)    /* ca. 3 s niets gehoord: het spel is weg, dus de led gaat uit */
 #define LINE_SIZE             (16u)
 
@@ -117,7 +117,7 @@ static bool read_uart(void)
     return heard;
 }
 
-/* ---------- CapSense: de slider en de twee aanraakknoppen ---------- */
+/* ---------- Knoppen: CapSense BTN0 en BTN1 om te lopen, drukknop SW2 voor de hamerslag ---------- */
 
 static void capsense_isr(void)
 {
@@ -135,42 +135,47 @@ static void init_capsense(void)
     stop_on_error(Cy_CapSense_Enable(&cy_capsense_context));
 }
 
-/* Stuurt een bericht op het moment dat de knop aangeraakt wordt, niet zolang de vinger erop blijft. */
-static void check_button(uint32_t widget, bool* was_touched, const char* message)
+/* -1 = terug (BTN0), 1 = vooruit (BTN1), 0 = stilstaan: geen van beide of allebei tegelijk. */
+static int touched_direction(void)
 {
-    const bool touched = Cy_CapSense_IsWidgetActive(widget, &cy_capsense_context) != 0u;
-    if (touched && !*was_touched)
-    {
-        send_line(message);
-    }
-    *was_touched = touched;
+    const bool back = Cy_CapSense_IsWidgetActive(CY_CAPSENSE_BUTTON0_WDGT_ID, &cy_capsense_context) != 0u;
+    const bool forward = Cy_CapSense_IsWidgetActive(CY_CAPSENSE_BUTTON1_WDGT_ID, &cy_capsense_context) != 0u;
+    return (forward ? 1 : 0) - (back ? 1 : 0);
 }
 
-static void check_slider(void)
+/* Meldt elke verandering meteen. Zolang een knop ingedrukt is herhalen we het bericht: hoort het spel niets meer (kabel
+ * eruit, bord gereset), dan stopt de Smid. */
+static void send_direction(int direction)
 {
-    static int sent = -100;      /* de laatst verstuurde plaats, in procent */
-    const cy_stc_capsense_touch_t* touch = Cy_CapSense_GetTouchInfo(CY_CAPSENSE_LINEARSLIDER0_WDGT_ID, &cy_capsense_context);
+    static int sent = 0;
+    static uint32_t loops = 0;
 
-    if (touch->numPosition == 0u)
-    {
-        sent = -100;             /* vinger weg: de volgende aanraking telt altijd */
-        return;
-    }
-    const int resolution = cy_capsense_context.ptrWdConfig[CY_CAPSENSE_LINEARSLIDER0_WDGT_ID].xResolution;
-    const int place = (touch->ptrPosition->x * 100) / resolution;
-    if (abs(place - sent) >= SLIDER_STEP)
+    ++loops;
+    if (direction != sent || (direction != 0 && loops >= REPEAT_LOOPS))
     {
         char message[LINE_SIZE];
-        snprintf(message, sizeof(message), "SLIDER %d", place);
+        snprintf(message, sizeof(message), "WALK %d", direction);
         send_line(message);
-        sent = place;
+        sent = direction;
+        loops = 0;
     }
+}
+
+/* Stuurt één bericht op het moment dat SW2 ingedrukt wordt, niet zolang hij ingedrukt blijft. */
+static void check_slam_button(void)
+{
+    static bool was_pressed = false;
+    const bool pressed = cyhal_gpio_read(CYBSP_SW2) == CYBSP_BTN_PRESSED;
+    if (pressed && !was_pressed)
+    {
+        send_line("SLAM");
+    }
+    was_pressed = pressed;
 }
 
 int main(void)
 {
-    bool button1 = false;
-    bool button2 = false;
+    int direction = 0;
     uint32_t silent_loops = 0;
 
     stop_on_error(cybsp_init());
@@ -179,6 +184,7 @@ int main(void)
     init_led();
     init_uart();
     init_capsense();
+    stop_on_error(cyhal_gpio_init(CYBSP_SW2, CYHAL_GPIO_DIR_INPUT, CYHAL_GPIO_DRIVE_PULLUP, CYBSP_BTN_OFF));
     set_led(true, true, true);   /* even wit: het programma draait. Zonder spel gaat de led na 3 s uit. */
     Cy_CapSense_ScanAllWidgets(&cy_capsense_context);
 
@@ -187,11 +193,11 @@ int main(void)
         if (Cy_CapSense_IsBusy(&cy_capsense_context) == CY_CAPSENSE_NOT_BUSY)
         {
             Cy_CapSense_ProcessAllWidgets(&cy_capsense_context);
-            check_slider();
-            check_button(CY_CAPSENSE_BUTTON0_WDGT_ID, &button1, "BUTTON 1");
-            check_button(CY_CAPSENSE_BUTTON1_WDGT_ID, &button2, "BUTTON 2");
+            direction = touched_direction();
             Cy_CapSense_ScanAllWidgets(&cy_capsense_context);
         }
+        send_direction(direction);
+        check_slam_button();
 
         silent_loops = read_uart() ? 0u : silent_loops + 1u;
         if (silent_loops == SILENCE_LOOPS)

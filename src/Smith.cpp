@@ -26,7 +26,23 @@ bool Smith::moveTo(const Vec2& point)
     }
     m_post = m_path.closestDistance(point);
     m_moving = true;
+    m_walkGoal.reset();
     return true;
+}
+
+void Smith::walkTowards(double distance)
+{
+    m_walkGoal = distance;
+}
+
+void Smith::stopWalking()
+{
+    if (!m_walkGoal.has_value()) {
+        return;   // hij liep niet door een knop, dus een bevel van moveTo() blijft gelden
+    }
+    m_walkGoal.reset();
+    m_post = m_body.distance();
+    m_moving = false;
 }
 
 bool Smith::canSlam() const
@@ -52,6 +68,10 @@ void Smith::update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies
     // Een vijand kan intussen door een toren gedood en verwijderd zijn: laat hem los voor iemand de pointer gebruikt.
     if (m_body.target() != nullptr && !m_body.targetStillExists(enemies)) {
         m_body.release();
+    }
+    if (m_walkGoal.has_value() && m_body.alive() && m_body.distance() != *m_walkGoal) {
+        m_post = *m_walkGoal;
+        m_moving = true;
     }
     if (m_moving) {
         letGo(enemies);   // dit gebeurt hier en niet in moveTo(), omdat pas hier zeker is dat de vijand nog bestaat

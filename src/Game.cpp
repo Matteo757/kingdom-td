@@ -348,18 +348,23 @@ bool Game::moveSmith(const Vec2& point)
     return canMoveSmith(point) && m_smith->moveTo(point);
 }
 
-bool Game::steerSmith(double part)
+void Game::walkSmith(int direction)
 {
-    // De route begint en eindigt soms net buiten de kaart. We zoeken het stuk dat te zien is.
-    double first = 0.0;
-    double last = m_path.length();
-    while (first < last && !isRoadOnMap(m_path.pointAt(first))) {
-        first += 1.0;
+    // Dit mag ook in pauze: een knop die dan losgelaten wordt, moet de Smid laten stoppen. Hij beweegt pas in update().
+    if (!m_smith.has_value()) {
+        return;
     }
-    while (last > first && !isRoadOnMap(m_path.pointAt(last))) {
-        last -= 1.0;
+    if (direction == 0) {
+        m_smith->stopWalking();
+        return;
     }
-    return moveSmith(m_path.pointAt(first + std::clamp(part, 0.0, 1.0) * (last - first)));
+    // De route begint en eindigt soms net buiten de kaart. We zoeken het laatste punt dat te zien is.
+    const double step = direction < 0 ? 1.0 : -1.0;
+    double goal = direction < 0 ? 0.0 : m_path.length();
+    while (goal >= 0.0 && goal <= m_path.length() && !isRoadOnMap(m_path.pointAt(goal))) {
+        goal += step;
+    }
+    m_smith->walkTowards(goal);
 }
 
 bool Game::slamSmith()

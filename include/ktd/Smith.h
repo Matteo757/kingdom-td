@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <vector>
 #include "ktd/Cooldown.h"
 #include "ktd/Enemy.h"
@@ -39,6 +40,9 @@ public:
 
     // Stuurt hem naar het punt van de weg dat het dichtst bij point ligt. Onderweg vecht hij niet. False als hij dood is.
     bool moveTo(const Vec2& point);
+    // Hij blijft naar deze afstand langs de weg lopen tot stopWalking(). Een moveTo() daarna gaat voor.
+    void walkTowards(double distance);
+    void stopWalking();                 // hij blijft staan waar hij nu is
     bool canSlam() const;
     bool slam();                        // begint de hamerslag; false als hij dood is of nog niet klaar
     void update(double dt, const std::vector<std::unique_ptr<Enemy>>& enemies);
@@ -60,6 +64,7 @@ private:
     Path m_path;
     double m_post;               // de plaats waar hij moet staan, als afstand langs de weg
     Soldier m_body;              // vechten, lopen en opnieuw opstaan gaat zoals bij een soldaat
+    std::optional<double> m_walkGoal;   // zolang de speler een loopknop ingedrukt houdt
     bool m_moving = false;       // de speler heeft hem net ergens naartoe gestuurd
     bool m_slamming = false;
     double m_slamTime = 0.0;     // sinds het begin van de beweging

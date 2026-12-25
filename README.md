@@ -27,7 +27,7 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
 | De Smid verplaatsen | Klik op de Smid (of op zijn portret linksonder) en daarna op een plek op de weg. Rechtermuisknop of `Esc` annuleert |
 | Hamerslag van de Smid | Klik linksonder op het vakje met de hamer |
-| Spelen met het PSoC-bord (hoeft niet) | De slider zet de Smid op de weg, knop 1 is de hamerslag en knop 2 start de volgende wave. Zie [Het PSoC-bord](#het-psoc-bord) |
+| Spelen met het PSoC-bord (hoeft niet) | Hou `BTN0` of `BTN1` ingedrukt om de Smid te laten lopen; `SW2` is de hamerslag. Zie [Het PSoC-bord](#het-psoc-bord) |
 | Gekozen spreuk annuleren | Klik nog eens op het vakje, of gebruik de rechtermuisknop of `Esc` |
 | Bereik van een toren bekijken | Klik op een toren: alleen zijn bereik verschijnt (met het level van dat moment). Een andere toren kiezen vervangt de zone; klikken op een lege plek of `Esc` verbergt hem. Wijs je in het bouwmenu een toren aan, dan zie je het bereik van die toren op de bouwplek |
 | Vlag van een barracks plaatsen of verplaatsen | Klik op het vakje met de vlag in de ring rond de barracks, of klik op de vlag zelf. Links klikken plaatst de vlag, rechtermuisknop of `Esc` annuleert |
@@ -481,7 +481,7 @@ classDiagram
     MainWindow --> GameView : maakt
     MainWindow *-- MusicPlayer
     MainWindow *-- ControlBoard
-    ControlBoard ..> GameView : signals smithMoved, slamPressed, wavePressed
+    ControlBoard ..> GameView : signals walkChanged, slamPressed
     GameView ..> ControlBoard : signal boardLightChanged
     MainWindow --> MenuPanel : maakt
     MenuPanel *-- PictureButton
@@ -506,16 +506,16 @@ Je kunt de Smid ook besturen met een PSoC 6-bord, de CY8CKIT-062-WIFI-BT van Inf
 
 | Op het bord | In het spel |
 |---|---|
-| Aanraakslider | De Smid loopt naar die plek: links is het begin van de weg, rechts het einde |
-| Aanraakknop 1 | De hamerslag |
-| Aanraakknop 2 | De volgende wave starten |
+| Aanraakknop links (`BTN0`) | Zolang je hem ingedrukt houdt, loopt de Smid terug over de weg, naar het begin. Bij loslaten stopt hij |
+| Aanraakknop rechts (`BTN1`) | Hetzelfde, maar vooruit, naar het einde van de weg |
+| Drukknop `SW2` (naast de reset) | De hamerslag |
 | RGB-led | Groen: de hamerslag is klaar. Rood: hij herlaadt. Blauw: de Smid is gesneuveld. Uit: er is geen spel bezig |
 
 Het bord en het spel praten via UART over de USB-kabel (115200 baud, 8N1). Elk bericht is een regel tekst:
 
 | Richting | Berichten |
 |---|---|
-| Bord naar spel | `SLIDER 0` tot `SLIDER 100`, `BUTTON 1`, `BUTTON 2` |
+| Bord naar spel | `WALK -1` (terug), `WALK 1` (vooruit), `WALK 0` (stop), `SLAM`. Het bord herhaalt `WALK` zolang de knop ingedrukt is; hoort het spel 0,6 seconden niets, dan stopt de Smid |
 | Spel naar bord | `LED G`, `LED R`, `LED B`, `LED O` (uit). Het spel herhaalt dit elke seconde; hoort het bord drie seconden niets, dan gaat de led uit |
 
 Het spel zoekt het bord zelf, ook als je het pas tijdens het spelen insteekt. Sluit een seriële monitor eerst af, want maar één programma tegelijk kan de poort gebruiken.
@@ -591,7 +591,7 @@ ctest --test-dir build --output-on-failure
 | `test_spell` | vuurbal en cooldown |
 | `test_farmers` | boeren plaatsen, vechten, vertrekken en wachttijd |
 | `test_smith` | de Smid: lopen, vechten, hamerslag en verdoving, opstaan en snellere torens |
-| `test_board` | berichten van en naar het PSoC-bord, de slider en de kleur van de led |
+| `test_board` | berichten van en naar het PSoC-bord, lopen met de knoppen en de kleur van de led |
 | `test_wave` | wavetiming en spawnen |
 | `test_game` | het spel als geheel |
 | `test_level` | de ingebouwde levels |
