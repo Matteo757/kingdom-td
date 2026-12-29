@@ -102,8 +102,9 @@ void MainWindow::startGame()
     // GameView meldt met een signal alleen dat het spel gewonnen of verloren is en weet niet wie daarop reageert. MainWindow
     // luistert en toont het eindscherm. Zo kan het eindscherm veranderen zonder dat GameView aangepast moet worden.
     // De knop op dat eindscherm werkt op dezelfde manier: haar signal clicked start de slot startGame().
-    connect(view, &GameView::gameWon, this, [this]() {
-        showEndScreen("Gewonnen!", "Je hebt alle waves overleefd.", "Banner-Won");
+    connect(view, &GameView::gameWon, this, [this](int stars, int lives) {
+        const QString left = lives == 1 ? "Je hebt nog 1 leven." : QString("Je hebt nog %1 levens.").arg(lives);
+        showEndScreen("Gewonnen!", "Alle waves overleefd!\n" + left, "Banner-Won", stars);
     });
     connect(view, &GameView::gameOver, this, [this]() {
         showEndScreen("Verloren", "Er zijn te veel vijanden doorgekomen.", "Banner-Lost");
@@ -118,6 +119,7 @@ void MainWindow::startGame()
         }
     });
 
+    connect(view, &GameView::soundNeeded, &m_sounds, &SoundPlayer::play);
     connect(&m_board, &ControlBoard::walkChanged, view, &GameView::walkSmith);
     connect(&m_board, &ControlBoard::slamPressed, view, &GameView::slamSmith);
     connect(view, &GameView::boardLightChanged, &m_board, &ControlBoard::setLight);
@@ -145,14 +147,18 @@ void MainWindow::addSoundButton(MenuPanel* panel)
     button->setToolTip("Geluid aan of uit");
     connect(button, &QPushButton::clicked, this, [this, button, picture]() {
         m_music.setMuted(!m_music.isMuted());
+        m_sounds.setMuted(m_music.isMuted());
         button->setPicture(picture());
     });
 }
 
-void MainWindow::showEndScreen(const QString& title, const QString& message, const QString& banner)
+void MainWindow::showEndScreen(const QString& title, const QString& message, const QString& banner, int stars)
 {
     auto* panel = new MenuPanel(title, centralWidget());
     panel->setBanner(banner);
+    if (stars > 0) {
+        panel->setStars(stars);
+    }
     panel->setMessage(message);
     connect(panel->addTextButton("Opnieuw spelen"), &QPushButton::clicked, this, &MainWindow::startGame);
     connect(panel->addTextButton("Ander level kiezen"), &QPushButton::clicked, this, &MainWindow::showStartScreen);

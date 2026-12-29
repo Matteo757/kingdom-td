@@ -107,21 +107,21 @@ private slots:
         const std::vector<MenuEntry> entries = slotMenuEntries(game, 0);
         QCOMPARE(entries.size(), std::size_t(2));   // upgrade (of max level) + verkopen
         QVERIFY(entries[0].action == MenuAction::Upgrade);
-        QCOMPARE(entries[0].price, upgradeCost(1));
+        QCOMPARE(entries[0].price, upgradeCost(TowerType::Archer, 1));
         QVERIFY(entries[0].text.find("level 2") != std::string::npos);
         QVERIFY(entries[0].enabled);
     }
 
     void earningGoldEnablesTheUpgradeWithoutReopeningTheMenu() {
-        Game game = makeGame(buildCost(TowerType::Archer) + upgradeCost(1) - 1);
+        Game game = makeGame(buildCost(TowerType::Archer) + upgradeCost(TowerType::Archer, 1) - 1);
         game.buildTower(0, TowerType::Archer);
         QVERIFY(!slotMenuEntries(game, 0)[0].enabled);
-        QVERIFY(earnGoldUntil(game, upgradeCost(1)));
+        QVERIFY(earnGoldUntil(game, upgradeCost(TowerType::Archer, 1)));
         QVERIFY(slotMenuEntries(game, 0)[0].enabled);
     }
 
     void spendingGoldDisablesTheUpgrade() {
-        Game game = makeGame(buildCost(TowerType::Archer) + upgradeCost(1) + 5);
+        Game game = makeGame(buildCost(TowerType::Archer) + upgradeCost(TowerType::Archer, 1) + 5);
         game.buildTower(0, TowerType::Archer);
         QVERIFY(slotMenuEntries(game, 0)[0].enabled);
         QVERIFY(game.buildTower(1, TowerType::Archer) || game.player().gold() < buildCost(TowerType::Archer));
@@ -136,7 +136,7 @@ private slots:
         game.buildTower(0, TowerType::Archer);
         QVERIFY(game.upgradeTower(0));
         const std::vector<MenuEntry> entries = slotMenuEntries(game, 0);
-        QCOMPARE(entries[0].price, upgradeCost(2));
+        QCOMPARE(entries[0].price, upgradeCost(TowerType::Archer, 2));
         QVERIFY(entries[0].text.find("level 3") != std::string::npos);
     }
 
@@ -172,7 +172,7 @@ private slots:
         QVERIFY(game.buildTower(0, TowerType::Cannon));
         QCOMPARE(game.player().gold(), 1000 - buildCost(TowerType::Cannon));
         QVERIFY(game.upgradeTower(0));
-        QCOMPARE(game.player().gold(), 1000 - buildCost(TowerType::Cannon) - upgradeCost(1));
+        QCOMPARE(game.player().gold(), 1000 - buildCost(TowerType::Cannon) - upgradeCost(TowerType::Cannon, 1));
     }
 };
 

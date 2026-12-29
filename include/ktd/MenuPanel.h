@@ -40,6 +40,7 @@ public:
 
     void setBanner(const QString& picture);   // de titel komt dan op de banier in plaats van op het naamplaatje
     void setMessage(const QString& message);
+    void setStars(int count);                // drie sterren boven de tekst, waarvan er count van goud zijn
     PictureButton* addTextButton(const QString& text);
     PictureButton* addPictureButton(const QString& picture);
 
@@ -59,6 +60,10 @@ private:
     QRectF m_panelRect;
     QRectF m_bannerRect;
     QRectF m_messageRect;
+    int m_stars = 0;                       // 0 = geen sterren tonen
+    QPixmap m_fullStar;
+    QPixmap m_emptyStar;
+    QRectF m_starsRect;
 };
 
 }

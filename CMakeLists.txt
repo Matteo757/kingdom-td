@@ -49,6 +49,7 @@ add_executable(kingdom-td
     src/SwordView.cpp
     ${GAMEVIEW_SOURCES}
     src/MusicPlayer.cpp
+    src/SoundPlayer.cpp
     src/ControlBoard.cpp
     include/ktd/MainWindow.h
     include/ktd/MenuPanel.h
@@ -57,6 +58,7 @@ add_executable(kingdom-td
     include/ktd/SwordView.h
     include/ktd/GameView.h
     include/ktd/MusicPlayer.h
+    include/ktd/SoundPlayer.h
     include/ktd/ControlBoard.h
 )
 target_link_libraries(kingdom-td PRIVATE ktd_core Qt6::Widgets Qt6::OpenGLWidgets Qt6::Multimedia Qt6::SerialPort)

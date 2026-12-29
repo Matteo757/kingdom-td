@@ -9,7 +9,7 @@ namespace ktd {
 constexpr double kWaveDelay = 20.0;
 
 Wave buildWave(int number);
-std::vector<Wave> buildWaves(int count);
+std::vector<Wave> buildWaves(int count);   // de laatste wave eindigt met de eindbaas
 
 }
 

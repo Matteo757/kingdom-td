@@ -67,7 +67,7 @@ private slots:
     void investmentIncludesEveryUpgrade() {
         Game game = makeGame(1000);
         buildAtLevel(game, 0, TowerType::Archer, 2);
-        QCOMPARE(game.buildSlots()[0].tower->invested(), buildCost(TowerType::Archer) + upgradeCost(1));
+        QCOMPARE(game.buildSlots()[0].tower->invested(), buildCost(TowerType::Archer) + upgradeCost(TowerType::Archer, 1));
     }
 
     void failedBuildOrUpgradeAddsNoInvestment() {
@@ -83,7 +83,7 @@ private slots:
         Game game = makeGame(2000);
         buildAtLevel(game, 0, TowerType::Archer, 2);
         QVERIFY(game.buildTower(1, TowerType::Cannon));
-        QCOMPARE(game.buildSlots()[0].tower->invested(), 70 + 90);
+        QCOMPARE(game.buildSlots()[0].tower->invested(), 70 + 110);
         QCOMPARE(game.buildSlots()[1].tower->invested(), 120);
     }
 
@@ -91,13 +91,13 @@ private slots:
 
     void sellingPaysTheExpectedRefundForEveryTowerAndLevel() {
         struct Row { TowerType type; int refund[3]; };
-        // bouwprijs, +90 voor level 2, +140 voor level 3, daarvan 60% naar beneden afgerond
+        // bouwprijs + de betaalde upgrades, daarvan 60% naar beneden afgerond
         const Row table[] = {
-            {TowerType::Archer,    {42,  96, 180}},   //  70 /  160 /  300
-            {TowerType::Cannon,    {72, 126, 210}},   // 120 /  210 /  350
-            {TowerType::Mage,      {60, 114, 198}},   // 100 /  190 /  330
-            {TowerType::Barracks,  {48, 102, 186}},   //  80 /  170 /  310
-            {TowerType::Artillery, {90, 144, 228}},   // 150 /  240 /  380
+            {TowerType::Archer,    {42, 108, 204}},   //  70 /  180 /  340
+            {TowerType::Cannon,    {72, 186, 354}},   // 120 /  310 /  590
+            {TowerType::Mage,      {60, 156, 300}},   // 100 /  260 /  500
+            {TowerType::Barracks,  {42, 108, 204}},   //  70 /  180 /  340
+            {TowerType::Artillery, {75, 207, 399}},   // 125 /  345 /  665
         };
         for (const Row& row : table) {
             for (int level = 1; level <= Tower::kMaxLevel; ++level) {
@@ -147,7 +147,7 @@ private slots:
         QVERIFY(game.buildTower(0, TowerType::Archer));
         QCOMPARE(slotMenuEntries(game, 0).back().price, 42);
         QVERIFY(game.upgradeTower(0));
-        QCOMPARE(slotMenuEntries(game, 0).back().price, 96);
+        QCOMPARE(slotMenuEntries(game, 0).back().price, 108);
     }
 
     void sellEntryIsOnlyShownForABuiltSlot() {

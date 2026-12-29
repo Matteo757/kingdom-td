@@ -12,6 +12,7 @@
 #include "ktd/LevelLoader.h"
 #include "ktd/MenuPanel.h"
 #include "ktd/MusicPlayer.h"
+#include "ktd/SoundPlayer.h"
 
 namespace ktd {
 
@@ -39,7 +40,7 @@ private slots:
 private:
     void showPauseMenu(GameView* view);
     void addSoundButton(MenuPanel* panel);   // zet het geluid aan of uit; blijft zo bij een nieuw spel of level
-    void showEndScreen(const QString& title, const QString& message, const QString& banner);
+    void showEndScreen(const QString& title, const QString& message, const QString& banner, int stars = 0);
     void fitWindowToMap();
 
     std::unique_ptr<AsyncLevelLoader> m_loader;   // een loader leest één bestand, dus elk level krijgt een nieuwe
@@ -48,6 +49,7 @@ private:
     std::optional<LevelData> m_level;   // leeg = het bestand werkte niet, gebruik het ingebouwde level
     QPointer<MenuPanel> m_pauseMenu;       // alleen tijdens de pauze; wordt vanzelf leeg als het spel verwijderd wordt
     MusicPlayer m_music;
+    SoundPlayer m_sounds;                  // de geluidseffecten
     ControlBoard m_board;                  // blijft verbonden, ook tussen twee spellen
 };
 

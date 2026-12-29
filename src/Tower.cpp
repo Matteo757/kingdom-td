@@ -32,7 +32,7 @@ void Tower::upgrade()
         return;
     }
     ++m_level;
-    m_damage *= 1.25;
+    m_damage *= kUpgradeDamage;
 }
 
 Enemy* Tower::findTarget(const std::vector<std::unique_ptr<Enemy>>& enemies, const Path& path) const

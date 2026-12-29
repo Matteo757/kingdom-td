@@ -88,6 +88,11 @@ std::size_t WaveManager::waveCount() const
     return m_waves.size();
 }
 
+const Wave* WaveManager::nextWave() const
+{
+    return canStartNextWave() ? &m_waves[m_waveIndex] : nullptr;
+}
+
 bool WaveManager::canStartNextWave() const
 {
     return m_mode == StartMode::Manual && !m_running && !finished();

@@ -2,6 +2,7 @@
 #include "ktd/Game.h"
 #include "ktd/MageTower.h"
 #include "ktd/Skeleton.h"
+#include "ktd/StoneGolem.h"
 
 using namespace ktd;
 
@@ -50,6 +51,37 @@ private slots:
         QCOMPARE(livesLost, 1);
         QCOMPARE(int(game.player().lives()), 2);
         QVERIFY(game.enemies().empty());
+    }
+
+    void aBossThatReachesTheEndCostsMoreLives() {
+        Game game = makeGame(100.0, 20);
+        auto golem = std::make_unique<StoneGolem>();
+        const int cost = golem->livesCost();
+        golem->advance(200.0);
+        game.addEnemy(std::move(golem));
+        QCOMPARE(game.update(0.01).livesLost, cost);
+        QCOMPARE(int(game.player().lives()), 20 - cost);
+    }
+
+    void starsFollowTheLivesThatAreLeft() {
+        const auto starsAfterLosing = [](std::size_t lost) {
+            Wave wave;
+            wave.enemies.assign(lost, EnemyType::Skeleton);
+            wave.spawnInterval = 0.1;
+            Game game(Path({{0, 0}, {100, 0}}), Player(0, 20), WaveManager(std::vector<Wave>{wave}, 0.0));
+            for (int i = 0; i < 200; ++i) {
+                game.update(0.1);
+            }
+            return game.stars();
+        };
+        QCOMPARE(starsAfterLosing(1), 3);
+        QCOMPARE(starsAfterLosing(2), 3);
+        QCOMPARE(starsAfterLosing(3), 2);
+        QCOMPARE(starsAfterLosing(10), 2);
+        QCOMPARE(starsAfterLosing(11), 1);
+        QCOMPARE(starsAfterLosing(19), 1);
+        QCOMPARE(starsAfterLosing(20), 0);           // verloren
+        QCOMPARE(makeGame(2000.0, 5).stars(), 0);    // nog bezig
     }
 
     void gameOverWhenNoLivesLeft() {

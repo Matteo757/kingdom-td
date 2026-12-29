@@ -5,6 +5,7 @@
 #include "ktd/Goblin.h"
 #include "ktd/Orc.h"
 #include "ktd/Skeleton.h"
+#include "ktd/StoneGolem.h"
 
 namespace ktd {
 
@@ -19,6 +20,8 @@ std::unique_ptr<Enemy> makeEnemy(EnemyType type)
         return std::make_unique<Orc>();
     case EnemyType::DarkMage:
         return std::make_unique<DarkMage>();
+    case EnemyType::StoneGolem:
+        return std::make_unique<StoneGolem>();
     }
     throw std::invalid_argument("Unknown enemy type");
 }

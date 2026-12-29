@@ -50,7 +50,7 @@ Game makeLevelThree()
         {173, 283}, {267, 154}, {360, 287}, {414, 426}, {506, 397}, {543, 168},
         {645, 500}, {672, 300}, {731, 167}, {764, 393}, {877, 268}
     };
-    return Game(Path(std::move(route)), Player(220, 20), WaveManager(buildWaves(10), 3.0, kWaveDelay, StartMode::Manual), std::move(slots));
+    return Game(Path(std::move(route)), Player(300, 20), WaveManager(buildWaves(15), 3.0, kWaveDelay, StartMode::Manual), std::move(slots));
 }
 
 }
@@ -59,6 +59,7 @@ Game::Game(Path path, Player player, WaveManager waves, std::vector<Vec2> slotPo
     : m_path(std::move(path))
     , m_bounds(m_path)
     , m_player(player)
+    , m_startLives(player.lives())
     , m_waves(std::move(waves))
     , m_farmers(m_path)
 {
@@ -120,7 +121,7 @@ bool Game::canUpgrade(std::size_t slot) const
         return false;
     }
     const Tower& tower = *m_slots[slot].tower;
-    return tower.level() < Tower::kMaxLevel && m_player.gold() >= upgradeCost(tower.level());
+    return tower.level() < Tower::kMaxLevel && m_player.gold() >= upgradeCost(tower.type(), tower.level());
 }
 
 bool Game::upgradeTower(std::size_t slot)
@@ -129,7 +130,7 @@ bool Game::upgradeTower(std::size_t slot)
         return false;
     }
     Tower& tower = *m_slots[slot].tower;
-    const int cost = upgradeCost(tower.level());
+    const int cost = upgradeCost(tower.type(), tower.level());
     if (!m_player.spend(cost)) {
         return false;
     }
@@ -223,7 +224,9 @@ FrameEvents Game::update(double dt)
     for (EnemyType type : m_waves.update(dt)) {
         m_enemies.push_back(makeEnemy(type));
         const double limit = std::max(0.0, kRoadHalfWidth - kEnemyEdgeMargin);
-        m_enemies.back()->setLateral(std::uniform_real_distribution<double>(-limit, limit)(m_rng));
+        if (!m_enemies.back()->isBoss()) {   // de eindbaas is zo groot dat hij in het midden van de weg loopt
+            m_enemies.back()->setLateral(std::uniform_real_distribution<double>(-limit, limit)(m_rng));
+        }
         events.spawned.push_back({m_enemies.back().get(), type});
     }
     
@@ -280,8 +283,10 @@ void Game::removeFinishedEnemies(FrameEvents& events)
             events.goldEarned += enemy->reward();
             events.killed.push_back(enemy);
         } else {
-            m_player.loseLife();
-            ++events.livesLost;
+            for (int i = 0; i < enemy->livesCost(); ++i) {
+                m_player.loseLife();
+            }
+            events.livesLost += enemy->livesCost();
         }
         for (Projectile& projectile : m_projectiles) {
             projectile.dropTarget(enemy);   // geen pointer naar een verwijderde vijand laten hangen
@@ -456,6 +461,18 @@ bool Game::isGameOver() const
 bool Game::isWon() const
 {
     return !m_player.isDead() && m_waves.finished() && m_enemies.empty();
+}
+
+int Game::stars() const
+{
+    if (!isWon()) {
+        return 0;
+    }
+    const int lives = m_player.lives();
+    if (10 * lives >= 9 * m_startLives) {   // met gehele getallen, dus zonder afrondfouten
+        return 3;
+    }
+    return 2 * lives >= m_startLives ? 2 : 1;
 }
 
 }

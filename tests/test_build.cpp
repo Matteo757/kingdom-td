@@ -61,7 +61,7 @@ private slots:
         game.buildTower(0, TowerType::Archer);
         QVERIFY(game.upgradeTower(0));
         QCOMPARE(int(game.buildSlots()[0].tower->level()), 2);
-        QCOMPARE(game.player().gold(), 300 - buildCost(TowerType::Archer) - upgradeCost(1));
+        QCOMPARE(game.player().gold(), 300 - buildCost(TowerType::Archer) - upgradeCost(TowerType::Archer, 1));
     }
 
     void upgradeFailsWithoutGold() {
@@ -91,13 +91,24 @@ private slots:
     }
 
     void upgradeCostsRiseWithLevel() {
-        QVERIFY(upgradeCost(2) > upgradeCost(1));
+        for (const TowerType type : {TowerType::Archer, TowerType::Cannon, TowerType::Mage, TowerType::Barracks, TowerType::Artillery}) {
+            QVERIFY(upgradeCost(type, 1) > buildCost(type));
+            QVERIFY(upgradeCost(type, 2) > upgradeCost(type, 1));
+        }
+    }
+
+    void pricesOfATowerUpToLevelThree() {
+        const auto total = [](TowerType type) { return buildCost(type) + upgradeCost(type, 1) + upgradeCost(type, 2); };
+        QCOMPARE(total(TowerType::Archer), 340);
+        QCOMPARE(total(TowerType::Barracks), 340);
+        QCOMPARE(total(TowerType::Mage), 500);
+        QCOMPARE(total(TowerType::Artillery), 665);
     }
 
     void soldierUpgradeRaisesHealth() {
         Soldier soldier(40.0, 10.0, 1.0, 8.0);
         soldier.upgrade();
-        QCOMPARE(soldier.health(), 50.0);
+        QCOMPARE(soldier.health(), 40.0 * Soldier::kUpgradeFactor);
     }
 };
 

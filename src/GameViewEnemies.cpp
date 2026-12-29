@@ -25,6 +25,7 @@ namespace ktd {
 namespace {
 
 constexpr double kShadowWidth = 0.6;       // breedte van de schaduw, als deel van de hoogte van de vijand
+constexpr double kGolemFps = 5.0;          // de zware golem stapt en slaat trager dan de anderen
 constexpr double kEnemyLookAhead = 6.0;    // px verderop op de route, om de looprichting te bepalen
 
 // Schaal per vijand t.o.v. de frames (die zijn ca. 110 px hoog): 0.40 geeft ca. 44 px op het scherm.
@@ -35,6 +36,7 @@ double enemyScale(EnemyType type)
     case EnemyType::Skeleton: return 0.25;
     case EnemyType::Goblin:   return 0.068;   // ca. 22 px: de kleinste, kleiner dan een soldaat (28 px)
     case EnemyType::DarkMage: return 0.10;   // de darkmage-frames zijn ca. 110 px hoog
+    case EnemyType::StoneGolem: return 0.27;  // ca. 98 px: bijna twee keer zo groot als een orc
     default:                  return 0.25;
     }
 }
@@ -49,6 +51,7 @@ QColor colorFor(EnemyType type)
     case EnemyType::Skeleton: return QColor(230, 230, 210);
     case EnemyType::Orc:      return QColor(30, 100, 40);
     case EnemyType::DarkMage: return QColor(90, 30, 130);
+    case EnemyType::StoneGolem: return QColor(130, 130, 125);
     }
     return Qt::red;
 }
@@ -95,12 +98,16 @@ void GameView::loadEnemySprites()
         {EnemyType::Goblin,   "goblin/Goblin"},
         {EnemyType::Orc,      "orc/Orc"},
         {EnemyType::DarkMage, "darkmage/DarkMage"},
+        {EnemyType::StoneGolem, "golem/Golem"},
     };
 
     for (const SpriteSet& set : sets) {
         const double scale = enemyScale(set.type);
         const QString base = QString(":/assets/enemys/%1-").arg(set.path);
         UnitFrames frames = loadUnitFrames(base, scale);
+        if (set.type == EnemyType::StoneGolem) {
+            frames.fps = kGolemFps;
+        }
         if (!frames.walkRight.empty()) {
             m_enemyFrames[set.type] = std::move(frames);
         }
@@ -149,7 +156,7 @@ void GameView::updateEnemyItems(double dt)
                 sideView = false;
             }
         }
-        const int index = static_cast<int>(anim.time * kUnitFps) % static_cast<int>(frames->size());
+        const int index = static_cast<int>(anim.time * set.fps) % static_cast<int>(frames->size());
         showFrame(anim.sprite, (*frames)[index], sideView && anim.facingLeft);
     }
 }
@@ -162,13 +169,13 @@ void GameView::updateDyingEnemies(double dt)
     for (auto it = m_dying.begin(); it != m_dying.end();) {
         it->time += dt;
         const std::vector<QPixmap>& frames = it->frames->death;
-        const double length = static_cast<double>(frames.size()) / kUnitFps;
+        const double length = static_cast<double>(frames.size()) / it->frames->fps;
         if (it->time > length + kDeathLinger) {
             delete it->sprite;
             it = m_dying.erase(it);
             continue;
         }
-        const int index = std::min(static_cast<int>(it->time * kUnitFps), static_cast<int>(frames.size()) - 1);
+        const int index = std::min(static_cast<int>(it->time * it->frames->fps), static_cast<int>(frames.size()) - 1);
         showFrame(it->sprite, frames[index], it->facingLeft);
         ++it;
     }

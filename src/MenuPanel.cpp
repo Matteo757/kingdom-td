@@ -22,6 +22,9 @@ constexpr double kButtonHeight = 52.0;
 constexpr double kPictureButtonSize = 52.0;
 constexpr double kMessageWidth = 200.0;
 constexpr double kMessageHeight = 48.0;
+constexpr int kStarCount = 3;
+constexpr double kStarsWidth = 168.0;
+constexpr double kStarsHeight = 54.0;
 constexpr double kBannerWidth = 430.0;
 constexpr double kBannerOverlap = 0.40;    // welk deel van de banier over het paneel hangt
 
@@ -156,6 +159,14 @@ void MenuPanel::setMessage(const QString& message)
     arrange();
 }
 
+void MenuPanel::setStars(int count)
+{
+    m_stars = count;
+    m_fullStar = loadMenuPicture("Star-Full");
+    m_emptyStar = loadMenuPicture("Star-Empty");
+    arrange();
+}
+
 PictureButton* MenuPanel::addTextButton(const QString& text)
 {
     m_buttons.push_back(new PictureButton("Button", text, this));
@@ -194,6 +205,9 @@ void MenuPanel::arrange()
         y += itemHeight + kGap;
         return QRectF(area.topLeft() * m_scale, area.size() * m_scale);
     };
+    if (m_stars > 0) {
+        m_starsRect = place(kStarsWidth, kStarsHeight);
+    }
     if (!m_message.isEmpty()) {
         m_messageRect = place(kMessageWidth, kMessageHeight);
     }
@@ -231,6 +245,13 @@ void MenuPanel::paintEvent(QPaintEvent*)
         painter.drawPixmap(m_bannerRect, m_banner, QRectF(m_banner.rect()));
         painter.setFont(gameFont(25 * m_scale));
         drawMenuText(painter, lineAt(m_bannerRect, m_bannerRect.height(), kBannerTextMiddle), m_title, kTextColor);
+    }
+    for (int i = 0; m_stars > 0 && i < kStarCount; ++i) {
+        const QPixmap& star = i < m_stars ? m_fullStar : m_emptyStar;
+        const double cell = m_starsRect.width() / kStarCount;
+        QRectF area(QPointF(), QSizeF(star.size()).scaled(cell, m_starsRect.height(), Qt::KeepAspectRatio));
+        area.moveCenter({m_starsRect.left() + (i + 0.5) * cell, m_starsRect.center().y()});
+        painter.drawPixmap(area, star, QRectF(star.rect()));
     }
     painter.setFont(gameFont(14 * m_scale));
     drawMenuText(painter, m_messageRect, m_message, kTextColor);

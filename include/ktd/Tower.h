@@ -22,9 +22,11 @@ namespace ktd {
 // Tower bundelt wat elke toren gemeen heeft (positie, bereik, schade, cooldown, level) en heeft pure virtual functies (attack, type); een toren zonder eigen gedrag kan dus nooit aangemaakt worden.
 class Tower {
 public:
-    // Een toren begint op level 1 en kan een keer geüpgraded worden (prijs: upgradeCost(1)). Level 3 is tijdelijk uit het
+    // Een toren begint op level 1 en kan een keer geüpgraded worden (prijs: zie Prices.cpp). Level 3 is tijdelijk uit het
     // spel: zet kMaxLevel terug op 3 om het weer aan te zetten. De prijs, sprites en lanceerpunten van level 3 bestaan nog.
     static constexpr std::uint8_t kMaxLevel = 2;
+    // Elke upgrade maakt de schade zoveel keer groter. Een tweede toren geeft meer per goudstuk, maar kost een bouwplek.
+    static constexpr double kUpgradeDamage = 1.6;
 
     Tower(const Vec2& position, double range, double damage, DamageType type, double interval);
     virtual ~Tower();

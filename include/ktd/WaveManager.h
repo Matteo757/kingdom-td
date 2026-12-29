@@ -40,6 +40,7 @@ public:
     bool finished() const;
     std::size_t currentWave() const;   // aantal waves waarvan al een vijand verschenen is
     std::size_t waveCount() const;
+    const Wave* nextWave() const;      // de wave die de speler nu kan starten; nullptr als er geen klaarstaat
 
     // --- Handmatig starten (alleen StartMode::Manual) ---
     // Een nieuwe wave kan starten als er geen wave meer aan het verschijnen is en er nog waves over zijn.

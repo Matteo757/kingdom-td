@@ -21,6 +21,7 @@ std::uint64_t nextEnemyId()
 // Alle leden worden in de initialisatielijst gezet (en begrensd tot 100), niet pas in de body.
 Enemy::Enemy(double health, std::uint8_t armor, std::uint8_t magicResist)
     : m_health(health)
+    , m_maxHealth(health)
     , m_armor(std::min<std::uint8_t>(armor, 100))
     , m_magicResist(std::min<std::uint8_t>(magicResist, 100))
     , m_id(nextEnemyId())
@@ -37,7 +38,7 @@ Enemy::Enemy(double health)
 }
 
 // Vereiste 24: 24. at least 2 destructors
-// Virtueel, zodat een Skeleton, Goblin, Orc of DarkMage die via een Enemy-pointer wordt verwijderd
+// Virtueel, zodat een Skeleton, Goblin, Orc, DarkMage of StoneGolem die via een Enemy-pointer wordt verwijderd
 // ook zijn eigen destructor doorloopt.
 Enemy::~Enemy()
 {
@@ -63,7 +64,7 @@ void Enemy::advance(double distance)
 
 void Enemy::stun(double seconds)
 {
-    m_stunTime = std::max(m_stunTime, seconds);
+    m_stunTime = std::max(m_stunTime, seconds * stunFactor());
 }
 
 bool Enemy::isStunned() const
@@ -99,6 +100,11 @@ void Enemy::takeDamage(const Damage& damage)
 double Enemy::health() const
 {
     return m_health;
+}
+
+double Enemy::maxHealth() const
+{
+    return m_maxHealth;
 }
 
 double Enemy::distance() const

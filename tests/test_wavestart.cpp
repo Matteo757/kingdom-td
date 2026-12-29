@@ -49,6 +49,22 @@ private slots:
         QVERIFY(manager.firstWavePending());
     }
 
+    void nextWaveShowsWhatComes() {
+        WaveManager manager = manualManager({makeWave(2), makeWave(3)});
+        QVERIFY(manager.nextWave() != nullptr);
+        QCOMPARE(manager.nextWave()->enemies.size(), std::size_t(2));
+        manager.startNextWave();
+        QVERIFY(manager.nextWave() == nullptr);         // er is er al een bezig
+        manager.update(0.01);
+        manager.update(1.0);
+        QCOMPARE(manager.nextWave()->enemies.size(), std::size_t(3));
+        manager.startNextWave();
+        for (int i = 0; i < 5; ++i) {
+            manager.update(1.0);
+        }
+        QVERIFY(manager.nextWave() == nullptr);         // dit was de laatste
+    }
+
     void firstWaveGivesNoBonus() {
         WaveManager manager = manualManager({makeWave(2)});
         manager.update(100.0);

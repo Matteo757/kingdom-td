@@ -7,7 +7,7 @@
 namespace ktd {
 
 int buildCost(TowerType type);
-int upgradeCost(std::uint8_t currentLevel);
+int upgradeCost(TowerType type, std::uint8_t currentLevel);   // van dit level naar het volgende
 
 // Percentage van het totaal bestede goud (bouwen + alle upgrades) dat de speler terugkrijgt bij het verkopen.
 constexpr int kSellPercent = 60;

@@ -77,6 +77,8 @@ GameView::GameView(Game game, int level, QWidget* parent)
     updateHud();
     createSpellBar();
     createSmith();
+    createBossBar();
+    startTips();
     setMouseTracking(true);              // de vlag moet meebewegen zonder dat er een knop ingedrukt is
     viewport()->setMouseTracking(true);
 
@@ -135,6 +137,9 @@ void GameView::mousePressEvent(QMouseEvent* event)
         return;   // het pauzemenu staat open: eerst hervatten, dan pas weer bouwen of vuurballen gooien
     }
 
+    if (event->button() == Qt::LeftButton && clickTip(scenePos)) {
+        return;
+    }
     // De balk vangt elke klik op, zodat er nooit iets op de kaart eronder gebeurt.
     if (m_spellBar->contains(m_spellBar->mapFromScene(scenePos))) {
         if (event->button() == Qt::LeftButton) {
@@ -231,6 +236,7 @@ void GameView::mouseDoubleClickEvent(QMouseEvent* event)
 
 void GameView::mouseMoveEvent(QMouseEvent* event)
 {
+    updateWavePreview(mapToScene(event->position().toPoint()));
     if (m_flagSlot.has_value()) {
         updateFlagGhost(mapToScene(event->position().toPoint()));
     }
@@ -273,6 +279,10 @@ void GameView::keyPressEvent(QKeyEvent* event)
         endFlagPlacement();   // Esc annuleert het plaatsen van de vlag
         return;
     }
+    if (event->key() == Qt::Key_H && m_timer.isActive() && !m_game.isPaused()) {
+        showTip(0);   // de tips opnieuw, vanaf het begin
+        return;
+    }
     if (event->key() == Qt::Key_P && m_pathItem != nullptr) {
         m_pathItem->setVisible(!m_pathItem->isVisible());
         if (m_boundsItem != nullptr) {
@@ -306,6 +316,7 @@ void GameView::togglePause()
         m_fireballDelay.stop();
         m_farmerClick = false;
         closeTowerMenu();
+        hideWavePreview();
     }
     emit pauseChanged(m_game.isPaused());
 }
@@ -441,6 +452,9 @@ void GameView::applyEvents(const FrameEvents& events)
 {
     for (const SpawnEvent& spawn : events.spawned) {
         addEnemyItem(spawn);
+        if (spawn.enemy->isBoss()) {
+            emit soundNeeded(Sound::Roar);
+        }
     }
     const std::unordered_set<const Enemy*> killed(events.killed.begin(), events.killed.end());
     for (const Enemy* enemy : events.removed) {
@@ -465,6 +479,10 @@ void GameView::tick()
     const double dt = std::min(m_clock.restart() / 1000.0, 0.1);
 
     applyEvents(m_game.update(dt));
+    if (m_game.waves().currentWave() != m_wavesSeen) {   // zowel na een klik als na een automatische start
+        m_wavesSeen = m_game.waves().currentWave();
+        emit soundNeeded(Sound::Wave);
+    }
 
     updateEnemyItems(dt);
     updateDyingEnemies(dt);
@@ -480,6 +498,8 @@ void GameView::tick()
     updateWaveButton();
     updateSpellBar();
     updateHud();
+    updateTips(dt);
+    updateBossBar();
 
     if (m_game.isGameOver()) {
         m_timer.stop();
@@ -489,6 +509,8 @@ void GameView::tick()
         selectSmith(false);
         closeBuildMenu();
         closeTowerMenu();
+        hideWavePreview();
+        hideTip();
         emit gameOver();
     } else if (m_game.isWon()) {
         m_timer.stop();
@@ -498,7 +520,9 @@ void GameView::tick()
         selectSmith(false);
         closeBuildMenu();
         closeTowerMenu();
-        emit gameWon();
+        hideWavePreview();
+        hideTip();
+        emit gameWon(m_game.stars(), m_game.player().lives());
     }
 }
 

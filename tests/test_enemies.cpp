@@ -5,6 +5,7 @@
 #include "ktd/Goblin.h"
 #include "ktd/Orc.h"
 #include "ktd/Skeleton.h"
+#include "ktd/StoneGolem.h"
 
 using namespace ktd;
 
@@ -76,7 +77,40 @@ private slots:
         QVERIFY(mage->attackPower() < skeleton->attackPower());
     }
 
+    void golemIsStrongAgainstArrowsButNotAgainstMagic() {
+        StoneGolem golem;
+        golem.takeDamage({100.0, DamageType::Physical});
+        QCOMPARE(golem.health(), StoneGolem::kHealth - 50.0);
+        golem.takeDamage({100.0, DamageType::Magic});
+        QCOMPARE(golem.health(), StoneGolem::kHealth - 140.0);
+        QCOMPARE(golem.maxHealth(), StoneGolem::kHealth);
+    }
+
+    void golemIsTheOnlyBoss() {
+        for (const EnemyType type : {EnemyType::Goblin, EnemyType::Skeleton, EnemyType::Orc, EnemyType::DarkMage}) {
+            const std::unique_ptr<Enemy> enemy = makeEnemy(type);
+            QVERIFY(!enemy->isBoss());
+            QCOMPARE(enemy->livesCost(), 1);
+        }
+        const std::unique_ptr<Enemy> golem = makeEnemy(EnemyType::StoneGolem);
+        QVERIFY(golem->isBoss());
+        QVERIFY(golem->livesCost() > 1);
+        QVERIFY(golem->speed() < Orc().speed());
+    }
+
+    void golemIsStunnedForAShorterTime() {
+        const std::unique_ptr<Enemy> orc = std::make_unique<Orc>();
+        const std::unique_ptr<Enemy> golem = std::make_unique<StoneGolem>();
+        orc->stun(2.0);
+        golem->stun(2.0);
+        orc->recover(1.1);
+        golem->recover(1.1);
+        QVERIFY(orc->isStunned());
+        QVERIFY(!golem->isStunned());
+    }
+
     void factoryCreatesCorrectTypes() {
+        QCOMPARE(QString::fromStdString(makeEnemy(EnemyType::StoneGolem)->name()), QString("StoneGolem"));
         QCOMPARE(QString::fromStdString(makeEnemy(EnemyType::Goblin)->name()), QString("Goblin"));
         QCOMPARE(QString::fromStdString(makeEnemy(EnemyType::Skeleton)->name()), QString("Skeleton"));
         QCOMPARE(QString::fromStdString(makeEnemy(EnemyType::Orc)->name()), QString("Orc"));

@@ -23,6 +23,8 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 | Level kiezen | Klik op het startscherm op een vakje met een nummer. Een grijs vakje met een slot is nog niet speelbaar. Het 3D-zwaard draait vanzelf; sleep met de linkermuisknop om het zelf te draaien |
 | Toren bouwen | Linkermuisknop op een bouwplek (het bordje) opent het bouwmenu rond die plek. Klik op een vakje om die toren te bouwen; een grijs vakje is te duur. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
 | Toren upgraden of verkopen | Linkermuisknop op een toren opent een ring rond die toren: bovenaan upgrade je, onderaan verkoop je. Grijs met een rode prijs is te duur, `Max` is het hoogste level. Rechtermuisknop, `Esc` of een klik ernaast sluit het menu |
+| Volgende wave bekijken | Wijs de ronde knop met de schedel aan: je ziet welke vijanden eraan komen, met hun aantal |
+| Tips | Een nieuwe speler krijgt vijf korte tips. Klik op een tip voor de volgende of op het kruisje om te stoppen. Ze komen niet terug, ook niet na een herstart; toets `H` toont ze opnieuw |
 | Vuurbal gooien | Klik linksonder op het vakje met de vuurbal en daarna op de kaart, of klik meteen met de rechtermuisknop op de kaart |
 | Boeren plaatsen | Klik linksonder op het vakje met de hooivorken en daarna op de weg, of dubbelklik met de rechtermuisknop op de weg |
 | De Smid kopen | Klik linksonder op zijn portret. Hij kost 200 goud; heb je te weinig, dan is het portret donker en de prijs rood |
@@ -41,8 +43,19 @@ Gemaakt door Matteo Belmans (Matteo757) als eindopdracht C++.
 - **De Smid (hero):** een sterke maar trage dwerg die je één keer per spel koopt voor 200 goud. Hij stapt uit zichzelf af op vijanden in zijn buurt, houdt er één tegelijk tegen en gaat daarna terug naar zijn plek. Zijn levensbalk hangt boven zijn hoofd. Vecht hij twee seconden niet, dan geneest hij: van bijna dood tot helemaal vol duurt tien seconden. Zijn hamerslag raakt alle vijanden rond hem en verdooft ze twee seconden (herladen: 20 seconden). Torens binnen de gouden cirkel, die je ziet als je hem kiest, schieten 20% sneller. Sneuvelt hij, dan staat hij na 15 seconden gratis weer op.
 - **Spreukenbalk:** linksonder staan de vuurbal en de boeren. Een gekozen vakje krijgt een gele rand, en een cirkel onder de muis toont waar de spreuk komt. Voor de boeren is die groen op de weg en rood ernaast; een klik naast de weg kost niets. Een gebruikt vakje wordt donker en klaart met de klok mee weer op tot de spreuk klaar is.
 - **Vijanden:** goblin, skeleton, orc en dark mage. Ze hebben verschillende health, snelheid, armor en magic resist. Schade wordt dus per type anders verminderd.
-- **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen.
-- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven. Bij 0 levens is het game over. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
+- **Eindbaas:** op het einde van de laatste wave verschijnt met een brul een stenen golem, met een grote levensbalk bovenaan. Hij is traag, heeft 1800 health en houdt de helft van alle fysieke schade tegen, dus magie werkt het best. Hij slaat een soldaat in minder dan twee seconden neer en een hamerslag verdooft hem maar half zo lang. Haalt hij het einde, dan kost dat 10 levens.
+- **Waves:** de eerste wave begint pas als jij op de ronde knop met de schedel klikt (bij het begin van de weg), zodat je eerst rustig kunt bouwen. Daarna loopt een timer van 20 seconden vanaf de laatste vijand van de wave: de witte ring van de knop loopt dan met de klok mee vol met rood. Klik je op de knop voordat hij vol is, dan krijg je 3 goud per resterende seconde als bonus (maximaal 60). Wacht je tot de timer op is, dan begint de volgende wave vanzelf, zonder bonus. Waves mogen elkaar overlappen. Elke wave is groter dan de vorige en de toename wordt steeds sterker, dus tegen de laatste waves heb je een goede mix van geüpgradede torens nodig.
+- **Prijzen:**
+
+  | Toren | Bouwen | Naar level 2 |
+  |---|---|---|
+  | Boogschutter | 70 | 110 |
+  | Barracks | 70 | 110 |
+  | Mage | 100 | 160 |
+  | Artillerie | 125 | 220 |
+
+  Een upgrade maakt de schade van een toren 1,6 keer groter. Bij een barracks krijgen de soldaten 1,5 keer meer health en schade.
+- **Doel:** overleef alle waves. Elke vijand die het kasteel bereikt kost een leven, de eindbaas tien. Bij 0 levens is het game over. Win je, dan krijg je sterren volgens de levens die je over hebt: drie vanaf 90%, twee vanaf de helft en anders één. Op het eindscherm kun je met **Opnieuw spelen** meteen opnieuw beginnen, of met **Ander level kiezen** terug naar het startscherm.
 - **Levels:** het startscherm toont level 1, 2 en 3. Alleen level 1 is nu speelbaar; level 2 en 3 staan op slot.
 
 ## Build-handleiding
@@ -59,7 +72,7 @@ Het project is te bouwen op een schone pc met alleen de onderstaande programma's
 |---|---|
 | C++-compiler met C++20 (GCC 11+, Clang 14+ of MinGW/MSVC met C++20) | |
 | CMake | 3.21 of nieuwer |
-| Qt | 6.x, met de modules **Widgets**, **OpenGLWidgets** (voor het 3D-zwaard, zit in de basisinstallatie), **Multimedia** (voor de muziek), **SerialPort** (voor het PSoC-bord) en **Test** |
+| Qt | 6.x, met de modules **Widgets**, **OpenGLWidgets** (voor het 3D-zwaard, zit in de basisinstallatie), **Multimedia** (voor de muziek en de geluidseffecten), **SerialPort** (voor het PSoC-bord) en **Test** |
 | Git | om te klonen |
 
 Qt installeer je op elk systeem op een eigen manier:
@@ -211,6 +224,7 @@ classDiagram
     class Skeleton
     class Orc
     class DarkMage
+    class StoneGolem
 
     class Tower {
         <<abstract>>
@@ -301,13 +315,14 @@ classDiagram
     }
     class Prices {
         +buildCost(TowerType) int
-        +upgradeCost(uint8_t level) int
+        +upgradeCost(TowerType type, uint8_t level) int
     }
 
     Enemy <|-- Goblin
     Enemy <|-- Skeleton
     Enemy <|-- Orc
     Enemy <|-- DarkMage
+    Enemy <|-- StoneGolem
 
     Tower <|-- ArcherTower
     Tower <|-- MageTower
@@ -366,6 +381,7 @@ classDiagram
         -QTimer m_pollTimer
         -optional~LevelData~ m_level
         -MusicPlayer m_music
+        -SoundPlayer m_sounds
         -ControlBoard m_board
         -showStartScreen()
         -loadLevel(int number)
@@ -437,6 +453,11 @@ classDiagram
         +setMuted(bool)
         +isMuted() bool
     }
+    class SoundPlayer {
+        -vector~QSoundEffect~ m_voices
+        +play(Sound sound)
+        +setMuted(bool)
+    }
     class StartScreen {
         +levelChosen(int number)
     }
@@ -465,6 +486,7 @@ classDiagram
     QMainWindow <|-- MainWindow
     QGraphicsView <|-- GameView
     QObject <|-- MusicPlayer
+    QObject <|-- SoundPlayer
     QObject <|-- ControlBoard
     runtime_error <|-- LevelError
     runtime_error <|-- ModelError
@@ -481,6 +503,8 @@ classDiagram
     ObjModel ..> ModelError : gooit
     MainWindow --> GameView : maakt
     MainWindow *-- MusicPlayer
+    MainWindow *-- SoundPlayer
+    GameView ..> SoundPlayer : signal soundNeeded
     MainWindow *-- ControlBoard
     ControlBoard ..> GameView : signals walkChanged, slamPressed
     GameView ..> ControlBoard : signal boardLightChanged
@@ -561,6 +585,7 @@ kingdom-td/
 │   ├── menu/               # afbeeldingen van alle menu's en het startscherm
 │   ├── places/             # sprite van een lege bouwplek
 │   ├── music/              # menumuziek en gevechtsmuziek (zie README.txt in die map)
+│   ├── sounds/             # korte geluidseffecten (WAV)
 │   ├── fonts/              # lettertype van het spel, met zijn licentie
 │   └── hud/                # statusbalk, pauzeknop en wave-knop
 └── third_party/nlohmann/   # json.hpp (nlohmann/json, MIT)
@@ -635,5 +660,6 @@ ctest --test-dir build --output-on-failure
 - [Qt 6](https://www.qt.io/) (LGPL) voor de GUI en de unit tests.
 - Lettertype (`assets/fonts/`): [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch) van Omnibus-Type, gewicht SemiBold, onder de [SIL Open Font License 1.1](assets/fonts/OFL.txt). Aangepast voor dit spel: de cijfers zijn standaard even hoog en het lettertype heet hier *Grenze Gotisch KD*.
 - 3D-zwaard op het startscherm (`assets/models/`): `<vul hier de link, maker en licentie in>`
+- Geluidseffecten (`assets/sounds/`): gemaakt met [ElevenLabs](https://elevenlabs.io) (Sound Effects) en daarna bijgeknipt voor dit spel.
 - Muziek (`assets/music/`): `Battle soundtrack I` is *A Wizard's Worst Nightmare* van Ari Pulkkinen. `Battle soundtrack II`, `Battle soundtrack III` en `Menu soundtrack`: `<vul hier de bron, maker en licentie in>`
 - Afbeeldingen (kaarten, gebouwen, soldaten, boogschutters, magiër, explosies, bouwmenu, statusbalk en knoppen): `<vul hier de bron of maker in>`

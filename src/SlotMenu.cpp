@@ -8,7 +8,7 @@ std::vector<MenuEntry> slotMenuEntries(const Game& game, std::size_t slot)
 {
     // Vereiste 44: 44. useful string class usage (c++ functionality)
     // De uitleg bij een vakje van het torenmenu (te zien als je het aanwijst) wordt hieronder opgebouwd met std::string: + plakt stukken aan elkaar en std::to_string() zet de prijs
-    // om, bv. "Upgrade naar level 2 (90 goud)". De string regelt zelf zijn geheugen en lengte; met char-arrays moest dat met de hand.
+    // om, bv. "Upgrade naar level 2 (110 goud)". De string regelt zelf zijn geheugen en lengte; met char-arrays moest dat met de hand.
     // Omdat het geen QString is, blijft deze logica los van Qt en kan test_slotmenu ze zonder GUI testen.
     std::vector<MenuEntry> entries;
     if (slot >= game.buildSlots().size()) {
@@ -27,7 +27,7 @@ std::vector<MenuEntry> slotMenuEntries(const Game& game, std::size_t slot)
     if (tower->level() >= Tower::kMaxLevel) {
         entries.push_back({MenuAction::MaxLevel, tower->type(), 0, false, "Maximaal level"});
     } else {
-        const int price = upgradeCost(tower->level());
+        const int price = upgradeCost(tower->type(), tower->level());
         entries.push_back({MenuAction::Upgrade, tower->type(), price, game.canUpgrade(slot),
                            "Upgrade naar level " + std::to_string(int(tower->level()) + 1)
                                + " (" + std::to_string(price) + " goud)"});

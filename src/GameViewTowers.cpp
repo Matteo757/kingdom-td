@@ -132,6 +132,7 @@ void GameView::build(std::size_t index, TowerType type)
         return;
     }
     showTower(index);
+    emit soundNeeded(Sound::Build);
     m_ranges.select(index);   // de nieuwe toren blijft geselecteerd: zijn bereik vervangt het bouwvoorbeeld
     applyRangeDisplay();
     emit goldChanged(m_game.player().gold());
@@ -144,6 +145,7 @@ void GameView::upgrade(std::size_t index)
         return;
     }
     refreshSprite(index);
+    emit soundNeeded(Sound::Coins);
     applyRangeDisplay();   // een geselecteerde toren toont zijn bereik van het nieuwe level
     emit goldChanged(m_game.player().gold());
 }
@@ -157,6 +159,7 @@ void GameView::sell(std::size_t index)
         m_ranges.clearSelection();   // een verkochte toren heeft geen bereik meer
     }
     clearTowerView(index);
+    emit soundNeeded(Sound::Coins);
     applyRangeDisplay();
     removeSoldSoldiers();   // de soldaten van een verkochte Barracks verdwijnen meteen, niet pas bij de volgende tick
     emit goldChanged(m_game.player().gold());

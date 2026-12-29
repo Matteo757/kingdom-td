@@ -13,6 +13,8 @@ class Soldier {
 public:
     // Gewone loopsnelheid langs de weg in px per seconde.
     static constexpr double kSpeed = 90.0;
+    // Zoveel keer meer health en schade per upgrade van zijn barracks.
+    static constexpr double kUpgradeFactor = 1.5;
 
     Soldier(double health, double damage, double interval, double respawnTime, double speed = kSpeed);
 

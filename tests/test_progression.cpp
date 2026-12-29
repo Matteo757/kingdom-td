@@ -56,6 +56,11 @@ private slots:
         }
     }
 
+    void lateWavesGrowFasterThanEarlyOnes() {
+        const auto growth = [](int number) { return buildWave(number).enemies.size() - buildWave(number - 1).enemies.size(); };
+        QVERIFY(growth(10) > growth(3));
+    }
+
     void enemiesSpawnFasterButIntervalStaysPositive() {
         QVERIFY(buildWave(10).spawnInterval < buildWave(1).spawnInterval);
         QVERIFY(buildWave(100).spawnInterval > 0.0);
@@ -63,6 +68,16 @@ private slots:
 
     void buildWavesReturnsRequestedCount() {
         QCOMPARE(buildWaves(10).size(), std::size_t(10));
+    }
+
+    void onlyTheLastWaveEndsWithTheBoss() {
+        const std::vector<Wave> waves = buildWaves(10);
+        for (std::size_t i = 0; i + 1 < waves.size(); ++i) {
+            QVERIFY(!contains(waves[i], EnemyType::StoneGolem));
+        }
+        QVERIFY(waves.back().enemies.back() == EnemyType::StoneGolem);
+        QCOMPARE(std::count(waves.back().enemies.begin(), waves.back().enemies.end(), EnemyType::StoneGolem), 1);
+        QVERIFY(buildWaves(0).empty());
     }
 
     void nextWaveStartsTwentySecondsAfterLastEnemy() {

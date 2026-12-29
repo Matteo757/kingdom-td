@@ -27,6 +27,7 @@
 #include "ktd/RangeSelection.h"
 #include "ktd/RouteBounds.h"
 #include "ktd/Soldier.h"
+#include "ktd/SoundPlayer.h"
 #include "ktd/SpriteFrames.h"
 
 namespace ktd {
@@ -53,7 +54,8 @@ signals:
     void goldChanged(int gold);
     void pauseChanged(bool paused);   // het pauzemenu moet verschijnen of verdwijnen
     void gameOver();
-    void gameWon();
+    void gameWon(int stars, int lives);
+    void soundNeeded(Sound sound);              // er gebeurt iets dat je moet horen
     void boardLightChanged(BoardLight light);   // de led op het bord moet een andere kleur krijgen
 
 protected:
@@ -289,6 +291,20 @@ private:
     void updateWaveButton();
     void startNextWave();
     void showBonusText(int bonus);
+    void createBossBar();
+    void updateBossBar();
+    void updateWavePreview(const QPointF& scenePos);   // toont of verbergt welke vijanden de volgende wave brengt
+    void showWavePreview();
+    void hideWavePreview();
+
+    // --- Tips voor nieuwe spelers ---
+    void startTips();                               // gaat verder bij de eerste tip die de speler nog niet zag
+    void showTip(int tip);
+    void hideTip();
+    QRectF tipTarget() const;
+    void updateTips(double dt);
+    bool clickTip(const QPointF& scenePos);         // true als de klik voor de tip was
+
     void createHud();
     void addHudIcon(const QString& name, double centerX);
     QGraphicsSimpleTextItem* addHudText(double x, int pixelSize, const QColor& color);
@@ -377,6 +393,19 @@ private:
     // Knop om de volgende wave te starten, bij het begin van het pad (een item in de scene, geen widget, zodat hij mee schaalt).
     QGraphicsEllipseItem* m_waveButton = nullptr;
     QGraphicsPathItem* m_waveRing = nullptr;      // het rode deel van de ring: hoeveel van de wachttijd al voorbij is
+    std::size_t m_wavesSeen = 0;                  // WaveManager::currentWave() bij de vorige tick
+    QGraphicsRectItem* m_bossBar = nullptr;       // alleen zichtbaar zolang de eindbaas leeft
+    QGraphicsRectItem* m_bossHealth = nullptr;
+    QGraphicsRectItem* m_wavePreview = nullptr;   // bestaat alleen zolang de speler de knop aanwijst
+
+    int m_tip = 0;                                // de tip die nu getoond wordt
+    QGraphicsRectItem* m_tipBox = nullptr;        // nullptr als er geen tip staat
+    QRectF m_tipClose;                            // het kruisje, in de coördinaten van m_tipBox
+    QGraphicsEllipseItem* m_tipRing = nullptr;    // rond wat de tip uitlegt; verdwijnt samen met ...
+    QGraphicsEllipseItem* m_tipRingLight = nullptr;   // ... de gele cirkel erop
+    double m_tipTime = 0.0;
+    bool m_smithSent = false;                     // heeft de speler de Smid al ergens naartoe gestuurd?
+
     // Het bouwmenu is een item in de scene, zodat het mee schaalt met de kaart. m_buildSlot is leeg als het dicht is.
     QGraphicsRectItem* m_buildMenu = nullptr;
     std::array<BuildButton, 4> m_buildButtons;

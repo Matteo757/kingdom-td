@@ -101,6 +101,9 @@ void GameView::updateWaveButton()
         return;
     }
     m_waveButton->setVisible(m_game.canStartNextWave());
+    if (!m_waveButton->isVisible()) {
+        hideWavePreview();
+    }
 
     // De witte ring loopt met de klok mee vol met rood. Is hij vol, dan start de wave vanzelf. Voor de eerste wave loopt er
     // geen timer en blijft hij wit.

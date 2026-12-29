@@ -107,6 +107,7 @@ void GameView::showFireDrop(FireDrop& drop)
     if (drop.time < kFallTime) {
         if (drop.sprite == nullptr) {
             drop.sprite = addSprite(kAirLayer);
+            emit soundNeeded(Sound::FireFall);
         }
         const std::size_t index = static_cast<std::size_t>(drop.time * kBallFps) % m_fireFrames.ball.size();
         showFrame(drop.sprite, m_fireFrames.ball[index], false);
@@ -118,6 +119,7 @@ void GameView::showFireDrop(FireDrop& drop)
     if (drop.scorch == nullptr) {
         const QPixmap& picture = m_fireFrames.scorch.front();
         drop.scorch = addSprite(kGroundLayer);
+        emit soundNeeded(Sound::FireHit);
         drop.scorch->setPixmap(picture);
         drop.scorch->setOffset(-picture.width() / 2.0, -picture.height() / 2.0);   // plat op de grond, dus rond het midden
     }

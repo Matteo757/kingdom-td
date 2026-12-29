@@ -172,6 +172,7 @@ void GameView::buySmith()
         m_smithButtons[0].picture->setToolTip("De Smid: klik op hem en daarna op de weg");
     }
     updateSmith(0.0);
+    emit soundNeeded(Sound::Coins);
     emit goldChanged(m_game.player().gold());
 }
 
@@ -184,6 +185,7 @@ void GameView::updateSlamWave(double dt)
         m_slamWaveTime = 0.0;
         m_slamWave->setPos(smith.position().x, smith.position().y);
         m_slamWave->setVisible(true);
+        emit soundNeeded(Sound::Slam);
     } else if (m_slamWave->isVisible()) {
         m_slamWaveTime += dt;
     }
@@ -229,6 +231,7 @@ bool GameView::clickSmith(const QPointF& scenePos)
     }
     // Hij is gekozen. Een klik op de weg stuurt hem erheen; een klik ergens anders doet gewoon wat ze altijd doet.
     const bool sent = m_game.moveSmith({scenePos.x(), scenePos.y()});
+    m_smithSent = m_smithSent || sent;
     selectSmith(false);
     return sent;
 }

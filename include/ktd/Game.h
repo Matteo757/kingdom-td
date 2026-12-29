@@ -155,6 +155,8 @@ public:
 
     bool isGameOver() const;
     bool isWon() const;
+    // Sterren na een overwinning: 3 als bijna alle levens er nog zijn (90%), 2 vanaf de helft, anders 1. 0 = (nog) niet gewonnen.
+    int stars() const;
 
 private:
     // Vereiste 43: 43. 2 useful (modern) call-by-references
@@ -169,6 +171,7 @@ private:
     Path m_path;
     RouteBounds m_bounds;   // moet na m_path komen: wordt daaruit opgebouwd
     Player m_player;
+    int m_startLives;
     WaveManager m_waves;
     std::vector<BuildSlot> m_slots;
     // Vereiste 40: 40. 2 useful and correct smart pointers

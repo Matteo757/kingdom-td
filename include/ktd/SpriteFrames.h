@@ -15,6 +15,7 @@ constexpr double kDeathLinger = 0.4;      // seconden dat het laatste beeld van 
 // Alle animaties van een vijandtype of van de soldaten. De zijaanzichten kijken naar rechts; voor links worden ze gespiegeld.
 struct UnitFrames {
     std::vector<QPixmap> walkRight, walkDown, walkUp, attack, death;
+    double fps = kUnitFps;    // alleen bij vijanden: de golem beweegt trager
 };
 
 // Laadt <base>01.png, <base>02.png, ... tot het eerste ontbrekende nummer, vooraf geschaald voor een scherp beeld.

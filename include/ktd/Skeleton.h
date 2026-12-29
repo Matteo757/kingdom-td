@@ -7,7 +7,7 @@ namespace ktd {
 
 // Vereiste 4: 4. useful and correct inheritance (explain why)
 // Skeleton is een Enemy (is-a). De gedeelde logica (health, armor, takeDamage(), advance(), positie op de route,
-// geblokkeerd worden door soldaten) staat één keer in Enemy. Skeleton, Goblin, Orc en DarkMage geven in hun
+// geblokkeerd worden door soldaten) staat één keer in Enemy. Skeleton, Goblin, Orc, DarkMage en StoneGolem geven in hun
 // constructor alleen hun stats door (Enemy(100.0, 10, 0)) en overschrijven speed(), name() en reward(). Een nieuw
 // vijandtype is zo een klasse van enkele regels, zonder dat schadeberekening of beweging gekopieerd wordt.
 // Dezelfde opbouw geldt voor Tower met ArcherTower, MageTower, CannonTower, ArtilleryTower en BarracksTower.
